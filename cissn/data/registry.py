@@ -235,6 +235,7 @@ def verify_dataset(
     data_root: str | Path | None = None,
     strict: bool = True,
     require_exact_checksum: bool = False,
+    data_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Check a dataset CSV on disk against its registered integrity fingerprint.
 
@@ -250,7 +251,7 @@ def verify_dataset(
     spec = get_dataset_spec(name)
     integrity = spec.get("integrity")
     root = Path(data_root) if data_root is not None else Path(spec["root_path"])
-    path = root / spec["data_path"]
+    path = root / (data_path if data_path is not None else spec["data_path"])
 
     report: dict[str, Any] = {
         "dataset": name, "path": str(path), "passed": True, "failures": [], "warnings": [],

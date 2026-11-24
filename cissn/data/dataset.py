@@ -115,14 +115,14 @@ class BaseETTDataset(Dataset):
         if self.scale:
             train_data = df_data[border1s[0]:border2s[0]]
             self.scaler.fit(train_data.values)
-            data = self.scaler.transform(df_data.values)
+            data = self.scaler.transform(df_data.iloc[border1:border2].values)
         else:
-            data = df_data.values
+            data = df_data.iloc[border1:border2].values.copy()
 
-        # data_x and data_y slice the same array.  They are kept separate so
+        # data_x and data_y share the same array.  They are kept separate so
         # that future subclasses can override one (e.g. multi-target setups).
-        self.data_x = data[border1:border2]
-        self.data_y = data[border1:border2]
+        self.data_x = data
+        self.data_y = data
 
         df_stamp = df_raw[["date"]][border1:border2].copy()
         df_stamp["date"] = pd.to_datetime(df_stamp.date)

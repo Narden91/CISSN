@@ -142,13 +142,16 @@ def test_ratio_bootstrap_proportional_scores(factor):
     np.testing.assert_allclose([result["mean"], result["ci_low"], result["ci_high"]], factor - 1, atol=1e-14)
 
 
-def test_difference_bootstrap_seed_unchanged():
+@pytest.mark.parametrize("n_boot", [1, 63, 64, 65, 200])
+@pytest.mark.parametrize("block", [1, 4, 17])
+def test_difference_bootstrap_seed_unchanged(n_boot, block):
     delta = np.arange(17, dtype=float)
     rng = np.random.default_rng(11)
-    starts = rng.integers(0, 17 - 4 + 1, size=(200, 5))
-    indices = (starts[:, :, None] + np.arange(4)).reshape(200, -1)[:, :17]
-    expected = np.quantile(delta[indices].mean(axis=1), [0.025, 0.975])
-    actual = moving_block_bootstrap_ci(delta, 4, 200, 11)
+    starts = rng.integers(0, 17 - block + 1, size=(n_boot, -(-17 // block)))
+    indices = (starts[:, :, None] + np.arange(block)).reshape(n_boot, -1)[:, :17]
+    tail = (1 - 0.95) / 2
+    expected = np.quantile(delta[indices].mean(axis=1), [tail, 1 - tail])
+    actual = moving_block_bootstrap_ci(delta, block, n_boot, 11)
     np.testing.assert_array_equal([actual["ci_low"], actual["ci_high"]], expected)
 
 

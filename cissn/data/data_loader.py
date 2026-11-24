@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 logger = logging.getLogger(__name__)
 
-_verified_datasets: dict[Path, tuple[int, int]] = {}
+_verified_datasets: dict[tuple[Path, str, bool], tuple[int, int]] = {}
 
 _DATA_REGISTRY: dict = {
     'ETTh1':         (Dataset_ETT_hour,   'h'),
@@ -70,15 +70,18 @@ def get_data_loader(args: Union[SimpleNamespace, Dict[str, Any]], flag: str) -> 
             verify_dataset(
                 args.data, data_root=getattr(args, 'root_path', None), strict=True,
                 require_exact_checksum=require_exact,
+                data_path=args.data_path,
             )
         stat = dataset_path.stat()
         fingerprint = (stat.st_size, stat.st_mtime_ns)
-        if _verified_datasets.get(dataset_path) != fingerprint:
+        cache_key = (dataset_path, args.data, require_exact)
+        if _verified_datasets.get(cache_key) != fingerprint:
             verify_dataset(
                 args.data, data_root=getattr(args, 'root_path', None), strict=True,
                 require_exact_checksum=require_exact,
+                data_path=args.data_path,
             )
-            _verified_datasets[dataset_path] = fingerprint
+            _verified_datasets[cache_key] = fingerprint
 
     Data, default_freq = _DATA_REGISTRY[args.data]
     freq = getattr(args, 'freq', default_freq) or default_freq

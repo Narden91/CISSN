@@ -1,14 +1,94 @@
 import os
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+import pytest
+from sklearn.preprocessing import StandardScaler
 
-from cissn.data.dataset import Dataset_ETT_hour
+from cissn.data import data_loader
+from cissn.data.dataset import Dataset_ETT_hour, Dataset_Custom
 from cissn.data.registry import DatasetIntegrityError, verify_dataset
 from cissn.evaluation.sanity import check_forecast_sanity
+from experiments.run_benchmark import build_protocol_manifest
+
+
+def test_verification_and_protocol_use_configured_filename(tmp_path):
+    (tmp_path / "solar_AL.txt").write_bytes(b"0.1,0.2\n")
+    chosen = tmp_path / "alternate.txt"
+    chosen.write_bytes(b"0.3,0.4\n")
+    expected = hashlib.sha256(chosen.read_bytes()).hexdigest()
+    report = verify_dataset("solar", data_root=tmp_path, data_path=chosen.name)
+    assert report["path"] == str(chosen)
+    assert report["actual_sha256"] == expected
+
+    args = SimpleNamespace(data="solar", root_path=str(tmp_path), data_path=chosen.name)
+    with patch("experiments.run_benchmark.environment_snapshot", return_value={"git_commit": "fixture"}):
+        protocol = build_protocol_manifest(args)
+    assert protocol["dataset"]["actual_sha256"] == expected
+    assert protocol["dataset"]["path"] == str(chosen)
+
+
+def test_loader_verification_cache_tracks_identity_strictness_and_changes(tmp_path, monkeypatch):
+    monkeypatch.delenv("CISSN_SKIP_DATA_VERIFY", raising=False)
+    monkeypatch.setattr(data_loader, "_verified_datasets", {})
+    frame = pd.DataFrame({"date": pd.date_range("2020-01-01", periods=200, freq="h"),
+                          "OT": np.arange(200, dtype=float)})
+    chosen = tmp_path / "alternate.csv"
+    frame.to_csv(chosen, index=False)
+    args = dict(data="weather", root_path=str(tmp_path), data_path=chosen.name,
+                seq_len=4, label_len=2, pred_len=2, features="S", target="OT",
+                batch_size=4, num_workers=0)
+    with patch.object(data_loader, "verify_dataset") as verify:
+        for role in ("development", "confirmation"):
+            for flag in ("val", "test"):
+                data_loader.get_data_loader(dict(args, evidence_role=role), flag)
+        assert [call.kwargs["require_exact_checksum"] for call in verify.call_args_list] == [False, True]
+        assert all(call.kwargs["data_path"] == chosen.name for call in verify.call_args_list)
+
+        data_loader.get_data_loader(dict(args, data="exchange_rate"), "val")
+        assert verify.call_count == 3
+        with chosen.open("a", encoding="utf-8") as stream:
+            stream.write("\n")
+        data_loader.get_data_loader(args, "val")
+        assert verify.call_count == 4
+        verify.side_effect = DatasetIntegrityError("fixture mismatch")
+        for _ in range(2):
+            with pytest.raises(DatasetIntegrityError):
+                data_loader.get_data_loader(dict(args, evidence_role="confirmation"), "val")
+        assert verify.call_count == 6
+
+
+def test_split_storage_preserves_values_without_retaining_other_rows():
+    rng = np.random.default_rng(42)
+    frame = pd.DataFrame({"date": pd.date_range("2020-01-01", periods=200, freq="h"),
+                          "x": rng.normal(size=200), "OT": rng.normal(size=200),
+                          "z": rng.normal(size=200)})
+    for features, columns in (("S", ["OT"]), ("M", ["x", "OT", "z"]), ("MS", ["x", "z", "OT"])):
+        values = frame[columns].to_numpy()
+        scaler = StandardScaler().fit(values[:112])
+        for scale in (False, True):
+            expected = scaler.transform(values) if scale else values
+            for flag in ("train", "cal", "val", "test", "pred"):
+                with patch("cissn.data.dataset.pd.read_csv", return_value=frame):
+                    dataset = Dataset_Custom(root_path=".", flag=flag, size=[4, 2, 2],
+                                             features=features, scale=scale)
+                starts, ends = dataset._get_borders(frame)
+                start, end = starts[dataset.set_type], ends[dataset.set_type]
+                np.testing.assert_array_equal(dataset.data_x, expected[start:end])
+                assert np.shares_memory(dataset.data_x, dataset.data_y)
+                owner = dataset.data_x
+                while isinstance(owner.base, np.ndarray):
+                    owner = owner.base
+                assert owner.nbytes == dataset.data_x.nbytes
+                if scale:
+                    np.testing.assert_array_equal(dataset.scaler.mean_, scaler.mean_)
+                    np.testing.assert_array_equal(dataset.scaler.scale_, scaler.scale_)
 
 
 class TestDatasetIntegrity(unittest.TestCase):

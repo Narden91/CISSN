@@ -62,9 +62,13 @@ def moving_block_bootstrap_ci(
 
     rng = np.random.default_rng(seed)
     n_blocks = -(-n // block_len)
-    starts = rng.integers(0, n - block_len + 1, size=(n_boot, n_blocks))
-    index = (starts[:, :, None] + np.arange(block_len)).reshape(n_boot, -1)[:, :n]
-    means = delta[index].mean(axis=1)
+    means = np.empty(n_boot)
+    # Keep the same random draw order without allocating every resample at once.
+    for start in range(0, n_boot, 64):
+        size = min(64, n_boot - start)
+        starts = rng.integers(0, n - block_len + 1, size=(size, n_blocks))
+        index = (starts[:, :, None] + np.arange(block_len)).reshape(size, -1)[:, :n]
+        means[start:start + size] = delta[index].mean(axis=1)
     tail = (1.0 - confidence) / 2.0
     lo, hi = np.quantile(means, [tail, 1.0 - tail])
     return {

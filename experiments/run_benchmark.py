@@ -249,6 +249,7 @@ def build_protocol_manifest(args) -> dict:
         data_root=args.root_path,
         strict=True,
         require_exact_checksum=getattr(args, "immutable_artifacts", False),
+        data_path=args.data_path,
     )
     source = environment_snapshot(torch.device("cuda" if torch.cuda.is_available() else "cpu"))
     design_payload = {
