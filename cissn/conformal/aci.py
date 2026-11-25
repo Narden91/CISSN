@@ -26,6 +26,8 @@ def adaptive_conformal_quantiles(
     horizon: int,
     alpha: float,
     gamma: float,
+    *,
+    ordered_calibration_scores: np.ndarray | None = None,
 ) -> tuple[np.ndarray, int]:
     """Per-origin, per-cell ACI half-widths.
 
@@ -36,6 +38,7 @@ def adaptive_conformal_quantiles(
         horizon: forecast horizon H in time steps.
         alpha: target miscoverage level.
         gamma: ACI step size.
+        ordered_calibration_scores: optional pre-sorted calibration scores of shape (n, H, C).
 
     Returns:
         Half-widths of shape (T, H, C), and the number of (origin, cell) pairs whose level
@@ -52,20 +55,35 @@ def adaptive_conformal_quantiles(
         raise ValueError("alpha must lie in (0, 1) and gamma must be non-negative.")
 
     n = calibration_scores.shape[0]
-    ordered = np.sort(calibration_scores, axis=0)
+    if ordered_calibration_scores is not None:
+        if ordered_calibration_scores.ndim != 3 or ordered_calibration_scores.shape != calibration_scores.shape:
+            raise ValueError("ordered_calibration_scores must match calibration_scores shape.")
+        ordered = ordered_calibration_scores
+    else:
+        ordered = np.sort(calibration_scores, axis=0)
     level = np.full(test_scores.shape[1:], alpha, dtype=np.float64)
     half_widths = np.empty_like(test_scores, dtype=np.float64)
     pending: deque[int] = deque()
     n_capped = 0
+    h_len, c_len = test_scores.shape[1], test_scores.shape[2]
+    h_idx = np.arange(h_len, dtype=np.intp)[:, None]
+    c_idx = np.arange(c_len, dtype=np.intp)[None, :]
+    prev_capped_step = 0
+    current_hw = None
     for j in range(test_scores.shape[0]):
+        updated = False
         while pending and origins[pending[0]] + horizon <= origins[j]:
             i = pending.popleft()
             level += gamma * (alpha - (test_scores[i] > half_widths[i]))
-        rank = np.ceil((n + 1) * (1.0 - level))
-        n_capped += int((rank > n).sum())
-        # Same level and the same "higher" index rule as np.quantile in FlatConformal.fit.
-        q_level = np.minimum(rank / (n + 1), 1.0)
-        index = np.clip(np.ceil(q_level * (n - 1)), 0, n - 1).astype(np.int64)
-        half_widths[j] = np.take_along_axis(ordered, index[None], axis=0)[0]
+            updated = True
+        if j == 0 or updated:
+            rank = np.ceil((n + 1) * (1.0 - level))
+            prev_capped_step = int((rank > n).sum())
+            # Same level and the same "higher" index rule as np.quantile in FlatConformal.fit.
+            q_level = np.minimum(rank / (n + 1), 1.0)
+            index = np.clip(np.ceil(q_level * (n - 1)), 0, n - 1).astype(np.intp)
+            current_hw = ordered[index, h_idx, c_idx]
+        n_capped += prev_capped_step
+        half_widths[j] = current_hw
         pending.append(j)
     return half_widths, n_capped

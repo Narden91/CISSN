@@ -153,8 +153,12 @@ def evaluate_on_validation(exp, setting: str) -> dict:
     trues = exp._concatenate_batches(trues, "target")
     vali_states = exp._concatenate_batches(vali_states, "state")
 
-    mae = mean_absolute_error(trues.flatten(), preds.flatten())
-    mse = mean_squared_error(trues.flatten(), preds.flatten())
+    if trues.shape == preds.shape:
+        mae = mean_absolute_error(trues, preds)
+        mse = mean_squared_error(trues, preds)
+    else:
+        mae = mean_absolute_error(trues.reshape(-1), preds.reshape(-1))
+        mse = mean_squared_error(trues.reshape(-1), preds.reshape(-1))
     rmse = float(np.sqrt(mse))
 
     interval_metrics: dict = {}

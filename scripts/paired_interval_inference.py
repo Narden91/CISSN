@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import wilcoxon
 
-from cissn.evaluation.inference import moving_block_bootstrap_ci, moving_block_bootstrap_ratio_ci
+from cissn.evaluation.inference import moving_block_bootstrap_paired_batch
 
 WINKLER_COLUMN = 2
 # Which calibrator is compared with flat CP: the run's primary one, or state-scaled CP.
@@ -45,7 +45,6 @@ def _load_cell_runs(results_root: Path, datasets: set[str], method: str = "prima
     cells: dict = defaultdict(list)
     for metrics_path in sorted(results_root.glob("CISSN_*/metrics.json")):
         run_dir = metrics_path.parent
-        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
         config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
         if config["data"] not in datasets:
             continue
@@ -56,6 +55,7 @@ def _load_cell_runs(results_root: Path, datasets: set[str], method: str = "prima
             continue
         if config.get("evidence_role") != "confirmation":
             raise ValueError(f"{run_dir.name}: evidence_role is not 'confirmation'.")
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
         if not metrics.get("structural_passed", False):
             print(f"skip {run_dir.name}: structural_passed is false")
             continue
@@ -122,11 +122,13 @@ def main() -> None:
         # Origins are `stride` steps apart, so a block must span horizon / stride of them.
         stride = runs[0]["stride"]
         block_len = int(np.ceil(args.block_multiplier * horizon / stride))
-        delta, flat_mean = _cell_delta(runs)
-        result = moving_block_bootstrap_ci(delta, block_len, args.n_boot, args.seed, args.confidence)
+        primary, flat = _cell_means(runs)
+        delta = primary - flat
+        flat_mean = float(flat.mean())
         # Sensitivity analysis only: the prespecified estimator keeps the flat mean fixed.
-        ratio = moving_block_bootstrap_ratio_ci(*_cell_means(runs), block_len, args.n_boot, args.seed,
-                                                args.confidence)
+        [result], ratio = moving_block_bootstrap_paired_batch(
+            delta, primary, flat, block_len, args.n_boot, args.seed, args.confidence
+        )
         rows.append({
             "ratio_of_means": {key: ratio[key] for key in ("mean", "ci_low", "ci_high")},
             "data": data,

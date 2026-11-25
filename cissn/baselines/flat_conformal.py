@@ -34,7 +34,12 @@ class FlatConformal:
         self.calibrated = False
         self.coverage_scope = "simultaneous" if multivariate_strategy == "max" else "marginal"
 
-    def fit(self, residuals: Union[torch.Tensor, np.ndarray], scales: Union[torch.Tensor, np.ndarray, None] = None):
+    def fit(
+        self,
+        residuals: Union[torch.Tensor, np.ndarray],
+        scales: Union[torch.Tensor, np.ndarray, None] = None,
+        overwrite_input: bool = False,
+    ):
         """Calibrate horizon-feature scores, optionally normalized by a frozen scale."""
         if isinstance(residuals, torch.Tensor):
             residuals = residuals.detach().cpu().numpy()
@@ -55,7 +60,9 @@ class FlatConformal:
         q_level = split_conformal_q_level(n, self.alpha)
         if self.multivariate_strategy == "max" and residuals.ndim > 1:
             residuals = residuals.reshape(n, -1).max(axis=1)
-        self.quantile_ = np.quantile(residuals, q_level, axis=0, method='higher')
+        self.quantile_ = np.quantile(
+            residuals, q_level, axis=0, method='higher', overwrite_input=overwrite_input
+        )
         self.calibrated = True
         logger.info("Flat CP calibration: n=%d, alpha=%s, strategy=%s", n, self.alpha, self.multivariate_strategy)
 

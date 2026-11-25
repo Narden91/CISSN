@@ -110,6 +110,16 @@ def main():
     phases = pd.read_csv(args.results / "phase_effects.csv")
     inventory = json.loads((args.results / "inventory.json").read_text())
     runs_by_name = {run["run"]: run for run in inventory}
+    completed_by_cell: dict[tuple, list[dict]] = {}
+    score_dirs: dict[str, Path] = {}
+    for run in inventory:
+        if run.get("status") == "completed":
+            completed_by_cell.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(run)
+        for candidate in (args.results / "scores" / run["run"], args.results / run["dataset"] / "scores" / run["run"]):
+            if candidate.is_dir():
+                score_dirs[run["run"]] = candidate
+                break
+    ordered_score_dirs = sorted(score_dirs.items(), key=lambda item: str(item[1]))
     main_rows, alpha_rows, strong_rows = [], [], []
     for (dataset, horizon, model), group in frame.groupby(["dataset", "horizon", "model"]):
         at_alpha = group[np.isclose(group.alpha, 0.1)].set_index("method")
@@ -128,9 +138,17 @@ def main():
     horizon_rows = []
     for key, group in frame.groupby(["dataset", "horizon", "model", "alpha", "method"]):
         dataset, horizon, model, alpha, method = key
-        runs = [r for r in inventory if r["status"] == "completed" and r["dataset"] == dataset
-                and r["horizon"] == horizon and r["model"] == model]
-        paths = [score_path(args.results, r, f"{method}_alpha{alpha}_horizon.npy") for r in runs]
+        runs = completed_by_cell.get((dataset, horizon, model), [])
+        paths = []
+        for r in runs:
+            sdir = score_dirs.get(r["run"])
+            if sdir is not None:
+                p = sdir / f"{method}_alpha{alpha}_horizon.npy"
+                if not p.is_file():
+                    raise FileNotFoundError(f"Missing score artifact: {p}")
+                paths.append(p)
+            else:
+                paths.append(score_path(args.results, r, f"{method}_alpha{alpha}_horizon.npy"))
         if paths:
             coverage_steps = np.mean([np.load(path)[:, 0] for path in paths], axis=0)
             horizon_rows.append([tex(dataset), horizon, tex(model), LABEL[method], f"{alpha:.2f}",
@@ -194,11 +212,11 @@ def main():
         ax.set_visible(False)
     save(fig, figdir, f"{prefix}_phase_effects")
     diagnostics = []
-    for path in sorted(args.results.rglob("diagnostics.json")):
-        if path.parents[1].name != "scores":
-            continue
-        run = runs_by_name[path.parent.name]
-        diagnostics.append((path, run, json.loads(path.read_text())))
+    for run_name, sdir in ordered_score_dirs:
+        path = sdir / "diagnostics.json"
+        if path.is_file():
+            run = runs_by_name[run_name]
+            diagnostics.append((path, run, json.loads(path.read_text())))
     # One seed per cell, selected by seed number before seeing diagnostic values.
     chosen = {}
     for path, run, data in diagnostics:
@@ -219,9 +237,15 @@ def main():
     save(fig, figdir, f"{prefix}_cluster_phase")
     plot = block[(block.metric == "winkler") & block.baseline.isin(["flat_paired", "flat_full", "phase", "phase_coarse", "flat_scaled", "aci"])]
     fig, ax = plt.subplots(figsize=(6.5, max(3, 0.22 * len(plot))))
-    for y, row in enumerate(plot.itertuples()):
-        ax.plot([row.ci_low, row.ci_high], [y, y], color="#0072b2")
-        ax.plot(row.mean, y, "o", color="#d55e00", ms=4, mfc="white" if row.n_origins / row.block_len < 10 else "#d55e00")
+    if not plot.empty:
+        ys = np.arange(len(plot))
+        ax.hlines(ys, plot.ci_low.to_numpy(), plot.ci_high.to_numpy(), colors="#0072b2")
+        solid = (plot.n_origins / plot.block_len >= 10).to_numpy()
+        means_arr = plot["mean"].to_numpy()
+        if np.any(solid):
+            ax.plot(means_arr[solid], ys[solid], "o", color="#d55e00", ms=4, mfc="#d55e00", ls="none")
+        if np.any(~solid):
+            ax.plot(means_arr[~solid], ys[~solid], "o", color="#d55e00", ms=4, mfc="white", ls="none")
     ax.set_yticks(range(len(plot)), [f"{r.dataset} H={r.horizon}, {r.model}, {LABEL[r.baseline]}" for r in plot.itertuples()])
     ax.axvline(0, color="#777777", lw=0.7)
     ax.set(xlabel="State minus baseline Winkler (95% moving-block CI)")
@@ -244,11 +268,11 @@ def main():
     if exchange is not None:
         macros["ExchangeFullLoss"] = f"{100 * (exchange.state / exchange.flat_full - 1):.2f}"
     count_groups = {}
-    for path in args.results.rglob("calibration_alpha0.1.json"):
-        if path.parents[1].name != "scores":
-            continue
-        run = runs_by_name[path.parent.name]
-        count_groups.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(json.loads(path.read_text()))
+    for run_name, sdir in ordered_score_dirs:
+        path = sdir / "calibration_alpha0.1.json"
+        if path.is_file():
+            run = runs_by_name[run_name]
+            count_groups.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(json.loads(path.read_text()))
     count_rows = []
     for (dataset, horizon, model), values in sorted(count_groups.items()):
         phase_counts = [n for value in values for n in value["phase"]["counts"].values()]
@@ -302,9 +326,10 @@ def main():
 
     # Calibration-only calendar diagnostic and state-phase association, mean over seeds.
     calendar, nmi = {}, {}
-    for path in args.results.rglob("calendar_diagnostic.json"):
-        if path.parents[1].name == "scores":
-            run = runs_by_name[path.parent.name]
+    for run_name, sdir in ordered_score_dirs:
+        path = sdir / "calendar_diagnostic.json"
+        if path.is_file():
+            run = runs_by_name[run_name]
             calendar.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(json.loads(path.read_text()))
     for _, run, data in diagnostics:
         nmi.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(data["cluster_phase_nmi"])
@@ -365,8 +390,9 @@ def main():
                                       for control in CALENDAR if control in value and "fallbacks" in value[control]
                                       for v in value[control]["fallbacks"].values())
     # Frozen reloads against the stored State and paired Flat per-origin scores.
-    reports = [(runs_by_name[path.parent.name], json.loads(path.read_text()))
-               for path in args.results.rglob("reproduction_*.json") if path.parents[1].name == "scores"]
+    reports = [(runs_by_name[run_name], json.loads(path.read_text()))
+               for run_name, sdir in ordered_score_dirs
+               for path in sorted(sdir.glob("reproduction_*.json"))]
     if reports and all("metrics" in report for _, report in reports):
         macros["ReproScoreDrift"] = sci(max(report["metrics"][m]["max_relative_drift"] for _, report in reports for m in ("width", "winkler")))
         macros["ReproCoverageDrift"] = sci(max(report["metrics"]["coverage"]["max_relative_drift"] for _, report in reports))

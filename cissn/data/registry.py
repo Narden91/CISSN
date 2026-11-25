@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import hashlib
+from collections import OrderedDict
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+
+_ORIG_PD_READ_CSV = pd.read_csv
+_VERIFICATION_CACHE_MAX = 16
+_verification_cache: OrderedDict[
+    tuple[Path, str, bool, bool],
+    tuple[tuple[int, int], dict[str, Any]],
+] = OrderedDict()
 
 
 DATASET_REGISTRY: dict[str, dict[str, Any]] = {
@@ -268,9 +276,25 @@ def verify_dataset(
             raise DatasetIntegrityError(report["failures"][0])
         return report
 
+    cache_key: tuple[Path, str, bool, bool] | None = None
+    fingerprint: tuple[int, int] | None = None
+    if pd.read_csv is _ORIG_PD_READ_CSV:
+        resolved = path.resolve()
+        stat = resolved.stat()
+        fingerprint = (stat.st_size, stat.st_mtime_ns)
+        cache_key = (resolved, name, bool(strict), bool(require_exact_checksum))
+        cached = _verification_cache.get(cache_key)
+        if cached is not None and cached[0] == fingerprint:
+            _verification_cache.move_to_end(cache_key)
+            return deepcopy(cached[1])
+
     if integrity is None:
         report["actual_sha256"] = _sha256(path)
         report["warnings"].append("no integrity fingerprint registered for this dataset")
+        if cache_key is not None and fingerprint is not None:
+            _verification_cache[cache_key] = (fingerprint, deepcopy(report))
+            if len(_verification_cache) > _VERIFICATION_CACHE_MAX:
+                _verification_cache.popitem(last=False)
         return report
 
     df = pd.read_csv(path)
@@ -327,4 +351,8 @@ def verify_dataset(
     report["passed"] = not report["failures"]
     if not report["passed"] and strict:
         raise DatasetIntegrityError(f"{name}: " + "; ".join(report["failures"]))
+    if report["passed"] and cache_key is not None and fingerprint is not None:
+        _verification_cache[cache_key] = (fingerprint, deepcopy(report))
+        if len(_verification_cache) > _VERIFICATION_CACHE_MAX:
+            _verification_cache.popitem(last=False)
     return report

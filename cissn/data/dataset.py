@@ -1,10 +1,25 @@
+import copy
 import os
+from collections import OrderedDict
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
 from torch.utils.data import Dataset
 from sklearn.preprocessing import StandardScaler
 from typing import List, Optional, Tuple
+
+_ORIG_PD_READ_CSV = pd.read_csv
+_RAW_DF_CACHE_MAX = 2
+_SCALER_CACHE_MAX = 4
+_RAW_DF_CACHE: OrderedDict[
+    tuple[Path, str, Optional[str]],
+    tuple[tuple[int, int], pd.DataFrame],
+] = OrderedDict()
+_SCALER_CACHE: OrderedDict[
+    tuple[Path, str, str, str, int, int],
+    tuple[tuple[int, int], StandardScaler],
+] = OrderedDict()
 
 
 class BaseETTDataset(Dataset):
@@ -25,6 +40,8 @@ class BaseETTDataset(Dataset):
         target: str = "OT",
         scale: bool = True,
         cal_fraction: float = 0.2,
+        include_marks: bool = True,
+        dtype: Optional[np.dtype] = None,
         **kwargs,
     ):
         if size is None:
@@ -58,8 +75,25 @@ class BaseETTDataset(Dataset):
         self.cal_fraction = cal_fraction
         self.root_path = root_path
         self.data_path = data_path or self._DEFAULT_DATA_PATH
+        self.include_marks = bool(include_marks)
+        self.dtype = np.dtype(dtype) if dtype is not None else None
         self.kwargs = kwargs
         self._read_data()
+
+    def _cache_file_fingerprint(self) -> Optional[tuple[Path, tuple[int, int]]]:
+        if pd.read_csv is not _ORIG_PD_READ_CSV:
+            return None
+        if type(self)._load_raw_dataframe not in (
+            BaseETTDataset._load_raw_dataframe,
+            Dataset_Solar._load_raw_dataframe,
+        ):
+            return None
+        file_path = Path(self.root_path) / self.data_path
+        if not file_path.is_file():
+            return None
+        resolved = file_path.resolve()
+        st = resolved.stat()
+        return resolved, (st.st_size, st.st_mtime_ns)
 
     def _load_raw_dataframe(self) -> pd.DataFrame:
         return pd.read_csv(os.path.join(self.root_path, self.data_path))
@@ -89,7 +123,25 @@ class BaseETTDataset(Dataset):
 
     def _read_data(self):
         self.scaler = StandardScaler()
-        df_raw = self._load_raw_dataframe()
+        file_fp = self._cache_file_fingerprint()
+        if file_fp is not None:
+            resolved_path, fingerprint = file_fp
+            df_key = (
+                resolved_path,
+                type(self).__name__,
+                self.target if isinstance(self, Dataset_Solar) else None,
+            )
+            cached_df = _RAW_DF_CACHE.get(df_key)
+            if cached_df is not None and cached_df[0] == fingerprint:
+                _RAW_DF_CACHE.move_to_end(df_key)
+                df_raw = cached_df[1]
+            else:
+                df_raw = self._load_raw_dataframe()
+                _RAW_DF_CACHE[df_key] = (fingerprint, df_raw)
+                if len(_RAW_DF_CACHE) > _RAW_DF_CACHE_MAX:
+                    _RAW_DF_CACHE.popitem(last=False)
+        else:
+            df_raw = self._load_raw_dataframe()
         if "date" not in df_raw.columns:
             raise ValueError("Dataset must contain a 'date' column for time feature extraction.")
 
@@ -113,20 +165,48 @@ class BaseETTDataset(Dataset):
         df_data = self._select_data_columns(df_raw)
 
         if self.scale:
-            train_data = df_data[border1s[0]:border2s[0]]
-            self.scaler.fit(train_data.values)
+            if file_fp is not None:
+                resolved_path, fingerprint = file_fp
+                scaler_key = (
+                    resolved_path,
+                    type(self).__name__,
+                    self.features,
+                    self.target,
+                    int(border1s[0]),
+                    int(border2s[0]),
+                )
+                cached_scaler = _SCALER_CACHE.get(scaler_key)
+                if cached_scaler is not None and cached_scaler[0] == fingerprint:
+                    _SCALER_CACHE.move_to_end(scaler_key)
+                    self.scaler = copy.deepcopy(cached_scaler[1])
+                else:
+                    train_data = df_data[border1s[0]:border2s[0]]
+                    self.scaler.fit(train_data.values)
+                    _SCALER_CACHE[scaler_key] = (fingerprint, copy.deepcopy(self.scaler))
+                    if len(_SCALER_CACHE) > _SCALER_CACHE_MAX:
+                        _SCALER_CACHE.popitem(last=False)
+            else:
+                train_data = df_data[border1s[0]:border2s[0]]
+                self.scaler.fit(train_data.values)
             data = self.scaler.transform(df_data.iloc[border1:border2].values)
         else:
-            data = df_data.iloc[border1:border2].values.copy()
+            data = df_data.iloc[border1:border2].values
+
+        if self.dtype is not None and data.dtype != self.dtype:
+            data = data.astype(self.dtype, copy=True)
+        elif not self.scale:
+            data = data.copy()
 
         # data_x and data_y share the same array.  They are kept separate so
         # that future subclasses can override one (e.g. multi-target setups).
         self.data_x = data
         self.data_y = data
 
-        df_stamp = df_raw[["date"]][border1:border2].copy()
-        df_stamp["date"] = pd.to_datetime(df_stamp.date)
-        self.data_stamp = self._extract_time_features(df_stamp)
+        self._raw_dates = df_raw["date"].iloc[border1:border2].to_numpy(copy=True)
+        self._data_stamp: Optional[np.ndarray] = None
+        if self.include_marks:
+            _ = self.data_stamp
+        self._empty_mark = np.empty((0,), dtype=self.data_x.dtype)
 
         self.length = len(self.data_x) - self.seq_len - self.pred_len + 1
         if self.length <= 0:
@@ -134,6 +214,17 @@ class BaseETTDataset(Dataset):
                 "Dataset split is too short for the requested window sizes: "
                 f"split_length={len(self.data_x)}, seq_len={self.seq_len}, pred_len={self.pred_len}."
             )
+
+    @property
+    def data_stamp(self) -> np.ndarray:
+        if self._data_stamp is None:
+            df_stamp = pd.DataFrame({"date": pd.to_datetime(self._raw_dates)})
+            self._data_stamp = self._extract_time_features(df_stamp)
+        return self._data_stamp
+
+    @data_stamp.setter
+    def data_stamp(self, value: np.ndarray) -> None:
+        self._data_stamp = value
 
     @staticmethod
     def _build_time_features(
@@ -205,21 +296,36 @@ class BaseETTDataset(Dataset):
 
         seq_x = self.data_x[s_begin:s_end]
         seq_y = self.data_y[r_begin:r_end]
-        seq_x_mark = self.data_stamp[s_begin:s_end]
-        seq_y_mark = self.data_stamp[r_begin:r_end]
 
         expected_x = self.seq_len
         expected_y = self.label_len + self.pred_len
-        if len(seq_x) != expected_x or len(seq_x_mark) != expected_x:
-            raise RuntimeError(
-                f"Encoder window extraction failed at index {index}: expected {expected_x} rows, "
-                f"got data={len(seq_x)} marks={len(seq_x_mark)}."
-            )
-        if len(seq_y) != expected_y or len(seq_y_mark) != expected_y:
-            raise RuntimeError(
-                f"Decoder window extraction failed at index {index}: expected {expected_y} rows, "
-                f"got data={len(seq_y)} marks={len(seq_y_mark)}."
-            )
+        if self.include_marks:
+            stamp = self.data_stamp
+            seq_x_mark = stamp[s_begin:s_end]
+            seq_y_mark = stamp[r_begin:r_end]
+            if len(seq_x) != expected_x or len(seq_x_mark) != expected_x:
+                raise RuntimeError(
+                    f"Encoder window extraction failed at index {index}: expected {expected_x} rows, "
+                    f"got data={len(seq_x)} marks={len(seq_x_mark)}."
+                )
+            if len(seq_y) != expected_y or len(seq_y_mark) != expected_y:
+                raise RuntimeError(
+                    f"Decoder window extraction failed at index {index}: expected {expected_y} rows, "
+                    f"got data={len(seq_y)} marks={len(seq_y_mark)}."
+                )
+        else:
+            if len(seq_x) != expected_x:
+                raise RuntimeError(
+                    f"Encoder window extraction failed at index {index}: expected {expected_x} rows, "
+                    f"got data={len(seq_x)}."
+                )
+            if len(seq_y) != expected_y:
+                raise RuntimeError(
+                    f"Decoder window extraction failed at index {index}: expected {expected_y} rows, "
+                    f"got data={len(seq_y)}."
+                )
+            seq_x_mark = self._empty_mark
+            seq_y_mark = self._empty_mark
 
         return seq_x, seq_y, seq_x_mark, seq_y_mark
 

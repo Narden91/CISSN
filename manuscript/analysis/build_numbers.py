@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from cissn.evaluation.inference import moving_block_bootstrap_ci
+from cissn.evaluation.inference import moving_block_bootstrap_ci_batch
 
 ROOT = Path(__file__).resolve().parents[2]
 PUB = ROOT / "results" / "publication"
@@ -108,12 +108,12 @@ def coverage_ci(runs: pd.DataFrame, column: int = 0) -> dict:
         dirs = [PUB / r for r in cell.run]
         stride = int(cell.stride.iloc[0])
         block = int(math.ceil(h / stride))
-        res = {}
-        for tag, name in (("cluster", "per_origin_interval_metrics.npy"),
-                          ("flat", "per_origin_interval_flat_cp_metrics.npy")):
-            per_origin = np.mean([np.load(d / name)[:, column] for d in dirs], axis=0)
-            res[tag] = moving_block_bootstrap_ci(per_origin, block, N_BOOT, BOOT_SEED)
-        out[(data, h)] = res
+        cluster_po = np.mean([np.load(d / "per_origin_interval_metrics.npy")[:, column] for d in dirs], axis=0)
+        flat_po = np.mean([np.load(d / "per_origin_interval_flat_cp_metrics.npy")[:, column] for d in dirs], axis=0)
+        ci_cluster, ci_flat = moving_block_bootstrap_ci_batch(
+            np.column_stack((cluster_po, flat_po)), block, N_BOOT, BOOT_SEED
+        )
+        out[(data, h)] = {"cluster": ci_cluster, "flat": ci_flat}
     return out
 
 
@@ -612,13 +612,29 @@ def main() -> None:
     mac.add("CommitExposed", cissn[cissn.data.isin(["ETTh2", "weather", "exchange_rate", "ETTh1"])].commit.mode().iloc[0])
 
     # Datasets: chronological split sizes (windows) at the primary horizon, from a real run config.
-    from cissn.data.data_loader import get_data_loader
     rows = []
     for data in ["ECL", "solar", "ETTh2", "weather", "exchange_rate", "ETTh1"]:
         cfg = json.loads((PUB / cissn[(cissn.data == data) & (cissn.horizon == 336)].run.iloc[0]
                           / "config.json").read_text(encoding="utf-8"))
-        cfg = {**cfg, "root_path": str(ROOT / cfg["root_path"]), "num_workers": 0}
-        sizes = [len(get_data_loader(cfg, flag)[0]) for flag in ("train", "cal", "val", "test")]
+        seq_len, pred_len = int(cfg["seq_len"]), int(cfg["pred_len"])
+        cal_fraction = float(cfg.get("cal_fraction", 0.2))
+        if data in ("ETTh1", "ETTh2"):
+            n_train, n_val, n_test = 12 * 30 * 24, 4 * 30 * 24, 4 * 30 * 24
+            n_cal = int(round(cal_fraction * n_train))
+            train_end = n_train - n_cal
+            b1 = [0, train_end - seq_len, n_train - seq_len, n_train + n_val - seq_len]
+            b2 = [train_end, n_train, n_train + n_val, n_train + n_val + n_test]
+        else:
+            path = ROOT / cfg["root_path"] / cfg["data_path"]
+            with path.open("rb") as stream:
+                n_lines = sum(1 for _ in stream)
+            n_rows = n_lines if data == "solar" else n_lines - 1
+            n_train, n_val = int(n_rows * 0.7), int(n_rows * 0.1)
+            n_cal = int(round(cal_fraction * n_train))
+            train_end = n_train - n_cal
+            b1 = [0, train_end - seq_len, n_train - seq_len, n_train + n_val - seq_len]
+            b2 = [train_end, n_train, n_train + n_val, n_rows]
+        sizes = [(hi - lo) - seq_len - pred_len + 1 for lo, hi in zip(b1, b2)]
         freq = {"h": "1 h", "t": "10 min", "d": "1 day"}[cfg["freq"]]
         rows.append([DATASET_TEX[data], str(cfg["enc_in"]), freq, DATASET_ROLE[data], *map(str, sizes)])
     (TABLES / "tab_datasets.tex").write_text(tabular(

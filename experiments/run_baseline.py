@@ -56,12 +56,13 @@ from cissn.baselines import (
     FlatConformal,
     MCDropout,
     PatchTST,
+    collect_baseline_residuals,
     evaluate_baseline,
     slice_forecast,
     train_baseline_epoch,
 )
 from cissn.baselines.training import denormalize_forecast
-from cissn.data.data_loader import get_data_loader
+from cissn.data.data_loader import get_data_loader, make_gpu_window_loader
 from cissn.data.registry import get_dataset_spec, supported_datasets
 from cissn.models.revin import RevIN
 from cissn.evaluation.metrics import (
@@ -182,8 +183,12 @@ def compute_metrics(
     standardization) -- the LTSF convention for MSE/MAE/MPIW/Winkler/MSIS.
     MAPE is not reported: on zero-centred standardized data its denominator
     is meaningless (see cissn/evaluation/metrics.py docstring history)."""
-    mae = mean_absolute_error(trues.flatten(), preds.flatten())
-    mse = mean_squared_error(trues.flatten(), preds.flatten())
+    if trues.shape == preds.shape:
+        mae = mean_absolute_error(trues, preds)
+        mse = mean_squared_error(trues, preds)
+    else:
+        mae = mean_absolute_error(trues.reshape(-1), preds.reshape(-1))
+        mse = mean_squared_error(trues.reshape(-1), preds.reshape(-1))
     rmse = float(np.sqrt(mse))
 
     point_metrics = {"mae": mae, "mse": mse, "rmse": rmse}
@@ -358,14 +363,14 @@ def validate_single_model(
     model.eval()
     if revin is not None:
         revin.eval()
-    total_loss = 0.0
+    total_loss = torch.zeros((), device=device, dtype=torch.float64)
     total_weight = 0
     with torch.no_grad():
         for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
             loader, description="Validation", total=len(loader), enabled=not getattr(args, "no_progress", True)
         ):
-            batch_x = batch_x.float().to(device, non_blocking=True)
-            batch_y = batch_y.float().to(device, non_blocking=True)
+            batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+            batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
             model_input = revin(batch_x, "norm") if revin is not None else batch_x
             if probabilistic:
                 mean, log_sigma = model.predict_distribution(model_input)
@@ -380,14 +385,14 @@ def validate_single_model(
                     outputs = denormalize_forecast(outputs, revin, args.features)
                 loss = criterion(outputs, targets)
             batch_weight = outputs.numel()
-            total_loss += loss.item() * batch_weight
+            total_loss += loss.detach().to(dtype=torch.float64) * batch_weight
             total_weight += batch_weight
     if total_weight == 0:
         raise RuntimeError("Validation loader produced no prediction elements.")
     model.train()
     if revin is not None:
         revin.train()
-    return total_loss / total_weight
+    return float((total_loss / total_weight).item())
 
 
 def evaluate_deepstate(model: DeepState, loader, device: torch.device, args):
@@ -397,8 +402,8 @@ def evaluate_deepstate(model: DeepState, loader, device: torch.device, args):
         for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
             loader, description="Testing", total=len(loader), enabled=not getattr(args, "no_progress", True)
         ):
-            batch_x = batch_x.float().to(device, non_blocking=True)
-            batch_y = batch_y.float().to(device, non_blocking=True)
+            batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+            batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
             mean, log_sigma = model.predict_distribution(batch_x)
             mean, targets = slice_forecast(mean, batch_y, args.pred_len, args.features)
             log_sigma, _ = slice_forecast(log_sigma, batch_y, args.pred_len, args.features)
@@ -463,6 +468,10 @@ def run_point_baseline(args, setting: str):
     vali_data, vali_loader = get_data_loader(args, "val")
     cal_data, cal_loader = get_data_loader(args, "cal")
     test_data, test_loader = get_test_loader(args)
+    train_loader = make_gpu_window_loader(train_data, train_loader, device)
+    vali_loader = make_gpu_window_loader(vali_data, vali_loader, device)
+    cal_loader = make_gpu_window_loader(cal_data, cal_loader, device)
+    test_loader = make_gpu_window_loader(test_data, test_loader, device)
 
     checkpoint_dir = Path(args.checkpoints) / setting
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
@@ -533,16 +542,20 @@ def run_point_baseline(args, setting: str):
             lower, upper = lower_t.numpy(), upper_t.numpy()
             interval_origin = "conformalized_uq"
     else:
-        eval_result = evaluate_baseline(model, test_loader, device, args.pred_len, args.features, revin=revin)
+        eval_result = evaluate_baseline(
+            model, test_loader, device, args.pred_len, args.features, revin=revin, compute_point_metrics=False
+        )
         preds = eval_result.predictions
         trues = eval_result.targets
 
-        cal_result = evaluate_baseline(model, cal_loader, device, args.pred_len, args.features, revin=revin)
-        cal_residuals = np.abs(cal_result.predictions - cal_result.targets)
+        cal_residuals = collect_baseline_residuals(
+            model, cal_loader, device, args.pred_len, args.features, revin=revin
+        )
         flat_cp = FlatConformal(
             alpha=args.conformal_alpha, multivariate_strategy=args.multivariate_strategy
         )
-        flat_cp.fit(cal_residuals)
+        flat_cp.fit(cal_residuals, overwrite_input=True)
+        del cal_residuals
         lower_t, upper_t = flat_cp.predict(torch.from_numpy(preds).float())
         lower, upper = lower_t.numpy(), upper_t.numpy()
         # Calibrated on the FULL calibration split, unlike run_benchmark.py's
@@ -599,8 +612,8 @@ def forward_backbone(
     encoder: nn.Module, head: nn.Module, batch_x, batch_y, device: torch.device, args,
     return_all_states: bool = False, revin: Optional[RevIN] = None,
 ):
-    batch_x = batch_x.float().to(device, non_blocking=True)
-    batch_y = batch_y.float().to(device, non_blocking=True)
+    batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+    batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
     model_input = revin(batch_x, "norm") if revin is not None else batch_x
     if return_all_states:
         all_states = encoder(model_input, return_all_states=True)
@@ -662,7 +675,7 @@ def validate_backbone(
     head.eval()
     if revin is not None:
         revin.eval()
-    total_loss = 0.0
+    total_loss = torch.zeros((), device=device, dtype=torch.float64)
     total_weight = 0
     with torch.no_grad():
         for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
@@ -670,7 +683,7 @@ def validate_backbone(
         ):
             _final_state, outputs, targets = forward_backbone(encoder, head, batch_x, batch_y, device, args, revin=revin)
             batch_weight = outputs.numel()
-            total_loss += criterion(outputs, targets).item() * batch_weight
+            total_loss += criterion(outputs, targets).detach().to(dtype=torch.float64) * batch_weight
             total_weight += batch_weight
     if total_weight == 0:
         raise RuntimeError("Validation loader produced no prediction elements.")
@@ -678,7 +691,7 @@ def validate_backbone(
     head.train()
     if revin is not None:
         revin.train()
-    return total_loss / total_weight
+    return float((total_loss / total_weight).item())
 
 
 def evaluate_backbone_point(encoder: nn.Module, head: nn.Module, loader, device: torch.device, args, revin: Optional[RevIN] = None):
@@ -703,8 +716,8 @@ def evaluate_mc_dropout(encoder: nn.Module, head: nn.Module, loader, device: tor
     for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
         loader, description="Testing", total=len(loader), enabled=not getattr(args, "no_progress", True)
     ):
-        batch_x = batch_x.float().to(device, non_blocking=True)
-        batch_y = batch_y.float().to(device, non_blocking=True)
+        batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+        batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
         model_input = revin(batch_x, "norm") if revin is not None else batch_x
         mean, lower, upper = wrapper.predict(encoder, head, model_input)
         mean, targets = slice_forecast(mean, batch_y, args.pred_len, args.features)
@@ -765,6 +778,8 @@ def train_backbone_member(args, setting: str, member_seed: int):
 
     train_data, train_loader = get_data_loader(args, "train")
     vali_data, vali_loader = get_data_loader(args, "val")
+    train_loader = make_gpu_window_loader(train_data, train_loader, device)
+    vali_loader = make_gpu_window_loader(vali_data, vali_loader, device)
     checkpoint_dir = Path(args.checkpoints) / setting
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     criterion = nn.MSELoss()
@@ -838,6 +853,8 @@ def run_mc_dropout(args, setting: str):
     train_data, _ = get_data_loader(args, "train")
     cal_data, cal_loader = get_data_loader(args, "cal")
     test_data, test_loader = get_test_loader(args)
+    cal_loader = make_gpu_window_loader(cal_data, cal_loader, device)
+    test_loader = make_gpu_window_loader(test_data, test_loader, device)
     test_start = time.time()
     preds, trues, lower, upper = evaluate_mc_dropout(encoder, head, test_loader, device, args, revin=revin)
     interval_origin = "raw_uq"
@@ -883,6 +900,9 @@ def run_deep_ensemble(args, setting: str):
     train_data, _ = get_data_loader(args, "train")
     cal_data, cal_loader = get_data_loader(args, "cal")
     test_data, test_loader = get_test_loader(args)
+    eval_device = select_device(require_gpu=getattr(args, "require_gpu", False))
+    cal_loader = make_gpu_window_loader(cal_data, cal_loader, eval_device)
+    test_loader = make_gpu_window_loader(test_data, test_loader, eval_device)
     ensemble_forecasts = []
     calibration_forecasts = []
     reference_targets = None

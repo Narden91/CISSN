@@ -83,9 +83,14 @@ class DisentangledStateEncoder(StructuredDecayMixin):
         # replaying a captured graph removes nearly all per-step launch cost.
         # Opt-in via enable_cuda_graph(): capture requires static shapes.
         self._cuda_graph_enabled = False
+        self._cuda_graph_expected_batch_size: Optional[int] = None
         self._cuda_graphs: dict = {}
 
-    def enable_cuda_graph(self, enabled: bool = True) -> "DisentangledStateEncoder":
+    def enable_cuda_graph(
+        self,
+        enabled: bool = True,
+        expected_batch_size: Optional[int] = None,
+    ) -> "DisentangledStateEncoder":
         """Enable CUDA-graph replay for no-grad inference forwards.
 
         Only affects eval-mode forwards under ``torch.no_grad`` on CUDA with a
@@ -93,8 +98,13 @@ class DisentangledStateEncoder(StructuredDecayMixin):
         loading new weights, which invalidates captured graphs.
         """
         self._cuda_graph_enabled = enabled
+        self._cuda_graph_expected_batch_size = expected_batch_size if enabled else None
         self._cuda_graphs.clear()
         return self
+
+    def load_state_dict(self, state_dict, strict: bool = True, assign: bool = False):
+        self._cuda_graphs.clear()
+        return super().load_state_dict(state_dict, strict=strict, assign=assign)
 
     def _graphed_forward(self, x: torch.Tensor, return_all_states: bool):
         """Replay (or capture) a CUDA graph for this input shape."""
@@ -244,6 +254,10 @@ class DisentangledStateEncoder(StructuredDecayMixin):
             and not self.training
             and not torch.is_grad_enabled()
             and x.is_cuda
+            and (
+                self._cuda_graph_expected_batch_size is None
+                or x.shape[0] == self._cuda_graph_expected_batch_size
+            )
         ):
             return self._graphed_forward(x, return_all_states)
         return self._forward_eager(x, return_all_states)

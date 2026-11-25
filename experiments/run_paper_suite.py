@@ -9,6 +9,8 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import shutil
 import sys
 from argparse import Namespace
 from pathlib import Path
@@ -24,11 +26,23 @@ from torch.utils.data import DataLoader, Subset
 from cissn.baselines.flat_conformal import FlatConformal
 from cissn.conformal.aci import adaptive_conformal_quantiles
 from cissn.conformal.phase import PhaseConformal, phase_from_timestamps
-from cissn.conformal.state_conditional import StateConditionalConformal
+from cissn.conformal.state_conditional import StateConditionalConformal, split_conformal_q_level
+from cissn.data.data_loader import get_data_loader
 from cissn.data.registry import get_dataset_spec
-from cissn.evaluation.inference import moving_block_bootstrap_ci, moving_block_bootstrap_ratio_ci
-from cissn.evaluation.metrics import per_origin_interval_scores
+from cissn.evaluation.inference import _prefix_block_means
+from cissn.evaluation.metrics import mean_squared_error, per_origin_interval_scores
+from cissn.utils import select_device
 from experiments.run_benchmark import Experiment, environment_snapshot, set_random_seed
+
+SHARED_CACHE_FILES = (
+    "cal_origins.npy",
+    "cal_phases.npy",
+    "cal_states.npy",
+    "test_origins.npy",
+    "test_phases.npy",
+    "test_states.npy",
+    "test_true.npy",
+)
 
 METRICS = ("coverage", "width", "winkler")
 METHODS = ("flat_paired", "flat_full", "phase", "state", "phase_state", "aci",
@@ -45,15 +59,17 @@ def choose_flat_scale(cond_residuals, q, alpha, grid):
             or grid.ndim != 1 or not grid.size or not np.all(np.isfinite(grid)) or np.any(grid <= 0)):
         raise ValueError("Provide finite non-negative residuals/quantiles and a positive scale grid.")
     q = np.broadcast_to(q, residuals.shape[1:])
+    scaled_widths = [scale * q for scale in grid]
+    totals = np.zeros(len(grid), dtype=np.float64)
+    # Chunk origins on the outer loop so each calibration residual slice is read once.
+    for start in range(0, len(residuals), 64):
+        chunk = residuals[start:start + 64]
+        for idx, widths in enumerate(scaled_widths):
+            excess = np.maximum(chunk - widths, 0)
+            totals[idx] += float(excess.sum(dtype=np.float64))
     best, best_loss = None, np.inf
-    # Bound temporary memory independently of the calibration length and grid size.
-    for scale in grid:
-        widths = scale * q
-        total = 0.0
-        for start in range(0, len(residuals), 64):
-            excess = np.maximum(residuals[start:start + 64] - widths, 0)
-            total += float(excess.sum(dtype=np.float64))
-        loss = 2 * float(widths.mean()) + 2 / alpha * total / residuals.size
+    for idx, (scale, widths) in enumerate(zip(grid, scaled_widths)):
+        loss = 2 * float(widths.mean()) + 2 / alpha * totals[idx] / residuals.size
         if loss < best_loss or (loss == best_loss and (abs(scale - 1), scale) < (abs(best - 1), best)):
             best, best_loss = float(scale), loss
     return best
@@ -73,6 +89,25 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def cached_sha256(path, sha_cache=None):
+    resolved = Path(path).resolve()
+    if sha_cache is None:
+        return sha256(resolved)
+    st = resolved.stat()
+    key = (resolved, st.st_size, st.st_mtime_ns)
+    digest = sha_cache.get(key)
+    if digest is None:
+        digest = sha256(resolved)
+        sha_cache[key] = digest
+    return digest
+
+
+def _group_indices(keys: np.ndarray, n_groups: int) -> list[np.ndarray]:
+    counts = np.bincount(keys, minlength=n_groups)
+    order = np.argsort(keys, kind="stable")
+    return np.split(order, np.cumsum(counts[:-1])) if n_groups > 1 else [order]
+
+
 def calibration_selection(n, stride):
     if stride < 1:
         raise ValueError("Calibration stride must be positive.")
@@ -81,37 +116,127 @@ def calibration_selection(n, stride):
     return conditioning, paired, np.arange(n, dtype=np.int64)
 
 
-def fit_methods(residuals, states, phases, alpha, n_clusters, seed, stride, period):
+def fit_methods(residuals, states, phases, alpha, n_clusters, seed, stride, period, _context=None):
     """Fit without any test data; full flat includes unthinned calibration.
 
     Keep the state partition fixed across alpha so the alpha comparison changes
     quantile levels only. Its occupancy rule uses the original alpha=0.1.
     """
-    conditioning, paired, full = calibration_selection(len(residuals), stride)
-    cluster = StateConditionalConformal(alpha=0.1, n_clusters=n_clusters, random_state=seed)
-    cluster.fit_partition(states[conditioning])
-    cluster.alpha = alpha
-    cluster.calibrate(states[paired], residuals[paired])
-    labels = cluster.assign_clusters(states[paired])
-    flat = FlatConformal(alpha)
-    flat.fit(residuals[paired])
-    full_flat = FlatConformal(alpha)
-    full_flat.fit(residuals[full])
-    phase = PhaseConformal(alpha, period).fit(residuals[paired], phases[paired])
-    cross = PhaseConformal(alpha, period).fit(residuals[paired], phases[paired], labels, cluster.kmeans.n_clusters)
-    groups = cluster.kmeans.n_clusters
-    phase_map = np.arange(period) * groups // period
-    coarse = PhaseConformal(alpha, groups).fit(residuals[paired], phase_map[phases[paired]])
-    coarse_cross = PhaseConformal(alpha, groups).fit(
-        residuals[paired], phase_map[phases[paired]], labels, groups)
-    scale = choose_flat_scale(residuals[conditioning], flat.quantile_, alpha, np.arange(80, 121, 2) / 100)
+    if _context is None:
+        conditioning, paired, full = calibration_selection(len(residuals), stride)
+        cluster = StateConditionalConformal(alpha=0.1, n_clusters=n_clusters, random_state=seed)
+        cluster.fit_partition(states[conditioning])
+        cluster.alpha = alpha
+        paired_states = states[paired]
+        paired_residuals = np.asarray(residuals[paired])
+        cond_residuals = residuals[conditioning]
+        paired_phases = phases[paired]
+        labels = cluster.assign_clusters(paired_states)
+        cluster.calibrate(paired_states, paired_residuals, precomputed_labels=labels)
+        flat = FlatConformal(alpha)
+        flat.fit(paired_residuals)
+        full_flat = FlatConformal(alpha)
+        full_flat.fit(residuals if stride == 1 else residuals[full])
+        phase = PhaseConformal(alpha, period).fit(
+            paired_residuals, paired_phases, global_quantile=flat.quantile_
+        )
+        groups = cluster.kmeans.n_clusters
+        cross = PhaseConformal(alpha, period).fit(
+            paired_residuals,
+            paired_phases,
+            labels,
+            groups,
+            global_quantile=flat.quantile_,
+            precomputed_phase_quantiles=phase.phase_quantiles_,
+        )
+        phase_map = np.arange(period) * groups // period
+        coarse_phases = phase_map[paired_phases]
+        coarse = PhaseConformal(alpha, groups).fit(
+            paired_residuals, coarse_phases, global_quantile=flat.quantile_
+        )
+        coarse_cross = PhaseConformal(alpha, groups).fit(
+            paired_residuals,
+            coarse_phases,
+            labels,
+            groups,
+            global_quantile=flat.quantile_,
+            precomputed_phase_quantiles=coarse.phase_quantiles_,
+        )
+        scale = choose_flat_scale(cond_residuals, flat.quantile_, alpha, np.arange(80, 121, 2) / 100)
+    else:
+        conditioning = _context["conditioning"]
+        paired = _context["paired"]
+        full = _context["full"]
+        base_cluster = _context["base_cluster"]
+        cluster = StateConditionalConformal(alpha=alpha, n_clusters=n_clusters, random_state=seed)
+        cluster.kmeans = base_cluster.kmeans
+        cluster.scaler = base_cluster.scaler
+        cluster.partition_fitted = True
+        paired_states = _context["paired_states"]
+        paired_residuals = _context["paired_residuals"]
+        cond_residuals = _context["cond_residuals"]
+        paired_phases = _context["paired_phases"]
+        labels = _context["paired_labels"]
+        cluster.calibrate(paired_states, paired_residuals, precomputed_labels=labels)
+        ordered_paired = _context["ordered_paired"]
+        n_p = len(paired_residuals)
+        q_lv = split_conformal_q_level(n_p, alpha)
+        idx_q = min(int(np.ceil((n_p - 1) * q_lv)), n_p - 1)
+        flat = FlatConformal(alpha)
+        flat.quantile_ = ordered_paired[idx_q]
+        flat.calibrated = True
+        full_flat = FlatConformal(alpha)
+        full_flat.fit(residuals if stride == 1 else residuals[full])
+        groups = cluster.kmeans.n_clusters
+        phase_groups = _context["phase_groups"]
+        cross_groups = _context["cross_groups"]
+        phase = PhaseConformal(alpha, period).fit(
+            paired_residuals,
+            paired_phases,
+            global_quantile=flat.quantile_,
+            grouped_indices=phase_groups,
+            _skip_score_validation=True,
+        )
+        cross = PhaseConformal(alpha, period).fit(
+            paired_residuals,
+            paired_phases,
+            labels,
+            groups,
+            global_quantile=flat.quantile_,
+            precomputed_phase_quantiles=phase.phase_quantiles_,
+            grouped_indices=(phase_groups, cross_groups),
+            _skip_score_validation=True,
+        )
+        phase_map = _context["phase_map"]
+        coarse_phases = _context["coarse_phases"]
+        coarse_groups = _context["coarse_groups"]
+        coarse_cross_groups = _context["coarse_cross_groups"]
+        coarse = PhaseConformal(alpha, groups).fit(
+            paired_residuals,
+            coarse_phases,
+            global_quantile=flat.quantile_,
+            grouped_indices=coarse_groups,
+            _skip_score_validation=True,
+        )
+        coarse_cross = PhaseConformal(alpha, groups).fit(
+            paired_residuals,
+            coarse_phases,
+            labels,
+            groups,
+            global_quantile=flat.quantile_,
+            precomputed_phase_quantiles=coarse.phase_quantiles_,
+            grouped_indices=(coarse_groups, coarse_cross_groups),
+            _skip_score_validation=True,
+        )
+        scale = choose_flat_scale(cond_residuals, flat.quantile_, alpha, np.arange(80, 121, 2) / 100)
     return {"cluster": cluster, "flat_paired": flat, "flat_full": full_flat, "phase": phase, "phase_state": cross,
             "phase_coarse": coarse, "phase_coarse_state": coarse_cross, "phase_map": phase_map,
             "flat_scale": scale,
             "conditioning_indices": conditioning, "paired_indices": paired, "full_indices": full}
 
 
-def method_widths(method, fitted, phases, labels, residuals, errors, origins, horizon, alpha, gamma):
+def method_widths(method, fitted, phases, labels, residuals, errors, origins, horizon, alpha, gamma, *,
+                  ordered_paired_residuals=None):
     """Dispatch explicitly so a newly registered method cannot silently become ACI."""
     capped = 0
     if method in ("flat_paired", "flat_full"):
@@ -119,7 +244,9 @@ def method_widths(method, fitted, phases, labels, residuals, errors, origins, ho
     elif method == "flat_scaled":
         widths = fitted["flat_scale"] * fitted["flat_paired"].quantile_
     elif method == "state":
-        widths = np.stack([fitted["cluster"].quantiles[int(k)] for k in labels])
+        cluster = fitted["cluster"]
+        table = np.stack([cluster.quantiles[k] for k in range(cluster.kmeans.n_clusters)], axis=0)
+        widths = table[labels]
     elif method == "phase":
         widths = fitted[method].half_widths(phases)
     elif method == "phase_state":
@@ -129,8 +256,11 @@ def method_widths(method, fitted, phases, labels, residuals, errors, origins, ho
     elif method == "phase_coarse_state":
         widths = fitted[method].half_widths(fitted["phase_map"][phases], labels)
     elif method == "aci":
+        cal_res = ordered_paired_residuals if ordered_paired_residuals is not None else residuals[fitted["paired_indices"]]
         widths, capped = adaptive_conformal_quantiles(
-            residuals[fitted["paired_indices"]], errors, origins, horizon, alpha, gamma)
+            cal_res, errors, origins, horizon, alpha, gamma,
+            ordered_calibration_scores=ordered_paired_residuals,
+        )
     else:
         raise ValueError(f"Unknown interval method: {method}")
     return np.broadcast_to(widths, errors.shape), capped
@@ -190,6 +320,34 @@ def calendar_diagnostic(residuals, phases, conditioning, paired, period, groups,
 
 
 def score_bounds(pred, true, widths, alpha):
+    if pred.ndim == 3 and true.shape == pred.shape:
+        w_bc = np.broadcast_to(widths, pred.shape)
+        t_len, h_len, c_len = pred.shape
+        per_origin = np.empty((t_len, 3), dtype=np.float64)
+        h_cov = np.zeros(h_len, dtype=np.int64)
+        h_w = np.zeros(h_len, dtype=np.float64)
+        h_s = np.zeros(h_len, dtype=np.float64)
+        inv_alpha2 = 2.0 / alpha
+        for start in range(0, t_len, 128):
+            stop = min(start + 128, t_len)
+            p = pred[start:stop]
+            t = true[start:stop]
+            w = w_bc[start:stop]
+            lo = p - w
+            hi = p + w
+            width = hi - lo
+            cov = (t >= lo) & (t <= hi)
+            score = width + inv_alpha2 * (np.maximum(lo - t, 0) + np.maximum(t - hi, 0))
+            per_origin[start:stop, 0] = cov.mean(axis=(1, 2))
+            per_origin[start:stop, 1] = width.mean(axis=(1, 2))
+            per_origin[start:stop, 2] = score.mean(axis=(1, 2))
+            h_cov += cov.sum(axis=(0, 2))
+            h_w += width.sum(axis=(0, 2), dtype=np.float64)
+            h_s += score.sum(axis=(0, 2), dtype=np.float64)
+        denom = t_len * c_len
+        per_horizon = np.column_stack((h_cov / denom, h_w / denom, h_s / denom))
+        return per_origin, per_horizon
+
     lower, upper = pred - widths, pred + widths
     per_origin = per_origin_interval_scores(lower, upper, true, alpha)
     # Preserve each horizon's cellwise means without storing all intervals.
@@ -207,6 +365,8 @@ def assert_aligned(left_origins, right_origins, left_targets, right_targets):
 
 
 def first_target_phases(dataset, config, flag, origins, period):
+    if hasattr(dataset, "_raw_dates"):
+        return phase_from_timestamps(dataset._raw_dates[dataset.seq_len + origins], period)
     path = Path(config["root_path"]) / config["data_path"]
     if config["data"] == "solar":
         with path.open("rb") as stream:
@@ -232,7 +392,7 @@ def inventory(settings):
     return runs
 
 
-def prepare_cache(run, config, model, encoder_run, settings):
+def prepare_cache(run, config, model, encoder_run, settings, sha_cache=None):
     """Stream predictions/residuals to disk; reuse only matching complete caches."""
     from experiments.run_baseline import build_single_model, load_single_checkpoint, load_revin_checkpoint
     from cissn.models.revin import RevIN
@@ -240,7 +400,8 @@ def prepare_cache(run, config, model, encoder_run, settings):
     ckpt_root = Path(settings["checkpoints_root"])
     encoder_dir = ckpt_root / encoder_run.name
     point_dir = ckpt_root / run.name
-    weights = [encoder_dir / "checkpoint.pth", encoder_dir / "checkpoint_head.pth", encoder_dir / "checkpoint_revin.pth"]
+    encoder_weights = [encoder_dir / "checkpoint.pth", encoder_dir / "checkpoint_head.pth", encoder_dir / "checkpoint_revin.pth"]
+    weights = list(encoder_weights)
     if model != "cissn":
         weights += [point_dir / "checkpoint.pth", point_dir / "checkpoint_revin.pth"]
     missing = [str(p) for p in weights if not p.is_file()]
@@ -254,9 +415,9 @@ def prepare_cache(run, config, model, encoder_run, settings):
     inference_batch_size = min(settings["batch_size"], config["batch_size"], encoder_config["batch_size"])
     provenance = {"config": config, "encoder_config": encoder_config, "test_stride": stride,
                   "inference_batch_size": inference_batch_size,
-                  "weights_sha256": {str(p): sha256(p) for p in weights},
-                  "dataset_sha256": sha256(Path(config["root_path"]) / config["data_path"]),
-                  "source_sha256": {str(p): sha256(p) for p in (
+                  "weights_sha256": {str(p): cached_sha256(p, sha_cache) for p in weights},
+                  "dataset_sha256": cached_sha256(Path(config["root_path"]) / config["data_path"], sha_cache),
+                  "source_sha256": {str(p): cached_sha256(p, sha_cache) for p in (
                       Path(__file__), Path("cissn/data/dataset.py"), Path("experiments/run_benchmark.py"),
                       Path("experiments/run_baseline.py"), *sorted(Path("cissn/models").glob("*.py")))}}
     expected = encoder_config.get("protocol", {}).get("dataset", {}).get("actual_sha256")
@@ -271,6 +432,78 @@ def prepare_cache(run, config, model, encoder_run, settings):
     args = Namespace(**{**encoder_config, "batch_size": inference_batch_size, "num_workers": 0, "no_progress": True,
                         "evidence_role": "descriptive", "require_gpu": False})
     set_random_seed(int(config["seed"]), strict=True)
+    period = get_dataset_spec(config["data"])["seasonal_period"]
+
+    encoder_cache = Path(settings["output_root"]) / "cache" / encoder_run.name
+    encoder_weight_keys = [str(p) for p in encoder_weights]
+    reuse_encoder = False
+    if model != "cissn" and encoder_run != run:
+        enc_meta_file = encoder_cache / "metadata.json"
+        if enc_meta_file.is_file() and all((encoder_cache / name).is_file() for name in SHARED_CACHE_FILES):
+            enc_prov = json.loads(enc_meta_file.read_text(encoding="utf-8")).get("provenance", {})
+            enc_weights = enc_prov.get("weights_sha256", {})
+            reuse_encoder = (
+                enc_prov.get("encoder_config") == encoder_config
+                and enc_prov.get("test_stride") == stride
+                and enc_prov.get("inference_batch_size") == inference_batch_size
+                and all(enc_weights.get(k) == provenance["weights_sha256"][k] for k in encoder_weight_keys)
+                and enc_prov.get("dataset_sha256") == provenance["dataset_sha256"]
+                and enc_prov.get("source_sha256") == provenance["source_sha256"]
+            )
+
+    f_dim = -1 if config["features"] == "MS" else 0
+    if reuse_encoder:
+        device = select_device(require_gpu=False)
+        point_args = Namespace(**config)
+        point_model = build_single_model(point_args).to(device)
+        point_revin = RevIN(config["enc_in"]).to(device) if config.get("revin") else None
+        load_single_checkpoint(point_dir, point_model, device)
+        load_revin_checkpoint(point_revin, point_dir, device)
+        point_model.eval()
+        if point_revin is not None:
+            point_revin.eval()
+        for name in SHARED_CACHE_FILES:
+            src, dst = encoder_cache / name, cache / name
+            if dst.exists():
+                dst.unlink()
+            try:
+                os.link(src, dst)
+            except OSError:
+                shutil.copy2(src, dst)
+        for flag in ("cal", "test"):
+            dataset, _ = get_data_loader(args, flag)
+            origins = np.arange(0, len(dataset), 1 if flag == "cal" else stride, dtype=np.int64)
+            loader = DataLoader(Subset(dataset, origins.tolist()), batch_size=args.batch_size, shuffle=False, num_workers=0)
+            arrays, offset = {}, 0
+            with torch.no_grad():
+                for x, y, _, _ in loader:
+                    point_input = x.to(device, dtype=torch.float32, non_blocking=True)
+                    target = y.to(device, dtype=torch.float32, non_blocking=True)[:, -config["pred_len"]:, f_dim:]
+                    if point_revin is not None:
+                        point_input = point_revin(point_input, "norm")
+                    pred = point_model(point_input)
+                    if point_revin is not None:
+                        pred = point_revin(pred, "denorm")
+                    pred = pred[:, -config["pred_len"]:, f_dim:]
+                    values = {"residuals": (pred - target).abs().cpu().numpy()}
+                    if flag == "test":
+                        values["pred"] = pred.cpu().numpy()
+                    for name, value in values.items():
+                        if name not in arrays:
+                            arrays[name] = np.lib.format.open_memmap(
+                                cache / f"{flag}_{name}.npy", mode="w+", dtype=value.dtype,
+                                shape=(len(origins), *value.shape[1:]),
+                            )
+                        arrays[name][offset:offset + len(value)] = value
+                    offset += len(x)
+            for value in arrays.values():
+                value.flush()
+            if offset != len(origins):
+                raise RuntimeError("Prediction cache is incomplete.")
+        write_json(meta_file, {"fingerprint": fingerprint, "provenance": provenance, "period": period,
+                              "environment": environment_snapshot(device)})
+        return cache
+
     exp = Experiment(args)
     exp._load_checkpoint(encoder_dir)
     exp._set_train_mode(False)
@@ -284,7 +517,6 @@ def prepare_cache(run, config, model, encoder_run, settings):
         point_model.eval()
         if point_revin is not None:
             point_revin.eval()
-    period = get_dataset_spec(config["data"])["seasonal_period"]
     for flag in ("cal", "test"):
         dataset, _ = exp._get_data(flag)
         origins = np.arange(0, len(dataset), 1 if flag == "cal" else stride, dtype=np.int64)
@@ -294,15 +526,21 @@ def prepare_cache(run, config, model, encoder_run, settings):
         arrays, offset = {}, 0
         with torch.no_grad():
             for x, y, _, _ in loader:
-                state, pred, target = exp._forward_and_slice(x, y)
                 if point_model is not None:
-                    point_input = x.float().to(exp.device)
+                    bx = x.to(exp.device, dtype=torch.float32, non_blocking=True)
+                    by = y.to(exp.device, dtype=torch.float32, non_blocking=True)
+                    enc_in = exp.revin(bx, "norm") if getattr(exp, "revin", None) is not None else bx
+                    state = exp.model(enc_in)
+                    target = by[:, -config["pred_len"]:, f_dim:]
+                    point_input = bx
                     if point_revin is not None:
                         point_input = point_revin(point_input, "norm")
                     pred = point_model(point_input)
                     if point_revin is not None:
                         pred = point_revin(pred, "denorm")
-                    pred = pred[:, -config["pred_len"]:, -1 if config["features"] == "MS" else 0:]
+                    pred = pred[:, -config["pred_len"]:, f_dim:]
+                else:
+                    state, pred, target = exp._forward_and_slice(x, y)
                 values = {"states": state.cpu().numpy(), "residuals": (pred - target).abs().cpu().numpy()}
                 if flag == "test":
                     values.update(pred=pred.cpu().numpy(), true=target.cpu().numpy())
@@ -385,13 +623,68 @@ def score_cache(cache, config, settings, model):
     out.mkdir(parents=True, exist_ok=True)
     residuals = arrays["cal_residuals"]
     pred, true = arrays["test_pred"], arrays["test_true"]
+
+    n_clusters = int(config.get("n_clusters", 5))
+    seed = int(config["seed"])
+    stride = int(config.get("calibration_stride", 1))
+    period = get_dataset_spec(config["data"])["seasonal_period"]
+
+    conditioning, paired, full = calibration_selection(len(residuals), stride)
+    base_cluster = StateConditionalConformal(alpha=0.1, n_clusters=n_clusters, random_state=seed)
+    base_cluster.fit_partition(arrays["cal_states"][conditioning])
+    paired_states = np.asarray(arrays["cal_states"][paired])
+    paired_labels = base_cluster.assign_clusters(paired_states)
+    labels = base_cluster.assign_clusters(arrays["test_states"])
+    paired_residuals = np.asarray(residuals[paired])
+    if paired_residuals.ndim < 1 or paired_residuals.shape[0] == 0 or not np.all(np.isfinite(paired_residuals)) or np.any(paired_residuals < 0):
+        raise ValueError("Residuals must be finite, non-negative, and non-empty.")
+    cond_residuals = np.asarray(residuals[conditioning])
+    paired_phases = np.asarray(arrays["cal_phases"][paired])
+    ordered_paired = np.sort(paired_residuals, axis=0)
+
+    groups = base_cluster.kmeans.n_clusters
+    phase_map = np.arange(period) * groups // period
+    coarse_phases = phase_map[paired_phases]
+    phase_groups = _group_indices(paired_phases, period)
+    cross_groups = _group_indices(
+        paired_phases.astype(np.int64, copy=False) * groups + paired_labels.astype(np.int64, copy=False),
+        period * groups,
+    )
+    coarse_groups = _group_indices(coarse_phases, groups)
+    coarse_cross_groups = _group_indices(
+        coarse_phases.astype(np.int64, copy=False) * groups + paired_labels.astype(np.int64, copy=False),
+        groups * groups,
+    )
+    fit_ctx = {
+        "conditioning": conditioning,
+        "paired": paired,
+        "full": full,
+        "base_cluster": base_cluster,
+        "paired_states": paired_states,
+        "paired_residuals": paired_residuals,
+        "cond_residuals": cond_residuals,
+        "paired_phases": paired_phases,
+        "paired_labels": paired_labels,
+        "ordered_paired": ordered_paired,
+        "phase_map": phase_map,
+        "coarse_phases": coarse_phases,
+        "phase_groups": phase_groups,
+        "cross_groups": cross_groups,
+        "coarse_groups": coarse_groups,
+        "coarse_cross_groups": coarse_cross_groups,
+    }
+
+    test_errors = np.abs(pred - true)
+    mae_val = float(test_errors.mean()) if pred.size <= 32_000_000 else float(np.sum(test_errors, dtype=np.float64) / pred.size)
+    mse_val = float(np.square(pred - true).mean()) if pred.size <= 32_000_000 else mean_squared_error(true, pred)
+
     rows = []
     for alpha in settings["alphas"]:
-        fitted = fit_methods(residuals, arrays["cal_states"], arrays["cal_phases"], alpha,
-                             int(config.get("n_clusters", 5)), int(config["seed"]), int(config.get("calibration_stride", 1)),
-                             get_dataset_spec(config["data"])["seasonal_period"])
+        fitted = fit_methods(
+            residuals, arrays["cal_states"], arrays["cal_phases"], alpha,
+            n_clusters, seed, stride, period, _context=fit_ctx,
+        )
         cluster = fitted["cluster"]
-        labels = cluster.assign_clusters(arrays["test_states"])
         phase, cross = fitted["phase"], fitted["phase_state"]
         stats = {"phase": phase.stats(), "phase_state": cross.stats(),
                  "phase_coarse": fitted["phase_coarse"].stats(),
@@ -406,20 +699,25 @@ def score_cache(cache, config, settings, model):
                 residuals, arrays["cal_phases"], fitted["conditioning_indices"], fitted["paired_indices"],
                 phase.period, cluster.kmeans.n_clusters))
             write_json(out / "diagnostics.json", diagnostics(fitted, arrays["cal_states"], residuals, arrays["cal_phases"],
-                       arrays["test_states"], np.abs(pred - true), arrays["test_phases"]))
+                       arrays["test_states"], test_errors, arrays["test_phases"]))
         write_json(out / f"calibration_alpha{alpha}.json", stats)
+        repro_scores = {}
         for method in METHODS:
-            widths, capped = method_widths(method, fitted, arrays["test_phases"], labels, residuals,
-                                          np.abs(pred - true), arrays["test_origins"], config["pred_len"],
-                                          alpha, settings["aci_gamma"])
+            widths, capped = method_widths(
+                method, fitted, arrays["test_phases"], labels, residuals,
+                test_errors, arrays["test_origins"], config["pred_len"],
+                alpha, settings["aci_gamma"], ordered_paired_residuals=ordered_paired,
+            )
             per_origin, per_horizon = score_bounds(pred, true, widths, alpha)
             np.save(out / f"{method}_alpha{alpha}.npy", per_origin)
             np.save(out / f"{method}_alpha{alpha}_horizon.npy", per_horizon)
+            if alpha == 0.1 and model == "cissn" and method in ("state", "flat_paired"):
+                repro_scores[method] = per_origin
             row = {"run": cache.name, "dataset": config["data"], "horizon": config["pred_len"], "model": model,
                    "seed": config["seed"], "alpha": alpha, "method": method, "stride": settings["test_strides"][config["data"]],
                    "n_origins": len(pred), "nominal_coverage": 1 - alpha, "aci_capped_cells": capped,
                    "n_calibration": len(fitted["full_indices"] if method == "flat_full" else fitted["paired_indices"]),
-                   "mae": float(np.abs(pred - true).mean()), "mse": float(np.square(pred - true).mean())}
+                   "mae": mae_val, "mse": mse_val}
             row.update(zip(METRICS, map(float, per_origin.mean(axis=0))))
             row["absolute_coverage_error"] = abs(row["coverage"] - (1 - alpha))
             rows.append(row)
@@ -433,7 +731,7 @@ def score_cache(cache, config, settings, model):
             for method, filename in (("state", "per_origin_interval_metrics.npy"), ("flat_paired", "per_origin_interval_flat_cp_metrics.npy")):
                 if np.any(valid):
                     saved = np.load(original / filename)[valid]
-                    new = np.load(out / f"{method}_alpha{alpha}.npy")[positions[valid]]
+                    new = repro_scores[method][positions[valid]]
                     report = reproduction_report(saved, new, math.prod(pred.shape[1:]))
                     write_json(out / f"reproduction_{method}.json", report)
                     if not report["passed"]:
@@ -441,6 +739,7 @@ def score_cache(cache, config, settings, model):
                         raise ValueError(f"Frozen reload failed to reproduce {cache.name}: {method} "
                                          f"metrics={failed}, drift={report['max_relative_drift']}; "
                                          f"read {out / f'reproduction_{method}.json'}.")
+    del paired_residuals, ordered_paired, cond_residuals, test_errors, paired_states, paired_phases, paired_labels
     return rows
 
 
@@ -451,6 +750,11 @@ def summarize(rows, settings):
         return
     frame.to_csv(root / "runs.csv", index=False)
     summaries, uncertainty, phase_rows = [], [], []
+    n_boot = settings["bootstrap"]["n_boot"]
+    boot_seed = settings["bootstrap"]["seed"]
+    confidence = settings["bootstrap"]["confidence"]
+    tail = (1.0 - confidence) / 2.0
+    multipliers = settings["bootstrap"]["multipliers"]
     for key, group in frame.groupby(["dataset", "horizon", "model", "alpha"]):
         dataset, horizon, model, alpha = key
         run_names = sorted(group.run.unique())
@@ -472,40 +776,109 @@ def summarize(rows, settings):
                               "mae": float(group[group.method == method].mae.mean()), "mse": float(group[group.method == method].mse.mean())})
         pairs = [("state", baseline) for baseline in METHODS if baseline != "state"]
         pairs.append(("phase_coarse_state", "phase_coarse"))
+        pair_deltas = []
         for method, baseline in pairs:
             delta = values[method] - values[baseline]
             delta = np.column_stack((delta, delta[:, 2] - delta[:, 1]))
-            for multiplier in settings["bootstrap"]["multipliers"]:
-                block = math.ceil(multiplier * horizon / settings["test_strides"][dataset])
+            pair_deltas.append(delta)
+        n_origins = len(origins[0])
+        stride_val = settings["test_strides"][dataset]
+        state_winkler = values["state"][:, 2]
+        flat_winkler = values["flat_paired"][:, 2]
+
+        boot_bounds_by_mult = {}
+        ratio_by_mult = {}
+        method_bounds = None
+        diff_stack = np.hstack(pair_deltas)  # (n_origins, 40)
+        method_stack = np.hstack([values[m] for m in METHODS])  # (n_origins, 27)
+        for multiplier in multipliers:
+            block = math.ceil(multiplier * horizon / stride_val)
+            if block > n_origins:
+                continue
+            if np.any(flat_winkler <= 0) or not np.all(np.isfinite(state_winkler)) or not np.all(np.isfinite(flat_winkler)):
+                raise ValueError("Provide aligned finite one-dimensional scores with positive flat scores.")
+            cols = [diff_stack, state_winkler[:, None], flat_winkler[:, None]]
+            if multiplier == 1 and method_bounds is None:
+                cols.append(method_stack)
+            stacked = np.hstack(cols)
+            means_boot = _prefix_block_means(stacked, block, n_boot, boot_seed)
+            n_diff_cols = diff_stack.shape[1]
+            boot_bounds_by_mult[multiplier] = np.quantile(means_boot[:, :n_diff_cols], [tail, 1.0 - tail], axis=0)
+            ratios = means_boot[:, n_diff_cols] / means_boot[:, n_diff_cols + 1] - 1.0
+            r_lo, r_hi = np.quantile(ratios, [tail, 1.0 - tail])
+            ratio_by_mult[multiplier] = {
+                "mean": float(state_winkler.mean() / flat_winkler.mean() - 1.0),
+                "ci_low": float(r_lo),
+                "ci_high": float(r_hi),
+                "n_origins": n_origins,
+                "block_len": int(block),
+                "n_boot": int(n_boot),
+                "seed": int(boot_seed),
+                "confidence": float(confidence),
+            }
+            if multiplier == 1 and method_bounds is None:
+                method_bounds = np.quantile(means_boot[:, n_diff_cols + 2:], [tail, 1.0 - tail], axis=0)
+
+        if method_bounds is None:
+            block_1 = math.ceil(horizon / stride_val)
+            if block_1 <= n_origins:
+                means_1 = _prefix_block_means(method_stack, block_1, n_boot, boot_seed)
+                method_bounds = np.quantile(means_1, [tail, 1.0 - tail], axis=0)
+
+        for pair_idx, (method, baseline) in enumerate(pairs):
+            delta = pair_deltas[pair_idx]
+            col_offset = pair_idx * 4
+            for multiplier in multipliers:
+                block = math.ceil(multiplier * horizon / stride_val)
+                bounds_m = boot_bounds_by_mult.get(multiplier)
                 for column, metric in enumerate((*METRICS, "miss")):
+                    mean_val = float(delta[:, column].mean())
                     record = {**base, "baseline": baseline, "metric": metric, "block_multiplier": multiplier,
-                              "block_len": block, "effective_blocks": len(delta) / block, "mean": float(delta[:, column].mean())}
+                              "block_len": block, "effective_blocks": n_origins / block, "mean": mean_val}
                     if method != "state":
                         record.update(kind="nested", method=method)
-                    if block > len(delta):
+                    if bounds_m is None:
                         record.update(ci_low=None, ci_high=None, status="block_longer_than_series")
                     else:
-                        ci = moving_block_bootstrap_ci(delta[:, column], block, settings["bootstrap"]["n_boot"],
-                            settings["bootstrap"]["seed"], settings["bootstrap"]["confidence"])
-                        record.update(ci, status="descriptive_fewer_than_10_blocks" if len(delta) / block < 10 else "descriptive")
+                        j = col_offset + column
+                        record.update(
+                            mean=mean_val,
+                            ci_low=float(bounds_m[0, j]),
+                            ci_high=float(bounds_m[1, j]),
+                            n_origins=int(n_origins),
+                            block_len=int(block),
+                            n_boot=int(n_boot),
+                            seed=int(boot_seed),
+                            confidence=float(confidence),
+                            status="descriptive_fewer_than_10_blocks" if n_origins / block < 10 else "descriptive",
+                        )
                     uncertainty.append(record)
-                if method == "state" and baseline == "flat_paired" and block <= len(delta):
-                    ratio = moving_block_bootstrap_ratio_ci(values[method][:, 2], values[baseline][:, 2], block,
-                        settings["bootstrap"]["n_boot"], settings["bootstrap"]["seed"], settings["bootstrap"]["confidence"])
+                if method == "state" and baseline == "flat_paired" and multiplier in ratio_by_mult:
                     uncertainty.append({**base, "baseline": baseline, "metric": "winkler", "kind": "ratio_of_means",
-                                        "block_multiplier": multiplier, **ratio})
+                                        "block_multiplier": multiplier, **ratio_by_mult[multiplier]})
             for phase in np.unique(phases[0]):
                 mask = phases[0] == phase
                 for column, metric in enumerate(METRICS):
                     phase_rows.append({**base, "baseline": baseline, "method": method, "metric": metric, "phase": int(phase),
                                        "n_origins_phase": int(mask.sum()), "state_minus_baseline": float(delta[mask, column].mean())})
         # Separate CIs for individual metrics use the same chronological blocks.
-        for method, scores in values.items():
-            block = math.ceil(horizon / settings["test_strides"][dataset])
-            if block <= len(scores):
+        block_1 = math.ceil(horizon / stride_val)
+        if block_1 <= n_origins and method_bounds is not None:
+            for m_idx, method in enumerate(METHODS):
+                scores = values[method]
+                m_offset = m_idx * len(METRICS)
                 for column, metric in enumerate(METRICS):
-                    ci = moving_block_bootstrap_ci(scores[:, column], block, settings["bootstrap"]["n_boot"],
-                        settings["bootstrap"]["seed"], settings["bootstrap"]["confidence"])
+                    j = m_offset + column
+                    ci = {
+                        "mean": float(scores[:, column].mean()),
+                        "ci_low": float(method_bounds[0, j]),
+                        "ci_high": float(method_bounds[1, j]),
+                        "n_origins": int(n_origins),
+                        "block_len": int(block_1),
+                        "n_boot": int(n_boot),
+                        "seed": int(boot_seed),
+                        "confidence": float(confidence),
+                    }
                     uncertainty.append({**base, "baseline": method, "metric": metric, "kind": "method_mean", "block_multiplier": 1, **ci})
     pd.DataFrame(summaries).to_csv(root / "summary.csv", index=False)
     pd.DataFrame(uncertainty).to_csv(root / "uncertainty.csv", index=False)
@@ -521,14 +894,23 @@ def main(argv=None):
     root = Path(settings["output_root"])
     root.mkdir(parents=True, exist_ok=True)
     (root / "protocol.yaml").write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
+    sha_cache = {}
     source_paths = [*sorted(Path("cissn").rglob("*.py")), Path(__file__), args.config]
     write_json(root / "analysis_manifest.json", {"command": sys.argv, "settings": settings,
-        "source_sha256": {str(p): sha256(p) for p in source_paths},
+        "source_sha256": {str(p): cached_sha256(p, sha_cache) for p in source_paths},
         "environment": environment_snapshot(torch.device("cuda" if torch.cuda.is_available() else "cpu"))})
     runs = inventory(settings)
     encoders = {(c["data"], c["pred_len"], c["seed"]): run for run, c, m in runs if m == "cissn"}
+    ordered_runs = sorted(
+        runs,
+        key=lambda item: (
+            (item[1]["data"], int(item[1]["pred_len"]), int(item[1]["seed"])),
+            0 if item[2] == "cissn" else 1,
+            item[0].name,
+        ),
+    )
     records, rows = [], []
-    for run, config, model in runs:
+    for run, config, model in ordered_runs:
         key = (config["data"], config["pred_len"], config["seed"])
         record = {"run": run.name, "dataset": config["data"], "horizon": config["pred_len"], "model": model, "seed": config["seed"]}
         try:
@@ -543,7 +925,7 @@ def main(argv=None):
             record["status"] = "ready"
             if not args.inventory_only:
                 print(f"Scoring {run.name}", flush=True)
-                cache = prepare_cache(run, config, model, encoders[key], settings)
+                cache = prepare_cache(run, config, model, encoders[key], settings, sha_cache=sha_cache)
                 rows.extend(score_cache(cache, config, settings, model))
                 record["status"] = "completed"
         except FileNotFoundError as error:

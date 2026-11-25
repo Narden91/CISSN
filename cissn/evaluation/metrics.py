@@ -8,10 +8,30 @@ import numpy as np
 
 
 def mean_squared_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+    if y_true.ndim >= 1 and y_true.shape == y_pred.shape and y_true.size > 32_000_000:
+        row_size = max(1, y_true.size // y_true.shape[0])
+        step = max(1, 16_000_000 // row_size)
+        total = 0.0
+        for start in range(0, y_true.shape[0], step):
+            diff = y_true[start:start + step] - y_pred[start:start + step]
+            total += float(np.sum(diff * diff, dtype=np.float64))
+        return total / y_true.size
     return float(np.mean((y_true - y_pred) ** 2))
 
 
 def mean_absolute_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+    if y_true.ndim >= 1 and y_true.shape == y_pred.shape and y_true.size > 32_000_000:
+        row_size = max(1, y_true.size // y_true.shape[0])
+        step = max(1, 16_000_000 // row_size)
+        total = 0.0
+        for start in range(0, y_true.shape[0], step):
+            diff = np.abs(y_true[start:start + step] - y_pred[start:start + step])
+            total += float(np.sum(diff, dtype=np.float64))
+        return total / y_true.size
     return float(np.mean(np.abs(y_true - y_pred)))
 
 
@@ -90,17 +110,41 @@ def per_origin_interval_scores(
     if lower.ndim < 1:
         raise ValueError("interval arrays must have an origin axis.")
     axes = tuple(range(1, lower.ndim))
-    covered = (y_true >= lower) & (y_true <= upper)
-    element_score = (
-        (upper - lower)
-        + (2.0 / alpha) * np.maximum(lower - y_true, 0)
-        + (2.0 / alpha) * np.maximum(y_true - upper, 0)
-    )
+    inv_alpha2 = 2.0 / alpha
     if not axes:
-        return np.column_stack((covered.astype(float), upper - lower, element_score))
+        covered = (y_true >= lower) & (y_true <= upper)
+        width = upper - lower
+        element_score = (
+            width
+            + inv_alpha2 * np.maximum(lower - y_true, 0)
+            + inv_alpha2 * np.maximum(y_true - upper, 0)
+        )
+        return np.column_stack((covered.astype(float), width, element_score))
+    n_origins = lower.shape[0]
+    if n_origins > 128:
+        out = np.empty((n_origins, 3), dtype=np.float64)
+        for start in range(0, n_origins, 128):
+            stop = min(start + 128, n_origins)
+            lo = lower[start:stop]
+            hi = upper[start:stop]
+            t = y_true[start:stop]
+            covered = (t >= lo) & (t <= hi)
+            width = hi - lo
+            element_score = width + inv_alpha2 * (np.maximum(lo - t, 0) + np.maximum(t - hi, 0))
+            out[start:stop, 0] = covered.mean(axis=axes)
+            out[start:stop, 1] = width.mean(axis=axes)
+            out[start:stop, 2] = element_score.mean(axis=axes)
+        return out
+    covered = (y_true >= lower) & (y_true <= upper)
+    width = upper - lower
+    element_score = (
+        width
+        + inv_alpha2 * np.maximum(lower - y_true, 0)
+        + inv_alpha2 * np.maximum(y_true - upper, 0)
+    )
     return np.column_stack((
         covered.mean(axis=axes),
-        (upper - lower).mean(axis=axes),
+        width.mean(axis=axes),
         element_score.mean(axis=axes),
     ))
 

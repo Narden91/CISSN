@@ -68,11 +68,12 @@ def train_baseline_epoch(
         revin.train()
     total_loss = torch.zeros((), device=device)
     total_weight = 0
+    parameters = list(model.parameters()) + (list(revin.parameters()) if revin is not None else [])
     for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
         loader, description=progress_description, total=len(loader), enabled=show_progress
     ):
-        batch_x = batch_x.float().to(device, non_blocking=True)
-        batch_y = batch_y.float().to(device, non_blocking=True)
+        batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+        batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
         optimizer.zero_grad(set_to_none=True)
         model_input = revin(batch_x, "norm") if revin is not None else batch_x
         if probabilistic:
@@ -88,7 +89,6 @@ def train_baseline_epoch(
                 outputs = denormalize_forecast(outputs, revin, features)
             loss = criterion(outputs, targets)
         loss.backward()
-        parameters = list(model.parameters()) + (list(revin.parameters()) if revin is not None else [])
         if grad_clip and grad_clip > 0:
             torch.nn.utils.clip_grad_norm_(parameters, grad_clip)
         optimizer.step()
@@ -100,6 +100,25 @@ def train_baseline_epoch(
     return float((total_loss / total_weight).item())
 
 
+def _expected_loader_samples(loader) -> Optional[int]:
+    """Return exact sample count for non-drop_last loaders, or None if unknown."""
+    if getattr(loader, "drop_last", False):
+        return None
+    sampler = getattr(loader, "sampler", None)
+    if sampler is not None:
+        try:
+            return len(sampler)
+        except TypeError:
+            pass
+    dataset = getattr(loader, "dataset", None)
+    if dataset is not None:
+        try:
+            return len(dataset)
+        except TypeError:
+            pass
+    return None
+
+
 def evaluate_baseline(
     model: nn.Module,
     loader,
@@ -107,29 +126,137 @@ def evaluate_baseline(
     pred_len: int,
     features: str,
     revin: Optional[RevIN] = None,
+    compute_point_metrics: bool = True,
 ) -> BaselineEvalResult:
     """Evaluate point metrics for baselines under the shared slicing policy."""
     model.eval()
     if revin is not None:
         revin.eval()
-    preds, trues = [], []
+    expected = _expected_loader_samples(loader)
+    pred_arr: Optional[np.ndarray] = None
+    true_arr: Optional[np.ndarray] = None
+    preds: list[np.ndarray] = []
+    trues: list[np.ndarray] = []
+    offset = 0
     with torch.no_grad():
         for batch_x, batch_y, _batch_x_mark, _batch_y_mark in loader:
-            batch_x = batch_x.float().to(device, non_blocking=True)
-            batch_y = batch_y.float().to(device, non_blocking=True)
+            batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+            batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
             model_input = revin(batch_x, "norm") if revin is not None else batch_x
             outputs, targets = slice_forecast(model(model_input), batch_y, pred_len, features)
             if revin is not None:
                 outputs = denormalize_forecast(outputs, revin, features)
-            preds.append(outputs.detach().cpu().numpy())
-            trues.append(targets.detach().cpu().numpy())
-    if not preds:
-        raise RuntimeError("Baseline evaluation loader produced no batches.")
-    pred_arr = np.concatenate(preds, axis=0)
-    true_arr = np.concatenate(trues, axis=0)
+            pred_np = outputs.detach().cpu().numpy()
+            true_np = targets.detach().cpu().numpy()
+            bs = pred_np.shape[0]
+            if (
+                pred_arr is None
+                and not preds
+                and expected is not None
+                and expected > 0
+                and bs <= expected
+            ):
+                pred_arr = np.empty((expected, *pred_np.shape[1:]), dtype=pred_np.dtype)
+                true_arr = np.empty((expected, *true_np.shape[1:]), dtype=true_np.dtype)
+            if pred_arr is not None:
+                if offset + bs <= expected:
+                    pred_arr[offset : offset + bs] = pred_np
+                    true_arr[offset : offset + bs] = true_np
+                    offset += bs
+                else:
+                    preds = [pred_arr[:offset], pred_np]
+                    trues = [true_arr[:offset], true_np]
+                    pred_arr = None
+                    true_arr = None
+            else:
+                preds.append(pred_np)
+                trues.append(true_np)
+
+    if pred_arr is not None:
+        if offset == 0:
+            raise RuntimeError("Baseline evaluation loader produced no batches.")
+        if offset < expected:
+            pred_arr = pred_arr[:offset]
+            true_arr = true_arr[:offset]
+    else:
+        if not preds:
+            raise RuntimeError("Baseline evaluation loader produced no batches.")
+        pred_arr = np.ascontiguousarray(np.concatenate(preds, axis=0))
+        preds.clear()
+        true_arr = np.ascontiguousarray(np.concatenate(trues, axis=0))
+        trues.clear()
+
+    if compute_point_metrics:
+        if true_arr.shape == pred_arr.shape:
+            mse = mean_squared_error(true_arr, pred_arr)
+            mae = mean_absolute_error(true_arr, pred_arr)
+        else:
+            mse = mean_squared_error(true_arr.reshape(-1), pred_arr.reshape(-1))
+            mae = mean_absolute_error(true_arr.reshape(-1), pred_arr.reshape(-1))
+    else:
+        mse = float("nan")
+        mae = float("nan")
+
     return BaselineEvalResult(
-        mse=mean_squared_error(true_arr.flatten(), pred_arr.flatten()),
-        mae=mean_absolute_error(true_arr.flatten(), pred_arr.flatten()),
+        mse=mse,
+        mae=mae,
         predictions=pred_arr,
         targets=true_arr,
     )
+
+
+def collect_baseline_residuals(
+    model: nn.Module,
+    loader,
+    device: torch.device,
+    pred_len: int,
+    features: str,
+    revin: Optional[RevIN] = None,
+) -> np.ndarray:
+    """Collect absolute forecast residuals ``|pred - target|`` into a single array."""
+    model.eval()
+    if revin is not None:
+        revin.eval()
+    expected = _expected_loader_samples(loader)
+    res_arr: Optional[np.ndarray] = None
+    residuals: list[np.ndarray] = []
+    offset = 0
+    with torch.no_grad():
+        for batch_x, batch_y, _batch_x_mark, _batch_y_mark in loader:
+            batch_x = batch_x.to(device, dtype=torch.float32, non_blocking=True)
+            batch_y = batch_y.to(device, dtype=torch.float32, non_blocking=True)
+            model_input = revin(batch_x, "norm") if revin is not None else batch_x
+            outputs, targets = slice_forecast(model(model_input), batch_y, pred_len, features)
+            if revin is not None:
+                outputs = denormalize_forecast(outputs, revin, features)
+            res_np = (outputs - targets).abs().detach().cpu().numpy()
+            bs = res_np.shape[0]
+            if (
+                res_arr is None
+                and not residuals
+                and expected is not None
+                and expected > 0
+                and bs <= expected
+            ):
+                res_arr = np.empty((expected, *res_np.shape[1:]), dtype=res_np.dtype)
+            if res_arr is not None:
+                if offset + bs <= expected:
+                    res_arr[offset : offset + bs] = res_np
+                    offset += bs
+                else:
+                    residuals = [res_arr[:offset], res_np]
+                    res_arr = None
+            else:
+                residuals.append(res_np)
+
+    if res_arr is not None:
+        if offset == 0:
+            raise RuntimeError("Baseline evaluation loader produced no batches.")
+        if offset < expected:
+            res_arr = res_arr[:offset]
+        return res_arr
+    if not residuals:
+        raise RuntimeError("Baseline evaluation loader produced no batches.")
+    res_arr = np.ascontiguousarray(np.concatenate(residuals, axis=0))
+    residuals.clear()
+    return res_arr

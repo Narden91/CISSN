@@ -4,7 +4,13 @@ from .mc_dropout import MCDropout
 from .deep_ensemble import DeepEnsemble
 from .patchtst import PatchTST
 from .deepstate import DeepState
-from .training import BaselineEvalResult, evaluate_baseline, slice_forecast, train_baseline_epoch
+from .training import (
+    BaselineEvalResult,
+    collect_baseline_residuals,
+    evaluate_baseline,
+    slice_forecast,
+    train_baseline_epoch,
+)
 
 __all__ = [
     "DLinear",
@@ -14,6 +20,7 @@ __all__ = [
     "PatchTST",
     "DeepState",
     "BaselineEvalResult",
+    "collect_baseline_residuals",
     "evaluate_baseline",
     "slice_forecast",
     "train_baseline_epoch",

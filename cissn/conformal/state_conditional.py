@@ -33,8 +33,8 @@ def _validate_states(states: np.ndarray) -> np.ndarray:
     return states
 
 
-def _compute_quantile(residuals: np.ndarray, q_level: float):
-    return np.quantile(residuals, q_level, axis=0, method="higher")
+def _compute_quantile(residuals: np.ndarray, q_level: float, overwrite_input: bool = False):
+    return np.quantile(residuals, q_level, axis=0, method="higher", overwrite_input=overwrite_input)
 
 
 class _StateConformalBase:
@@ -264,6 +264,7 @@ class StateConditionalConformal(_StateConformalBase):
         self,
         states: Union[torch.Tensor, np.ndarray],
         residuals: Union[torch.Tensor, np.ndarray],
+        precomputed_labels: Optional[np.ndarray] = None,
     ) -> None:
         """Calibrate a frozen state partition on chronological residuals."""
         if not self.partition_fitted:
@@ -273,11 +274,16 @@ class StateConditionalConformal(_StateConformalBase):
         residuals_np = self._to_numpy(residuals, "residuals")
         states_np, residuals_np = self._stride_calibration_data(states_np, residuals_np)
         residuals_np, self.quantile_shape = self._prepare_residuals(residuals_np, states_np.shape[0])
-        labels = self.assign_clusters(states_np)
+        if precomputed_labels is None:
+            labels = self.assign_clusters(states_np)
+        else:
+            labels = np.asarray(precomputed_labels)
+            if labels.shape != (states_np.shape[0],):
+                raise ValueError(
+                    f"precomputed_labels must have shape ({states_np.shape[0]},); got {labels.shape}."
+                )
         minimum = self._min_calibration_samples()
-        global_quantile = self._compute_quantile(
-            residuals_np, split_conformal_q_level(residuals_np.shape[0], self.alpha)
-        )
+        global_quantile = None
 
         self.quantiles = {}
         self.cluster_sizes_ = {}
@@ -288,11 +294,15 @@ class StateConditionalConformal(_StateConformalBase):
             count = cluster_residuals.shape[0]
             self.cluster_sizes_[cluster] = int(count)
             if count < minimum:
+                if global_quantile is None:
+                    global_quantile = self._compute_quantile(
+                        residuals_np, split_conformal_q_level(residuals_np.shape[0], self.alpha)
+                    )
                 self.quantiles[cluster] = global_quantile
                 self.cluster_fallbacks_[cluster] = "global_quantile"
                 continue
             self.quantiles[cluster] = self._compute_quantile(
-                cluster_residuals, split_conformal_q_level(count, self.alpha)
+                cluster_residuals, split_conformal_q_level(count, self.alpha), overwrite_input=True
             )
             self.cluster_fallbacks_[cluster] = None
 

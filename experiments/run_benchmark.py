@@ -20,7 +20,7 @@ from cissn.models.revin import RevIN
 from cissn.losses.disentangle_loss import DisentanglementLoss
 from cissn.conformal import StateConditionalConformal, StateScaledConformal
 from cissn.baselines import FlatConformal
-from cissn.data.data_loader import get_data_loader
+from cissn.data.data_loader import get_data_loader, make_gpu_window_loader
 from cissn.data.registry import get_dataset_spec, supported_datasets, verify_dataset
 from cissn.utils import (
     EarlyStopping, canonical_hash, create_temporary_result_root, finalize_result_directory,
@@ -301,6 +301,50 @@ def enforce_evidence_contract(args) -> None:
         raise ValueError(f"Confirmation runs require {names}.")
 
 
+class _StreamingStateCorrelation:
+    """Chan's parallel float64 covariance/correlation accumulator for epoch states."""
+
+    def __init__(self) -> None:
+        self.n: int = 0
+        self.mean: Optional[torch.Tensor] = None
+        self.m2: Optional[torch.Tensor] = None
+
+    def update(self, states: torch.Tensor) -> None:
+        flat = states.detach().reshape(-1, states.shape[-1]).to(dtype=torch.float64)
+        n_b = int(flat.shape[0])
+        if n_b == 0:
+            return
+        mean_b = flat.mean(dim=0)
+        centered_b = flat - mean_b
+        m2_b = centered_b.T @ centered_b
+        if self.mean is None:
+            self.n = n_b
+            self.mean = mean_b
+            self.m2 = m2_b
+            return
+        total = self.n + n_b
+        delta = mean_b - self.mean
+        self.mean = self.mean + delta * (n_b / total)
+        self.m2 = self.m2 + m2_b + torch.outer(delta, delta) * (self.n * n_b / total)
+        self.n = total
+
+    def summary(self) -> dict:
+        if self.mean is None or self.n < 2:
+            raise RuntimeError("Epoch diagnostics require at least two state rows.")
+        cov = self.m2 / (self.n - 1)
+        var = cov.diagonal().clamp_min(0.0)
+        std = torch.sqrt(var)
+        denom = torch.outer(std, std)
+        corr = torch.where(denom > 0, cov / denom, torch.zeros_like(cov))
+        corr = torch.nan_to_num(corr, nan=0.0, posinf=0.0, neginf=0.0)
+        eye = torch.eye(corr.shape[0], device=corr.device, dtype=corr.dtype)
+        off_diag_abs = (corr * (1.0 - eye)).abs()
+        return {
+            "mean_abs_off_diag_corr": float(off_diag_abs.mean().item()),
+            "per_dim_variance": [float(v) for v in var.detach().cpu()],
+        }
+
+
 class Experiment:
     def __init__(self, args):
         self.args = args
@@ -337,6 +381,23 @@ class Experiment:
     def _get_data(self, flag):
         return get_data_loader(self.args, flag)
 
+    def _maybe_enable_cuda_graph(self, loader) -> bool:
+        device = getattr(self, "device", None)
+        model = getattr(self, "model", None)
+        if device is None or device.type != "cuda" or model is None or not hasattr(model, "enable_cuda_graph"):
+            return False
+        try:
+            n_batches = len(loader)
+        except TypeError:
+            return False
+        if n_batches < 6:
+            return False
+        expected_bs = getattr(loader, "batch_size", None)
+        if expected_bs is None or expected_bs <= 0:
+            return False
+        model.enable_cuda_graph(True, expected_batch_size=int(expected_bs))
+        return True
+
     def _forward_and_slice(self, batch_x, batch_y, return_all_states=False):
         """Run encoder + head and slice to the prediction window.
 
@@ -351,8 +412,8 @@ class Experiment:
             If return_all_states is True:
                 all_states, final_state, outputs, batch_y  (sliced)
         """
-        batch_x = batch_x.float().to(self.device, non_blocking=True)
-        batch_y = batch_y.float().to(self.device, non_blocking=True)
+        batch_x = batch_x.to(self.device, dtype=torch.float32, non_blocking=True)
+        batch_y = batch_y.to(self.device, dtype=torch.float32, non_blocking=True)
 
         # With RevIN the model sees a per-window standardised input and predicts
         # shape only; the window's own level and scale are restored afterwards.
@@ -449,6 +510,10 @@ class Experiment:
         train_data, train_loader = self._get_data(flag='train')
         vali_data, vali_loader = self._get_data(flag='val')
         cal_data, cal_loader = self._get_data(flag='cal')
+        self._cached_train_data = train_data
+        train_loader = make_gpu_window_loader(train_data, train_loader, self.device)
+        vali_loader = make_gpu_window_loader(vali_data, vali_loader, self.device)
+        cal_loader = make_gpu_window_loader(cal_data, cal_loader, self.device)
 
         path = os.path.join(self.args.checkpoints, setting)
         if not os.path.exists(path):
@@ -470,7 +535,7 @@ class Experiment:
         for epoch in range(self.args.train_epochs):
             total_train_loss = torch.zeros((), device=self.device)
             total_train_weight = 0
-            epoch_states = []
+            state_stats = _StreamingStateCorrelation()
             epoch_final_states = []
 
             self.model.train()
@@ -507,7 +572,7 @@ class Experiment:
                 batch_weight = outputs.numel()
                 total_train_loss += loss.detach() * batch_weight
                 total_train_weight += batch_weight
-                epoch_states.append(states.detach())
+                state_stats.update(states)
                 epoch_final_states.append(final_state.detach())
 
                 loss.backward()
@@ -523,12 +588,11 @@ class Experiment:
             train_loss = float((total_train_loss / total_train_weight).item())
             vali_loss = self.vali(vali_loader, criterion)
 
-            disent_metrics, refinement_ratio = self._summarize_epoch_diagnostics(
-                DisentanglementLoss,
-                self.head,
-                epoch_states,
-                epoch_final_states,
-            )
+            disent_metrics = state_stats.summary()
+            with torch.no_grad():
+                refinement_ratio = self.head.get_refinement_ratio(
+                    torch.cat(epoch_final_states, dim=0)
+                )
 
             dispersion = getattr(self, "last_vali_dispersion_", {}) or {}
             history.append({
@@ -602,6 +666,8 @@ class Experiment:
         self.model.load_state_dict(
             torch.load(os.path.join(path, 'checkpoint.pth'), map_location=self.device, weights_only=True)
         )
+        if hasattr(self.model, "_cuda_graphs"):
+            self.model._cuda_graphs.clear()
         self.head.load_state_dict(
             torch.load(os.path.join(path, 'checkpoint_head.pth'), map_location=self.device, weights_only=True)
         )
@@ -612,29 +678,56 @@ class Experiment:
             )
 
     def vali(self, vali_loader, criterion):
-        total_loss = 0.0
+        device = getattr(self, "device", torch.device("cpu"))
+        total_loss = torch.zeros((), device=device, dtype=torch.float64)
         total_weight = 0
         # Records var(pred)/var(true) on the validation split so a forecast that
         # buys MSE by shrinking toward the mean is visible in history.json.
         dispersion = DispersionAccumulator()
+        use_gpu_acc = device.type == "cuda"
+        acc_n = 0
+        acc = torch.zeros(5, device=device, dtype=torch.float64) if use_gpu_acc else None
         self._set_train_mode(False)
-        with torch.no_grad():
-            for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
-                vali_loader,
-                description="Validation",
-                total=len(vali_loader),
-                enabled=not getattr(self.args, "no_progress", True),
-            ):
-                _, outputs, batch_y = self._forward_and_slice(batch_x, batch_y)
-                batch_weight = outputs.numel()
-                total_loss += criterion(outputs, batch_y).item() * batch_weight
-                total_weight += batch_weight
-                dispersion.update(outputs, batch_y)
-            if total_weight == 0:
-                raise RuntimeError("Validation loader produced no prediction elements.")
+        graph_on = self._maybe_enable_cuda_graph(vali_loader)
+        try:
+            with torch.no_grad():
+                for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
+                    vali_loader,
+                    description="Validation",
+                    total=len(vali_loader),
+                    enabled=not getattr(self.args, "no_progress", True),
+                ):
+                    _, outputs, batch_y = self._forward_and_slice(batch_x, batch_y)
+                    batch_weight = outputs.numel()
+                    total_loss += criterion(outputs, batch_y).detach().to(dtype=torch.float64) * batch_weight
+                    total_weight += batch_weight
+                    if use_gpu_acc and outputs.is_cuda:
+                        p = outputs.detach().reshape(-1).to(dtype=torch.float64)
+                        t = batch_y.detach().reshape(-1).to(dtype=torch.float64)
+                        acc_n += int(p.numel())
+                        acc[0] += p.sum()
+                        acc[1] += torch.dot(p, p)
+                        acc[2] += t.sum()
+                        acc[3] += torch.dot(t, t)
+                        acc[4] += torch.dot(p, t)
+                    else:
+                        dispersion.update(outputs, batch_y)
+                if total_weight == 0:
+                    raise RuntimeError("Validation loader produced no prediction elements.")
+                if use_gpu_acc and acc_n > 0:
+                    moments = acc.cpu().tolist()
+                    dispersion._n += acc_n
+                    dispersion._pred_sum += moments[0]
+                    dispersion._pred_sq += moments[1]
+                    dispersion._true_sum += moments[2]
+                    dispersion._true_sq += moments[3]
+                    dispersion._cross += moments[4]
+        finally:
+            if graph_on:
+                self.model.enable_cuda_graph(False)
+            self._set_train_mode(True)
         self.last_vali_dispersion_ = dispersion.summary()
-        self._set_train_mode(True)
-        return total_loss / total_weight
+        return float((total_loss / total_weight).item())
 
     # `--calibration_stride` is applied once, upstream, in
     # `_shared_calibration_indices`: every conditioning predictor built here
@@ -724,16 +817,21 @@ class Experiment:
         all_residuals = []
 
         self._set_train_mode(False)
-        with torch.no_grad():
-            for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
-                cal_loader,
-                description="Calibration",
-                total=len(cal_loader),
-                enabled=not getattr(self.args, "no_progress", True),
-            ):
-                final_state, outputs, batch_y = self._forward_and_slice(batch_x, batch_y)
-                all_states.append(final_state.detach().cpu())
-                all_residuals.append((outputs - batch_y).abs().detach().cpu())
+        graph_on = self._maybe_enable_cuda_graph(cal_loader)
+        try:
+            with torch.no_grad():
+                for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
+                    cal_loader,
+                    description="Calibration",
+                    total=len(cal_loader),
+                    enabled=not getattr(self.args, "no_progress", True),
+                ):
+                    final_state, outputs, batch_y = self._forward_and_slice(batch_x, batch_y)
+                    all_states.append(final_state.detach().cpu())
+                    all_residuals.append((outputs - batch_y).abs().detach().cpu())
+        finally:
+            if graph_on:
+                self.model.enable_cuda_graph(False)
 
         all_states = torch.cat(all_states, dim=0)
         all_residuals = torch.cat(all_residuals, dim=0)
@@ -925,28 +1023,27 @@ class Experiment:
         test_origin_stride = getattr(self.args, "test_origin_stride", 1)
         test_origin_indices = np.arange(0, len(test_data), test_origin_stride, dtype=np.int64)
 
-        with torch.no_grad():
-            if test_origin_stride > 1:
-                n_windows = len(test_data)
-                print(f"Test-origin stride evaluation | stride={test_origin_stride}")
-                for i in track(
-                    test_origin_indices,
-                    description="Testing",
-                    total=len(test_origin_indices),
-                    enabled=not getattr(self.args, "no_progress", True),
-                ):
-                    bx, by, bxm, bym = test_data[i]
-                    batch_x = torch.from_numpy(bx).unsqueeze(0)
-                    batch_y = torch.from_numpy(by).unsqueeze(0)
-                    final_state, outputs, batch_y = self._forward_and_slice(batch_x, batch_y)
-                    preds.append(outputs.detach().cpu().numpy())
-                    trues.append(batch_y.detach().cpu().numpy())
-                    test_states.append(final_state.detach().cpu().numpy())
-            else:
+        if test_origin_stride > 1:
+            print(f"Test-origin stride evaluation | stride={test_origin_stride}")
+            eval_loader = torch.utils.data.DataLoader(
+                torch.utils.data.Subset(test_data, test_origin_indices.tolist()),
+                batch_size=self.args.batch_size,
+                shuffle=False,
+                num_workers=getattr(self.args, "num_workers", 0),
+                drop_last=False,
+                pin_memory=torch.cuda.is_available(),
+            )
+        else:
+            eval_loader = test_loader
+        eval_loader = make_gpu_window_loader(test_data, eval_loader, self.device)
+
+        graph_on = self._maybe_enable_cuda_graph(eval_loader)
+        try:
+            with torch.no_grad():
                 for batch_x, batch_y, _batch_x_mark, _batch_y_mark in track(
-                    test_loader,
+                    eval_loader,
                     description="Testing",
-                    total=len(test_loader),
+                    total=len(eval_loader),
                     enabled=not getattr(self.args, "no_progress", True),
                 ):
                     final_state, outputs, batch_y = self._forward_and_slice(batch_x, batch_y)
@@ -954,15 +1051,22 @@ class Experiment:
                     trues.append(batch_y.detach().cpu().numpy())
                     test_states.append(final_state.detach().cpu().numpy())
 
-            preds = self._concatenate_batches(preds, 'prediction')
-            trues = self._concatenate_batches(trues, 'target')
-            test_states = self._concatenate_batches(test_states, 'state')
+                preds = self._concatenate_batches(preds, 'prediction')
+                trues = self._concatenate_batches(trues, 'target')
+                test_states = self._concatenate_batches(test_states, 'state')
+        finally:
+            if graph_on:
+                self.model.enable_cuda_graph(False)
 
         history_path = Path(self.args.checkpoints) / setting / "history.json"
         history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else None
 
-        mae = mean_absolute_error(trues.flatten(), preds.flatten())
-        mse = mean_squared_error(trues.flatten(), preds.flatten())
+        if trues.shape == preds.shape:
+            mae = mean_absolute_error(trues, preds)
+            mse = mean_squared_error(trues, preds)
+        else:
+            mae = mean_absolute_error(trues.reshape(-1), preds.reshape(-1))
+            mse = mean_squared_error(trues.reshape(-1), preds.reshape(-1))
         rmse = np.sqrt(mse)
 
         coverage = None
@@ -1006,7 +1110,10 @@ class Experiment:
                     )
             flat_comparison = self._compare_against_flat_conformal(preds, trues, test_states=test_states)
             secondary_comparison = self._compare_against_secondary_conformal(test_states, preds, trues)
-            train_data, _ = self._get_data(flag='train')
+            train_data = getattr(self, "_cached_train_data", None)
+            if train_data is None:
+                train_data, _ = self._get_data(flag='train')
+                self._cached_train_data = train_data
             seasonal_period = get_dataset_spec(self.args.data)["seasonal_period"]
             train_targets = train_data.data_y
             if self.args.features == "MS":
@@ -1050,7 +1157,10 @@ class Experiment:
         # Structural validity is checked against the interval bounds too, so it
         # runs after they exist. Quality references come from the training split
         # only -- never from test statistics.
-        train_data_for_ref, _ = self._get_data(flag='train')
+        train_data_for_ref = getattr(self, "_cached_train_data", None)
+        if train_data_for_ref is None:
+            train_data_for_ref, _ = self._get_data(flag='train')
+            self._cached_train_data = train_data_for_ref
         sanity_report = check_forecast_sanity(
             preds,
             trues,
@@ -1209,22 +1319,28 @@ class HybridExperiment(Experiment):
         )
 
     def _forward_and_slice(self, batch_x, batch_y, return_all_states=False):
-        batch_x = batch_x.float().to(self.device, non_blocking=True)
-        batch_y = batch_y.float().to(self.device, non_blocking=True)
+        batch_x = batch_x.to(self.device, dtype=torch.float32, non_blocking=True)
+        batch_y = batch_y.to(self.device, dtype=torch.float32, non_blocking=True)
 
-        # forward_components() already returns the state it used, so the forecast
-        # and the state come from a single encoder pass rather than two.
-        parts = self.hybrid.forward_components(batch_x)
-        final_state = parts["state"]
-        outputs = parts["total"]
-
-        # The per-timestep state sequence is only needed for the disentanglement
-        # penalty, and only the encoder can produce it.
-        all_states = (
-            self.hybrid.encoder(batch_x, return_all_states=True)
-            if return_all_states
-            else None
-        )
+        # Collapse the two encoder passes into one only when mathematically and
+        # state-identical to the legacy two-call path: eval mode avoids both
+        # spectral_norm power-iteration updates and dropout RNG draws, and
+        # state_revin=False guarantees identical encoder input.
+        if return_all_states and not self.hybrid.state_revin and not self.hybrid.encoder.training:
+            all_states = self.hybrid.encoder(batch_x, return_all_states=True)
+            final_state = all_states[:, -1, :]
+            outputs = self.hybrid.base(batch_x) + self.hybrid.correction(final_state)
+        else:
+            # forward_components() returns the state it used, so the forecast
+            # and the state come from a single encoder pass rather than two.
+            parts = self.hybrid.forward_components(batch_x)
+            final_state = parts["state"]
+            outputs = parts["total"]
+            all_states = (
+                self.hybrid.encoder(batch_x, return_all_states=True)
+                if return_all_states
+                else None
+            )
 
         f_dim = -1 if self.args.features == 'MS' else 0
         outputs = outputs[:, -self.args.pred_len:, f_dim:]
@@ -1273,8 +1389,8 @@ class HybridExperiment(Experiment):
                 enabled=not getattr(self.args, "no_progress", True),
             ):
                 optimizer.zero_grad(set_to_none=True)
-                batch_x = batch_x.float().to(self.device, non_blocking=True)
-                batch_y = batch_y.float().to(self.device, non_blocking=True)
+                batch_x = batch_x.to(self.device, dtype=torch.float32, non_blocking=True)
+                batch_y = batch_y.to(self.device, dtype=torch.float32, non_blocking=True)
                 f_dim = -1 if self.args.features == 'MS' else 0
                 outputs = base(batch_x)[:, -self.args.pred_len:, f_dim:]
                 targets = batch_y[:, -self.args.pred_len:, f_dim:]
@@ -1320,26 +1436,31 @@ class HybridExperiment(Experiment):
     def _vali_base(self, vali_loader, criterion) -> float:
         base = self.hybrid.base
         base.eval()
-        total_loss = 0.0
+        total_loss = torch.zeros((), device=self.device, dtype=torch.float64)
         total_weight = 0
         f_dim = -1 if self.args.features == 'MS' else 0
         with torch.no_grad():
             for batch_x, batch_y, _bxm, _bym in vali_loader:
-                batch_x = batch_x.float().to(self.device, non_blocking=True)
-                batch_y = batch_y.float().to(self.device, non_blocking=True)
+                batch_x = batch_x.to(self.device, dtype=torch.float32, non_blocking=True)
+                batch_y = batch_y.to(self.device, dtype=torch.float32, non_blocking=True)
                 outputs = base(batch_x)[:, -self.args.pred_len:, f_dim:]
                 targets = batch_y[:, -self.args.pred_len:, f_dim:]
-                total_loss += criterion(outputs, targets).item() * outputs.numel()
-                total_weight += outputs.numel()
+                batch_weight = outputs.numel()
+                total_loss += criterion(outputs, targets).detach().to(dtype=torch.float64) * batch_weight
+                total_weight += batch_weight
         if total_weight == 0:
             raise RuntimeError("Validation loader produced no prediction elements.")
         base.train()
-        return total_loss / total_weight
+        return float((total_loss / total_weight).item())
 
     def train(self, setting):
         train_data, train_loader = self._get_data(flag='train')
         vali_data, vali_loader = self._get_data(flag='val')
         cal_data, cal_loader = self._get_data(flag='cal')
+        self._cached_train_data = train_data
+        train_loader = make_gpu_window_loader(train_data, train_loader, self.device)
+        vali_loader = make_gpu_window_loader(vali_data, vali_loader, self.device)
+        cal_loader = make_gpu_window_loader(cal_data, cal_loader, self.device)
 
         path = os.path.join(self.args.checkpoints, setting)
         os.makedirs(path, exist_ok=True)
@@ -1379,8 +1500,7 @@ class HybridExperiment(Experiment):
             total_train_loss = torch.zeros((), device=self.device)
             total_forecast_loss = torch.zeros((), device=self.device)
             total_train_weight = 0
-            epoch_states = []
-            epoch_final_states = []
+            state_stats = _StreamingStateCorrelation()
 
             self.hybrid.train()
             epoch_time = time.time()
@@ -1404,8 +1524,7 @@ class HybridExperiment(Experiment):
                 total_train_loss += loss.detach() * batch_weight
                 total_forecast_loss += forecast_loss.detach() * batch_weight
                 total_train_weight += batch_weight
-                epoch_states.append(states.detach())
-                epoch_final_states.append(final_state.detach())
+                state_stats.update(states)
 
                 loss.backward()
                 if self.args.grad_clip and self.args.grad_clip > 0:
@@ -1418,7 +1537,7 @@ class HybridExperiment(Experiment):
             forecast_loss = float((total_forecast_loss / total_train_weight).item())
             vali_loss = self.vali(vali_loader, criterion)
 
-            disent_metrics = DisentanglementLoss.get_metrics(torch.cat(epoch_states, dim=0))
+            disent_metrics = state_stats.summary()
             improved = early_stopping(vali_loss, self.model, self.head, path)
             history.append({
                 "stage": "correction",
