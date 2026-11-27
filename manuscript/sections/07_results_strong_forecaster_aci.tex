@@ -1,0 +1,59 @@
+\subsection{Adaptive conformal inference}
+\label{sec:aci}
+\Cref{tab:aci} compares ACI with flat CP on the same residuals, with marginal coverage, mean
+width, and the share of origin--cell pairs at which the level asked for more than the largest
+calibration residual (Capped). ACI lowered the Winkler score in \AciCellsBetter{} of
+\AciCells{} cells. On ECL at $H=336$ the change was \rel{\AciEclRel} (95\% CI \rel{\AciEclLo}
+to \rel{\AciEclHi}), larger than the \rel{\PrimaryRel} of cluster SCCP, and ACI raised
+coverage from \AciEclCovFlat{} to \AciEclCovAci{}. On Solar it changed the score by
+\rel{\AciSolarRel} (CI \rel{\AciSolarLo} to \rel{\AciSolarHi}), against \rel{\SolarOneRel} for
+cluster SCCP. The change ranged from \rel{\AciExchangeMin} to \rel{\AciExchangeMax} on
+Exchange and from \rel{\AciEttTwoMin} to \rel{\AciEttTwoMax} on ETTh2. At the phase-complete
+ECL origins of the follow-up, ACI changed the flat CP score by
+\rel{\ClusterEclLongAciRelFlat}, and cluster SCCP scored \rel{\ClusterEclLongVsAciRel} higher
+than ACI (95\% CI \rel{\ClusterEclLongVsAciLo} to \rel{\ClusterEclLongVsAciHi}).
+
+On Weather, ACI made the score worse in every cell, by \rel{\AciWeatherMin} to
+\rel{\AciWeatherMax}. Mean coverage fell from \AciWeatherCovFlat{} to \AciWeatherCovAci{}, yet
+the mean width grew by up to \rel{\AciWeatherWidthMax}. This is consistent with the level of
+cells that miss more than 10\% of the time drifting below zero: at up to
+\AciWeatherCappedMax\% of origin--cell pairs the level asked for more than the largest
+calibration residual, and we used that residual. The Weather result therefore depends on our
+cap and on $\gamma$, neither of which we tuned. On ECL and Solar, ACI updates only on the
+evaluated origins, every 24th and 25th window, so it sees far fewer errors there than on the
+datasets scored at stride 1. Because ACI uses test errors as they arrive, this comparison is
+not like for like.
+
+\begin{table}[tbp]
+\centering
+\caption{ACI ($\gamma=0.005$) against flat CP on the same residuals. $^\ast$Fewer than ten
+bootstrap blocks.}
+\label{tab:aci}
+\small
+\resizebox{\linewidth}{!}{\input{tables/tab_aci}}
+\end{table}
+
+\subsection{Strong-forecaster residuals and point accuracy}
+CISSN trails DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} cells,
+and has the lowest MSE in \CissnBestCells{} of \PointCells{} cells with a comparator.
+At ECL $H=336$ its MSE is \EclCissnOverDlinearLong{} times DLinear's and
+\EclCissnOverPatchtstLong{} times PatchTST-lite's. The hybrid lost to its base
+on all three seeds. We therefore do not present CISSN as a competitive point
+forecaster. Full point and hybrid results are in \cref{sec:point}.
+
+A weak forecaster could leave structure in its residuals that a better forecaster removes.
+The follow-up therefore scored the residuals of the DLinear and PatchTST-lite runs on ECL,
+with cluster labels from the CISSN encoder of the same seed (\cref{sec:followupdesign}). At the
+follow-up origins, the MSE at $H=336$ was \ClusterEclLongPatchtstMse{} for PatchTST-lite,
+\ClusterEclLongDlinearMse{} for DLinear, and \ClusterEclLongMse{} for CISSN, the same order as
+in the confirmatory runs. The interval comparisons kept their order
+(\cref{tab:cluster_relative}). At $H=336$, cluster SCCP changed the flat CP score by
+\rel{\ClusterEclLongDlinearVsFlatPairedRel} on DLinear residuals and by
+\rel{\ClusterEclLongPatchtstVsFlatPairedRel} on PatchTST-lite residuals. Both calendar
+partitions scored lower than cluster SCCP, and all four intervals lie above zero: against
+Coarse phase, cluster SCCP was higher by \rel{\ClusterEclLongDlinearVsPhaseCoarseRel} and
+\rel{\ClusterEclLongPatchtstVsPhaseCoarseRel}. The calendar profile of these residuals was
+more stable between calibration halves than that of the CISSN residuals
+(\ClusterEclLongDlinearProfileCorr{} and \ClusterEclLongPatchtstProfileCorr{} against
+\ClusterEclLongProfileCorr). No DLinear or PatchTST-lite model was trained on Solar, so the
+Solar intervals have no strong-forecaster comparison.

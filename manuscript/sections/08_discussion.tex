@@ -1,0 +1,93 @@
+\section{Discussion}
+\label{sec:discussion}
+
+Two untouched datasets gave the same sign and very different sizes. On ECL, at the
+prespecified horizon, cluster SCCP changed the Winkler score by \rel{\PrimaryRel} relative to
+flat CP built from the same residuals, inside the margin we set for a meaningful gain. On
+Solar the change was \rel{\SolarOneRel}, beyond the margin, and a per-cell scale gave a similar
+result. Both gains come from narrower intervals at lower coverage, the Solar intervals cover
+less than nominal, and each confidence interval reflects origin sampling for three trained
+models. The two results support the statement that conditioning on the learned state can
+sharpen intervals built from the same residuals, relative to a flat calibrator. They do not
+show that the learned state is needed, and the calendar controls show that a calendar
+partition sharpens the intervals at least as much.
+
+The size of the effect varies between datasets for reasons we did not test. ETTh1, the
+development dataset, showed changes between \rel{\DevRelWorst} and \rel{\DevRelBest} in every
+cell (\cref{tab:trade}), while the exposed datasets did not. ETTh1 informed every design
+choice, so a larger effect there is what selection on one dataset would produce. A
+development diagnostic on ETTh1 test windows, which reuses test data and supports no claim,
+located the signal in a state $\times$ cell interaction: the per-window share of residual
+variance was \DiagPerSampleShare\%, against \DiagPerCellShare\% for the per-cell share. A
+scalar scale can act only on the first share, which fits its null result (\rel{\DiagScalarRel}
+in that diagnostic, better in \DiagScalarWon{} cuts), whereas a per-cell scale reached
+\rel{\DiagPerCellRel}. The validation selection did not separate the per-cell scale from the
+other calibrators. Solar endpoint E2 is its first prespecified test, where it gave
+\rel{\SolarTwoRel}; it has no ECL counterpart because ECL ran with the scalar geometry.
+
+The calendar controls ask what the state adds beyond the time of day. On ECL and Solar we
+measured no addition that a finer calendar partition does not also give. Flat CP sets one
+quantile per horizon step and channel, but the target at a given horizon step falls at a
+different time of day for each origin, and on Solar the size of the residual depends strongly
+on the time of day. Phase, which uses no learned state, lowered the Solar score by more than
+cluster SCCP did, at nearly the same width and coverage (\cref{sec:followup}). Coarse phase,
+with as many groups as cluster SCCP has clusters, still scored lower. On ECL, scored at origins
+that cover every time of day, Coarse phase also scored lower than cluster SCCP, the data did
+not separate Phase from it, and the gain of cluster SCCP over flat CP was
+\rel{\ClusterEclLongVsFlatPairedRel}. The same order held on DLinear and PatchTST-lite
+residuals. The state clusters are associated with the phase of the origin, and adding them to
+a calendar partition lowered the score only for Coarse phase on Solar. We therefore read the
+two confirmatory gains as gains over a comparator that ignores the calendar. Cluster SCCP
+recovers part of what a calendar partition gives, and the data do not show that it carries
+more.
+
+All conditioning results here hold under RevIN. In an earlier grid without RevIN, the
+forecaster collapsed toward the training mean, and flat CP beat cluster SCCP on all four
+datasets. The point results tell a separate story. The five-dimensional state costs accuracy:
+CISSN trailed DLinear in most cells and had higher error than DLinear and PatchTST-lite on
+ECL. We therefore present the state as a design for interval conditioning and
+interpretability, with a measured accuracy cost, and not as a competitive point forecaster.
+The hybrid was meant to keep the accuracy of DLinear and add the state on top; it passed every
+validation criterion and then lost to its own base on ECL. Two causes are possible, and we
+cannot separate them: the selection used one dataset, and early stopping on validation in both
+stages makes the validation gain an optimistic estimate.
+
+The confirmatory evidence has clear limits. Two untouched datasets carry it, at one horizon
+each, with three seeds, and their intervals rest on \PrimaryBlocks{} bootstrap blocks for ECL
+and \SolarBlocks{} for Solar. The two designs differ: the ECL test origins share one time of
+day because the stride equals the daily period, whereas the Solar test origins cover every
+time of day. The follow-up re-scored the ECL checkpoints at a stride that covers every phase,
+on a different set of origins, and the effect of cluster SCCP there was
+\rel{\ClusterEclLongVsFlatPairedRel} against \rel{\PrimaryRel} on the daily origins. The
+confirmatory ECL gain also depends on the test period: over the three thirds of the test split
+in time order it was \rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, and
+\rel{\OriginEclThirdThree} (\cref{fig:origin_difference}). On Solar, every split calibrator
+covers less than the nominal level.
+
+The follow-up controls have their own limits. They were designed after the confirmatory
+results and use test splits that were scored before, so they are descriptive, and their
+reading rule has no error-rate guarantee. Their intervals also describe origin sampling for
+three fixed models. The Solar phase comes from a generated time index, not from recorded
+timestamps. Flat scaled is a level correction fitted on older calibration data, not a
+coverage-matched comparison, and its grid was too narrow on ETTh2 and on Exchange at $H=96$.
+The Coarse phase bins start at phase zero, and we did not tune them. Residuals of DLinear and
+PatchTST-lite were scored on ECL only.
+
+Further limits concern the data and the implementation. The exposed datasets were read in an
+earlier regime and cannot confirm anything. Overlapping windows violate exchangeability, so the
+coverage statements of split conformal prediction do not apply to the test windows, and we
+report coverage only as measured. The ACI comparison depends on our cap and on a $\gamma$ that
+we did not tune. PatchTST-lite and DeepState-lite are light re-implementations, not the
+reference code, no baseline ran on Solar, and runs from the two machines are not identical
+under the same seed.
+
+These controls do not show that a learned state cannot help. On ETTh2, where the calendar
+profile of the residuals is weak and unstable, cluster SCCP scored lower than both calendar
+partitions, at lower coverage and on an exposed split. The state here was trained for point
+forecasting, not for calibration. We did not test a state from an untrained encoder, the window
+statistics of RevIN as conditioning variables, or a partition that uses the state and a
+calendar partition with enough calibration data per crossed group. On a series with a stable
+daily cycle, any such calibrator has to beat calendar partitions on the same residuals,
+including one with as many groups as it has, not only flat CP.
+
+% ---------------------------------------------------------------------------

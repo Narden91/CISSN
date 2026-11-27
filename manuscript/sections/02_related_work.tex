@@ -1,0 +1,66 @@
+\section{Related work}
+\label{sec:related}
+
+Split, or inductive, conformal prediction calibrates a fixed model on held-out data
+\citep{vovk2005algorithmic,lei2018distribution}; \citet{angelopoulos2023gentle} give an
+introduction. Normalised nonconformity scores divide residuals by an estimate of local
+difficulty \citep{papadopoulos2002inductive,lei2018distribution}, and conformalised quantile
+regression learns the interval ends directly \citep{romano2019conformalized}. Mondrian
+conformal prediction calibrates separately within groups and gives coverage within each group
+under exchangeability \citep{vovk2005algorithmic}. In these terms, cluster SCCP is a Mondrian
+calibrator whose groups come from a learned state, and state-scaled CP is a normalised-score
+calibrator whose scale is a function of that state. Because distribution-free conditional
+coverage is impossible in general \citep{barber2021limits}, we report coverage on
+prespecified state bins as a diagnostic and not as a guarantee.
+
+Local conditioning is established prior work. \citet{guan2023localized} weights calibration
+observations by their proximity to a test input. HopCPT \citep{auer2023conformal} learns
+similarity weights through modern Hopfield networks to retrieve past errors from similar
+regimes. State-based and learned weighting methods are the closest to our question. ResCP
+\citep{neglia2026rescp} uses an untrained reservoir state to weight residuals by state
+similarity. KOWCPI \citep{lee2025kowcpi} learns kernel weights for quantile regression with
+dependent data. CT-SSF \citep{chen2024ctssf} learns weights in a forecasting model's latent
+space, and RareCP \citep{heurich2026rarecp} retrieves calibration residuals with learned
+similarity weights. We take these descriptions from the papers' abstracts, do not compare
+their feedback schedules or multi-step protocols, and did not run these methods. Cluster SCCP
+instead uses a hard partition of a frozen forecasting state, and we do not claim that learning
+a representation for local conformal calibration is new. ResCP suggests a close control that
+this study did not evaluate: the state of an untrained encoder. The calendar-phase control
+tests whether this particular representation adds useful information beyond a known periodic
+covariate; an association between clusters and phase alone cannot answer that question.
+
+Time series break the exchangeability on which these guarantees rest: forecast residuals are
+serially dependent, and overlapping windows share targets. \citet{barber2023beyond} bound the
+coverage loss under non-exchangeability. Adaptive conformal inference (ACI) adjusts the
+miscoverage level as data arrive \citep{gibbs2021adaptive}. EnbPI \citep{xu2021conformal}
+uses bootstrap ensemble predictions and sequential residual updates, and SPCI
+\citep{xu2023sequential} predicts conditional residual quantiles from their temporal history.
+These training and feedback protocols differ from a frozen split calibrator. We do not correct
+the split calibrators for dependence. We use the standard split construction, state that its
+coverage statement does not carry over to overlapping windows, and account for dependence only
+in the uncertainty of our comparisons. Of the online methods, only a capped, delayed-feedback
+ACI enters, as a comparator that uses test errors which split conformal prediction does not
+see. HopCPT, EnbPI, and SPCI remain untested here.
+
+For multi-horizon outputs, \citet{stankeviciute2021conformal} calibrate recurrent forecasters
+across horizon steps, and CopulaCPTS \citep{sun2024copula} models dependence between output
+dimensions to construct joint regions. Our intervals target cellwise marginal coverage. They do
+not provide a joint region with the stated nominal trajectory coverage.
+
+The datasets and splits come from the long-horizon forecasting literature
+\citep{zhou2021informer,wu2021autoformer,lai2018modeling}. There, DLinear showed that a linear
+model on a trend--remainder decomposition is a strong baseline \citep{zeng2023transformers},
+PatchTST splits each channel into patches for a Transformer encoder \citep{nie2023time}, and
+reversible instance normalisation removes the window mean and scale before the model and
+restores them after \citep{kim2022reversible}. DeepState combines a recurrent network with a
+linear state-space observation model \citep{rangapuram2018deep}. CISSN shares with DeepState
+the idea of a structured latent state, but it uses the state to condition intervals and not to
+define a likelihood.
+
+We score intervals with the Winkler, or interval, score, which charges for width and for
+misses outside the interval \citep{winkler1972decision,gneiting2007strictly}. It is a proper
+scoring rule, so a method cannot lower it by widening intervals to buy coverage. Comparisons
+over dependent forecast origins use the moving-block bootstrap \citep{kunsch1989jackknife},
+and comparisons across cells use the Wilcoxon signed-rank test \citep{wilcoxon1945individual}.
+
+% ---------------------------------------------------------------------------

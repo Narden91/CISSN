@@ -1,0 +1,170 @@
+\section{Results}
+\label{sec:results}
+The interval results in this section use RevIN. Relative changes are differences in mean score divided
+by the mean flat-CP score, and their 95\% intervals are the moving-block bootstrap of
+\cref{sec:analysis}; negative values favour the method compared with flat CP.
+
+\subsection{Confirmatory endpoints}
+\label{sec:confirmatory}
+On ECL at $H=336$, cluster SCCP changed the mean Winkler score of \PrimaryFlat{} by
+\rel{\PrimaryRel} (95\% CI \rel{\PrimaryLo} to \rel{\PrimaryHi}; \cref{tab:primary}). The
+upper bound is below zero but above $-1\%$, so the prespecified outcome is
+\enquote{\PrimaryReading}: the data support the statement that cluster SCCP is better than
+flat CP on this endpoint, and they do not establish a gain beyond the prespecified margin. The
+interval also contains $-1\%$, so it does not establish that the gain is smaller than that
+margin. Cluster SCCP scored lower than flat CP for each of the three seeds.
+
+Two properties of this interval limit what it says. The seeds are averaged before the
+difference is taken, so the interval describes the sampling of test origins for three fixed
+trained models; for variation across training runs, the three seeds are the only evidence. In
+addition, \PrimaryOrigins{} origins in blocks of \PrimaryBlock{} give about \PrimaryBlocks{}
+blocks, which makes the percentile interval coarse. The analysis is the prespecified one, and
+we state these limits instead of changing it.
+
+\begin{table}[t]
+\centering
+\caption{Cluster SCCP against flat CP on ECL (Winkler score). The primary endpoint is
+$H=336$. $\Delta$ is the cluster score minus the flat score, Rel.\ is $\Delta$ relative to the
+flat mean, and Seeds counts the seeds on which cluster SCCP scored lower. The reading rule
+applies to the primary row only.}
+\label{tab:primary}
+\small
+\resizebox{\linewidth}{!}{\input{tables/tab_primary}}
+\end{table}
+
+On Solar at $H=336$, cluster SCCP (E1) changed the mean Winkler score of \SolarFlat{} by
+\rel{\SolarOneRel} (95\% CI \rel{\SolarOneLo} to \rel{\SolarOneHi}; \cref{tab:solar}), and the per-cell
+state-scaled calibrator (E2) by \rel{\SolarTwoRel} (95\% CI \rel{\SolarTwoLo} to
+\rel{\SolarTwoHi}). The Holm procedure reads both endpoints at the 97.5\% level, where the
+intervals are \rel{\SolarOneLoWide} to \rel{\SolarOneHiWide} for E1 and \rel{\SolarTwoLoWide}
+to \rel{\SolarTwoHiWide} for E2. Both upper bounds lie below $-1\%$, so both endpoints
+read \enquote{\SolarOneReading}, and the prespecification allows the statement that the effect
+of cluster SCCP was confirmed on a second untouched dataset. The estimate is far larger than
+the \rel{\PrimaryRel} on ECL: the sign replicates, and the size does not. Cluster SCCP scored
+lower than flat CP for \SolarSeedsCluster{} seeds and the scaled calibrator for
+\SolarSeedsScaled{}. At $H=96$ the changes were \rel{\SolarOneShortRel} for E1 and
+\rel{\SolarTwoShortRel} for E2 (descriptive, \SolarShortBlocks{} blocks).
+By time of day, the E1 change ranged from \rel{\SolarPhaseMin} to \rel{\SolarPhaseMax} and was
+negative in \SolarPhaseBetter{} four-hour bins, so no single phase carries the result.
+
+Three properties limit the Solar result. As on ECL, the interval describes the sampling of
+\SolarOrigins{} test origins for three fixed trained models. Both calibrators also covered
+less than the nominal level: marginal coverage was \SolarCovCluster{} for cluster SCCP,
+\SolarCovScaled{} for the scaled calibrator, and \SolarCovFlat{} for flat CP, against 0.90.
+The Winkler gain comes with narrower intervals (width \rel{\SolarWidthRel} for cluster SCCP),
+and no coverage claim is allowed. Finally, flat CP is a weak comparator on a series with a
+strong daily cycle, because it pools origins from every time of day within each
+horizon--channel cell, while the learned state may encode the time of day.
+\Cref{sec:followup} tests this reading with calendar partitions on the same residuals, and
+they scored lower than cluster SCCP.
+
+\begin{table}[t]
+\centering
+\caption{E1 (cluster SCCP) and E2 (per-cell state-scaled CP) against flat CP on Solar
+(Winkler score). Intervals are 95\%, from blocks of $\lceil H/25\rceil$ origins; the reading
+rule uses the 97.5\% intervals for $H=336$ given in the text.}
+\label{tab:solar}
+\small
+\resizebox{\linewidth}{!}{\input{tables/tab_solar}}
+\end{table}
+
+\subsection{Secondary interval results}
+\label{sec:secondary}
+At $H=96$ on ECL, the relative change was \rel{\SecOneRel} (95\% CI \rel{\SecOneLo} to
+\rel{\SecOneHi}, \SecOneBlocks{} blocks). This is a secondary endpoint, and we do not apply
+the reading rule to it.
+
+On the exposed datasets the effect of cluster SCCP was mixed. \Cref{fig:forest} shows the
+relative change for every cell of ECL and the exposed datasets, and \cref{tab:exposed} lists
+the exposed cells, where Blocks is the number of origins divided by the block length. Solar is
+left out of the figure, because its effect of \rel{\SolarOneRel} would compress the other
+cells. Cluster SCCP had the lower mean score in \ExpCellsBetter{} of \ExpCells{} cells, the
+mean of the cell differences was $\ExpMeanDelta$ (positive means flat CP was better), and the
+Wilcoxon test gave $p=\ExpWilcoxonP$. The mean differences per dataset were $\ExpDeltaEttTwo$
+on ETTh2, $\ExpDeltaWeather$ on Weather, and $\ExpDeltaExchange$ on Exchange. In
+\ExpDegenerate{} cells the long horizon leaves fewer than ten bootstrap blocks, so their
+intervals are too coarse to read; one of them (Exchange, $H=720$) rests on about one block. Of
+the \ExpReadCells{} cells with enough blocks, the interval lay below zero in \ExpReadBetter{}
+and above zero in \ExpReadWorse{} (\ExpReadNamesWorse); the rest include zero, among them all
+four Weather horizons. The only intervals below zero (\ExpFewNamesBetter) are in cells with
+too few blocks to read.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forest_winkler.pdf}
+\caption{Relative Winkler change of cluster SCCP against flat CP, with 95\% intervals, by
+dataset and horizon. Shaded: ECL (confirmatory). Hollow markers: fewer than ten bootstrap
+blocks. Dashed line: $-1\%$ margin.}
+\label{fig:forest}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Relative Winkler change of cluster SCCP against flat CP on the exposed datasets.
+$^\ast$Fewer than ten bootstrap blocks.}
+\label{tab:exposed}
+\small
+\resizebox{\linewidth}{!}{\input{tables/tab_exposed}}
+\end{table}
+
+The Winkler gains come from width, not coverage. Across the \AllCells{} graded cells (ECL and
+the exposed datasets; ETTh1 and Solar excluded), cluster SCCP had lower marginal coverage than
+flat CP in \CovLowerCells{} and narrower mean intervals in \NarrowerCells{}, so every cell in
+\cref{fig:trade} lies below zero coverage change. On the primary endpoint the width changed by
+\rel{\PrimaryWidthRel} and the coverage by $\PrimaryCovDelta$ (from \PrimaryCovFlat{} to
+\PrimaryCovCluster), and Solar shows the same pattern at a larger size. A proper score rewards
+this trade when the narrower intervals miss rarely enough, so the gain is real in the sense of
+the score, but a lower score at lower coverage is not better calibration.
+\Cref{sec:followup} separates width from miss cost and adds a control that only rescales the
+flat width.
+
+Coverage on the prespecified state bins gives no sign that conditioning helps the
+worst-covered region of the state space. \Cref{tab:trade} lists, per cell, the relative changes
+in Winkler score and width, the coverage difference ($\Delta$ cov.), the bin gap (worst-bin
+coverage minus the method's own marginal coverage), and the largest deviation of any bin from
+nominal (Max dev.), each for cluster SCCP and flat CP. The bin gap was smaller for cluster SCCP
+than for flat CP in \BinGapSmallerCells{} of \AllCells{} cells, and the largest bin deviation
+was smaller in \MaxDevLowerCells{} of \AllCells{}. The largest shortfall, on ECL at $H=96$
+(worst-bin coverage \EclWorstBinCov{} for cluster SCCP and \EclWorstBinFlat{} for flat CP),
+comes from a state bin that held only \EclWorstBinN{} test origins per seed, so it says little
+about either calibrator. Over all runs, \FallbackClustersTotal{} clusters had too few
+calibration windows and used the flat quantile.
+
+Marginal coverage met the prespecified claim rule in four of \CovCellsGraded{} graded cells
+(\CovBandCells). In the other cells the interval was too wide or lay partly outside
+$[0.87,0.93]$. Mean coverage was above 0.93 in \CovOverCells{} (highest \CovMaxCluster) and
+below 0.87 in \CovUnderCells{} (\CovMinCluster). We make no unconditional coverage claim for
+overlapping time-series windows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=3.4in]{figures/coverage_width_trade.pdf}
+\caption{Change in mean width against change in marginal coverage, cluster SCCP against flat
+CP, per graded cell.}
+\label{fig:trade}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Width, coverage, and state-bin coverage of cluster SCCP against flat CP per cell.}
+\label{tab:trade}
+\resizebox{\linewidth}{!}{\input{tables/tab_trade}}
+\end{table}
+
+A scalar state scale does not improve on flat intervals in this grid. State-scaled CP with a
+scalar scale changed the Winkler score by \rel{\ScaledRelMean} on average against flat CP over
+the graded cells and was better in \ScaledCellsBetter{} of \CovCellsGraded{}. The per-cell
+scale, which we used only for E2 on Solar, gave a gain of similar size to cluster SCCP there.
+\Cref{tab:mechanisms} collects the three split calibrators per cell: their Winkler scores, the
+marginal coverage (Cov.) of cluster SCCP with its block-bootstrap interval and of flat CP, the
+worst state-bin coverage, and the forecast-to-target variance ratio (VR).
+
+\begin{table}[tbp]
+\centering
+\caption{Winkler score and coverage of the three split calibrators per cell (mean over three
+seeds). On Solar the scaled calibrator uses the per-cell geometry. $^\ast$Fewer than ten
+bootstrap blocks. $^\S$Development dataset, no claim.}
+\label{tab:mechanisms}
+\resizebox{\linewidth}{!}{\input{tables/tab_mechanisms}}
+\end{table}
+

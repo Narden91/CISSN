@@ -1,0 +1,51 @@
+\section{Hybrid model and point accuracy}
+\label{sec:point}
+The point-forecast results are separate from the interval results: a win on one does not
+imply a win on the other. \Cref{tab:point} reports test MSE as the mean and standard deviation
+over three seeds. CISSN had the lowest MSE in \CissnBestCells{} of the \PointCells{} graded
+cells with a comparator, and it trailed DLinear in \CissnTrailsDlinearCells{} of
+\CissnDlinearCells{} (median ratio \CissnOverDlinearMedian, range
+\CissnOverDlinearMin--\CissnOverDlinearMax). The \CissnBeatsDlinearCells{} cells where CISSN
+beat DLinear are Weather horizons, where PatchTST-lite was best. On ECL, scored on the same
+daily origins, CISSN had higher MSE than DLinear (\EclMseCissnLong{} against
+\EclMseDlinearLong{} at $H=336$, ratio \EclCissnOverDlinearLong) and than PatchTST-lite
+(\EclMsePatchtstLong{}, ratio \EclCissnOverPatchtstLong), and the order held at $H=96$ (ratios
+\EclCissnOverDlinearShort{} and \EclCissnOverPatchtstShort). MC-Dropout and the ensemble are
+close to CISSN because they share its backbone. DeepState-lite has no RevIN variant, and
+\cref{app:deepstate} reports its errors without RevIN.
+
+Across the \PrimaryOrigins{} ECL test origins, the CISSN forecasts needed rank
+\RankCissnCentered{} to hold 99\% of their centred energy, and those of the hybrid needed
+\RankHybridCentered. The targets needed \RankTrueCentered, close to the largest rank that
+\PrimaryOrigins{} origins allow, so that figure reflects the sample size more than the data.
+The contrast between CISSN and the hybrid is consistent with a limit on the variety of
+forecasts that the state can express.
+
+\begin{table}[t]
+\centering
+\caption{Test MSE, mean (standard deviation) over three seeds. Bold: lowest mean in the row.
+$^\dagger$Shares the CISSN backbone. $^\S$Development dataset, no claim.}
+\label{tab:point}
+\resizebox{\linewidth}{!}{\input{tables/tab_point}}
+\end{table}
+
+\Cref{tab:hybrid} gives the prespecified check of the hybrid model on ECL at $H=336$. Each run
+is compared with its own frozen DLinear base on the same origins, after a reload that
+reproduced the saved forecasts to within $10^{-6}$ (Drift, the largest absolute difference).
+Change is the relative MSE change, and a positive value means the hybrid is worse. The hybrid
+was better than its base for \HybridSeedsBetter{} of 3 seeds, worse by \rel{\HybridMeanRatio}
+on average, and its worst channel lost \rel{\HybridWorstFeature}. The validation gain that
+selected it (\rel{\SelHybridAnchored} on ETTh1) did not carry over to this dataset. Ablations
+of the CISSN components ran in the earlier regime without RevIN, in which the forecast
+collapsed toward the training mean; \cref{app:ablation} lists them, and they support no claim
+about the RevIN results.
+
+\begin{table}[t]
+\centering
+\caption{Hybrid model against its own frozen DLinear base on ECL, $H=336$.}
+\label{tab:hybrid}
+\small
+\resizebox{\linewidth}{!}{\input{tables/tab_hybrid}}
+\end{table}
+
+% ---------------------------------------------------------------------------

@@ -1,0 +1,122 @@
+\section{Follow-up tables and paired differences}
+\label{app:followup}
+
+These tables report the descriptive follow-up of \cref{sec:followup,sec:followup_exposed}.
+Every test split in them was scored before. Coverage error is the absolute difference from
+$1-\alpha$. ACI is the capped, delayed-feedback implementation. Tables for ECL and Solar come
+first, then the same tables for the exposed datasets.
+
+\paragraph{Calendar diagnostic and calibration counts.}
+The calendar diagnostic uses calibration residuals only. Profile corr.\ is the correlation
+between the two calibration halves of the mean residual per phase and horizon step, after
+centring each step across phases. Equal-arc share is the part of the between-phase variance
+on the second half that five equal arcs explain, with the value for random groups under
+Chance. Cluster--phase NMI is computed on the test origins. Flat scale $c$ is the range of the
+Flat scaled multiplier over seeds at $\alpha=0.1$. The count tables give the paired and full
+calibration sizes, the range of windows per full-period phase group, and the number of crossed
+Phase+State groups that use a fallback, as a range over seeds at $\alpha=0.1$. Every group
+count is in the saved calibration files.
+\begin{center}\scriptsize
+\input{tables/tab_cluster_calendar}
+
+\medskip
+\input{tables/tab_strengthening_calendar}
+
+\medskip
+\input{tables/tab_cluster_counts}
+
+\medskip
+\input{tables/tab_strengthening_counts}
+\end{center}
+
+\paragraph{Further paired differences.}
+Cluster SCCP (State) minus full-calibration flat CP and minus ACI, and the nested difference, in percent of
+the comparator's mean Winkler score with 95\% moving-block intervals at $\alpha=0.1$.
+\begin{center}\scriptsize
+\input{tables/tab_cluster_relative_other}
+
+\medskip
+\input{tables/tab_strengthening_relative_other}
+\end{center}
+
+\paragraph{Strong-forecaster residuals on ECL.}
+Point errors and interval metrics of every calibrator on DLinear and PatchTST-lite residuals
+at $\alpha=0.1$. The follow-up scored these forecasters on ECL only.
+\begin{center}\scriptsize
+\input{tables/tab_cluster_strong}
+\end{center}
+
+\paragraph{All calibrators at $\alpha=0.1$, and at the three $\alpha$ values.}
+\begingroup\scriptsize
+\input{tables/tab_cluster_main}
+\input{tables/tab_strengthening_main}
+\input{tables/tab_cluster_alpha}
+\input{tables/tab_strengthening_alpha}
+\endgroup
+
+\paragraph{Paired differences in absolute units.}
+Cluster SCCP minus each comparator for coverage, width, Winkler score, and miss cost, with 95\%
+moving-block intervals and the number of blocks, at $\alpha=0.1$.
+\begingroup\scriptsize
+\input{tables/tab_cluster_ci}
+\input{tables/tab_strengthening_ci}
+\endgroup
+
+\begin{figure}[p]
+\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figures/origin_difference.pdf}
+\caption{Per-origin Winkler difference, cluster SCCP minus flat CP in percent of the flat mean, on
+the confirmatory test origins at $H=336$ (grey), with a moving mean over one bootstrap block (blue)
+and the overall mean (dashed). By thirds of the test split in time order, the ECL difference was
+\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, and \rel{\OriginEclThirdThree}, and the Solar
+difference \rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, and \rel{\OriginSolarThirdThree}.
+With blocks two and four times as long,
+and with a ratio-of-means interval that resamples the flat mean too, every interval on these two
+endpoints stays below zero.}
+\label{fig:origin_difference}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figures/cluster_coverage_width.pdf}
+\caption{Coverage and width on ECL and Solar across the three fixed $\alpha$ values,
+identified by marker shape. All points are test summaries, not settings chosen from test
+coverage.}
+\label{fig:cluster_trade}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figures/strengthening_coverage_width.pdf}
+\caption{Coverage and width on the exposed datasets across the three fixed $\alpha$ values.}
+\label{fig:followup_trade}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figures/cluster_phase_effects.pdf}
+\caption{Winkler difference, cluster SCCP minus flat CP, by first-target phase on ECL and Solar.
+These are phase means without phase-specific confidence intervals.}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figures/strengthening_phase_effects.pdf}
+\caption{Winkler difference, cluster SCCP minus flat CP, by first-target phase on the exposed
+datasets. These are phase means without phase-specific confidence intervals.}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figures/strengthening_cluster_phase.pdf}
+\caption{Phase fractions within state clusters on the exposed test splits. The smallest
+seed number is shown for each cell.}
+\label{fig:followup_clusters}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=0.8\linewidth,height=0.86\textheight,keepaspectratio]{figures/cluster_paired_ci.pdf}
+\caption{Paired mean Winkler differences, cluster SCCP (State) minus comparator, with 95\%
+moving-block intervals on ECL and Solar. Hollow markers indicate fewer than ten blocks.}
+\end{figure}
+
+\begin{figure}[p]
+\centering\includegraphics[width=0.8\linewidth,height=0.86\textheight,keepaspectratio]{figures/strengthening_paired_ci.pdf}
+\caption{Paired mean Winkler differences, cluster SCCP (State) minus comparator, with 95\%
+moving-block intervals on the exposed datasets. Hollow markers indicate fewer than ten blocks.}
+\end{figure}
+

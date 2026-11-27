@@ -1,0 +1,54 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{amsmath,amssymb,booktabs,graphicx,csquotes}
+\usepackage[capitalise,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\input{generated/numbers}
+\input{generated/strengthening_numbers}
+\input{generated/cluster_numbers}
+\input{generated/origin_numbers}
+\newcommand{\rel}[1]{$#1\%$}
+\title{Learned Forecast States and Calendar Phase in Cellwise Marginal Conformal Intervals}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\begin{abstract}
+Split conformal intervals for multi-step forecasts have the same width at every forecast
+origin. We test whether the five-dimensional learned state of a structured state-space
+forecaster improves cellwise marginal intervals beyond flat calibration and known calendar
+phase. Within each comparison, all calibrators use the same residuals of one frozen
+forecaster, with reversible instance normalisation and three seeds. In two prespecified tests, cluster SCCP, a Mondrian
+calibrator on K-means clusters of the state, changed the Winkler score against flat conformal
+prediction by \rel{\PrimaryRel} on ECL and by \rel{\SolarOneRel} on Solar, with narrower
+intervals and lower coverage. A follow-up, designed and dated after both tests, scored
+calendar partitions that use no learned state on the same residuals. On Solar, a partition by
+time of day changed the score by \rel{\ClusterSolarLongPhaseRelFlat} and a partition into five
+time-of-day groups by \rel{\ClusterSolarLongPhaseCoarseRelFlat}; both scored lower than
+cluster SCCP. On ECL, the five-group partition scored lower than cluster SCCP, and the data did
+not separate the full time-of-day partition from it. The same order held on the residuals of
+DLinear and a PatchTST re-implementation on ECL. The data therefore do not separate the learned
+state from a calendar partition, and they do not show that the state carries interval
+information beyond the time of day. Both test splits were scored before the follow-up, so its
+comparisons are descriptive. Overlapping windows prevent an exchangeability-based coverage
+guarantee for these results.
+\end{abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_protocol}
+\input{sections/05_results_prespecified}
+\input{sections/06_results_controls}
+\input{sections/07_results_strong_forecaster_aci}
+\input{sections/08_discussion}
+\input{sections/09_conclusion}
+\bibliography{refs}
+\bibliographystyle{tmlr}
+\appendix
+\input{appendix/a_model_and_loss}
+\input{appendix/b_hybrid_and_point_accuracy}
+\input{appendix/c_ablations_deepstate}
+\input{appendix/d_per_cell_tables}
+\input{appendix/e_deviations_provenance}
+\end{document}

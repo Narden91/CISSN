@@ -1,0 +1,49 @@
+\section{Model and loss}
+\label{app:model}
+CISSN applies a linear projection, LayerNorm, GELU, and dropout to each input step,
+giving $u_k\in\mathbb{R}^{64}$, and, starting from $s_0=0$, updates
+a state $s_k\in\mathbb{R}^5$ by
+\begin{equation}
+\tilde s_k = A s_{k-1} + B u_k,\qquad
+s_k = \tilde s_k + \kappa \tanh\bigl(g([\tilde s_k; u_k])\bigr),
+\label{eq:recurrence}
+\end{equation}
+where $g$ is a two-layer perceptron with spectral normalisation and $\kappa$ is a learned
+positive scale initialised at $0.01$. The transition is block-diagonal,
+\begin{equation}
+A=\operatorname{diag}\bigl(a_L,\;a_T,\;\gamma R(-\omega),\;a_R\bigr),
+\qquad R(\omega)=\begin{pmatrix}\cos\omega & -\sin\omega\\ \sin\omega & \cos\omega\end{pmatrix},
+\end{equation}
+with $a_L\in[0.85,1]$, $a_T\in[0.70,0.95]$, $\gamma\in[0.80,1]$, and $a_R\in[0,0.40]$, each set
+through a scaled sigmoid. The frequency $\omega$ starts at $2\pi$ divided by the dataset's
+seasonal period and stays learnable. The final state $s=s_L$ summarises the window.
+
+The forecast is a linear map of the state plus a learned refinement,
+$\hat y=Ws+b+\beta\,m(s)$, where $m$ is a two-layer perceptron with 32 hidden units,
+GELU, and dropout, and $\beta$ starts at $0.1$.
+With reversible instance normalisation (RevIN), each channel of the input window is centred
+and scaled by its own window mean and standard deviation, and the forecast is mapped back with
+the same statistics; the target never enters these statistics. All headline results use
+RevIN. Without RevIN, the centred forecast matrix has rank at most $5+32=37$:
+it factors through the five state coordinates and 32 hidden activations.
+RevIN introduces origin-dependent channel means and scales, so this bound need not hold.
+
+The training loss is the mean squared error plus two penalties on the state trajectory. The
+first, with weight $\lambda_{\mathrm{cov}}=1$, is the squared Frobenius norm of the
+off-diagonal part of the state correlation matrix, computed by centring each window
+and then pooling its steps with those of the other windows. The second, with weight
+$\lambda_{\mathrm{temp}}=0.5$, sums the mean squared first difference of the level-like
+coordinate, the mean squared second difference of the trend-like coordinate, a term on
+changes of the radius of the seasonal pair with internal weight $0.1$, and the squared
+normalised lag-one autocorrelation of the centred residual-like coordinate.
+
+We also test whether the state helps point accuracy when a strong base carries the forecast.
+The hybrid model forms $\hat y=\mathrm{DLinear}(x)+V s'$. It trains DLinear first and freezes
+it, then trains a state encoder whose seasonal frequency is fixed at the dataset period
+(anchored dynamics) together with a zero-initialised linear head $V$. Before any correction
+update, epoch 0 reproduces DLinear exactly and is saved as the fallback checkpoint.
+If the correction does not improve the validation loss, the
+model falls back to the base.
+The three saved ECL hybrid configurations disable both full-model RevIN and state RevIN;
+their DLinear bases and correction encoders therefore use no instance normalisation.
+

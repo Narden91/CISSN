@@ -1,0 +1,99 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Forecaster}
+\label{sec:forecaster}
+Let $z_t\in\mathbb{R}^C$ be a multivariate series with $C$ channels. At forecast origin $t$,
+the input window is $x_t=z_{t-L+1:t}\in\mathbb{R}^{L\times C}$ with $L=96$, and the target is
+$y_t=z_{t+1:t+H}\in\mathbb{R}^{H\times C}$. A forecaster gives $\hat y_t$ and the absolute
+residual $r_t=|y_t-\hat y_t|$, element by element over the $H\times C$ cells. All intervals in
+the main results are per cell: the interval for cell $(h,c)$ is
+$[\hat y_{t,h,c}-q_{h,c},\,\hat y_{t,h,c}+q_{h,c}]$, with target marginal coverage $1-\alpha$
+per cell and $\alpha=0.1$.
+The target is $\Pr\{Y_{h,c}\in C_{h,c}\}\approx1-\alpha$ for each cell,
+not $\Pr\{Y_{h,c}\in C_{h,c}\text{ for every }(h,c)\}\approx1-\alpha$.
+An average of cellwise coverage indicators does not estimate the latter probability.
+
+The forecaster is frozen before calibration. Architecture, loss, and hybrid training
+are specified in \cref{app:model}; the main interval results use RevIN.
+
+\subsection{Interval calibrators}
+\label{sec:calibrators}
+The calibration split is the chronological tail of the training window (20\%), held out from
+weight fitting. After training, the model is frozen, and the calibration windows are split
+in time into a first half $\mathcal{D}_{\mathrm{fit}}$ and a second half
+$\mathcal{D}_{\mathrm{q}}$ of size $n$. Both state-conditional calibrators learn their
+conditioning function on $\mathcal{D}_{\mathrm{fit}}$, and every calibrator computes its
+quantiles on $\mathcal{D}_{\mathrm{q}}$ with
+$k=\lceil (n+1)(1-\alpha)\rceil$. The code uses NumPy's \texttt{higher} quantile at
+$\min\{k/(n+1),1\}$. For the reported $\alpha$ values and adequately populated groups, this
+selects the $k$-th residual. If $k>n$, it returns the largest residual rather than infinity;
+that finite cap does not carry the usual finite-sample lower coverage bound.
+
+Flat CP takes, for each cell, $q_{h,c}$ as the $k$-th smallest residual over
+$\mathcal{D}_{\mathrm{q}}$. It uses only the second calibration half, so its quantile rests on
+the same $n$ as the conditional calibrators. It is therefore not the strongest possible flat
+baseline, and it is a different estimator from the flat CP of the baseline models, which uses
+the full calibration split. The follow-up adds a separate full-calibration flat CP on the
+same frozen CISSN forecasts. It includes the conditioning half and any origins excluded by
+calibration thinning. Flat CP itself remains unchanged.
+
+Cluster SCCP standardises the states in $\mathcal{D}_{\mathrm{fit}}$ and partitions them by
+K-means with $K=5$. If a cluster holds fewer than $m=\max(5,\lceil 1/\alpha\rceil)=10$
+windows, $K$ decreases until none does. Each window of $\mathcal{D}_{\mathrm{q}}$ goes to the
+nearest centre, and each cluster gets its own per-cell quantile surface. A cluster with fewer
+than $m$ calibration windows uses the flat quantile instead, and we count these fallbacks. A
+test window receives the surface of its cluster. This is a Mondrian construction. Its usual
+groupwise coverage statement requires exchangeability and an adequate order statistic. A
+fallback to the global quantile does not promise coverage within the sparse cluster, and
+overlapping temporal windows do not satisfy the exchangeability premise here.
+
+The calendar control, Phase, groups origins by the known phase of the first target: hour of day
+for hourly data, and the native within-day slot for subhourly data. Solar therefore has 144
+daily slots, not 24 hourly slots. Its dates come from the loader's deterministic index, not
+recorded timestamps. Exchange-rate uses weekday as a placebo: these consecutive-day
+observations show no stable weekday residual pattern, so they support no calendar claim. Phase
+uses the same $\mathcal{D}_{\mathrm{q}}$ and quantile convention as flat CP and cluster SCCP.
+Groups smaller than $\max(5,\lceil1/\alpha\rceil)$ use the global quantile of flat CP.
+Phase+State crosses phase with the frozen clusters of cluster SCCP and falls back to Phase,
+then to the global quantile. Every group count and fallback is saved; these choices use no
+test scores. Across $\alpha$ values, the follow-up keeps the partition learned at $\alpha=0.1$.
+
+The dated follow-up design adds two matched controls. Coarse phase maps the first-target
+phase $p$ to $\lfloor pG/P\rfloor$, where $P$ is the dataset period and $G$ is the number of
+clusters that cluster SCCP fitted. Quantiles use $\mathcal{D}_{\mathrm{q}}$ separately at every
+horizon step and channel. Coarse phase+State crosses these groups with the frozen cluster
+labels, falling back to Coarse phase and then to the global quantile. No bin offset is tuned.
+Flat scaled multiplies the flat CP half-width by one scalar per run and $\alpha$.
+The scalar minimises the Winkler loss on the conditioning half over the fixed grid from $0.80$
+to $1.20$ in steps of $0.02$, with ties resolved toward $1.00$. This is a level correction
+fitted on older residuals, not a coverage-matched comparison.
+
+State-scaled CP fits a ridge regression on $\mathcal{D}_{\mathrm{fit}}$ that predicts
+$\log\sigma(s)$ from the standardised state, with penalty $10^{-3}$ on the slopes only. In
+the scalar geometry, the target is the log of the mean absolute residual of the window, so
+$\sigma$ is one number per window. In the per-cell geometry, one regression per cell predicts
+$\log\sigma_{h,c}(s)$, so the state can reshape the whole quantile surface. The calibrator
+computes quantiles of $r/\sigma(s)$ on $\mathcal{D}_{\mathrm{q}}$ and returns
+$\hat y\pm\sigma(s)\,q$. ECL and the exposed datasets use the scalar geometry. The per-cell
+geometry was not selected on validation data (\cref{sec:selection}), and we use it only for
+the second endpoint on Solar (\cref{sec:analysis}).
+
+Adaptive conformal inference (ACI) \citep{gibbs2021adaptive} serves as an online comparator.
+It keeps one miscoverage level $\alpha_{t,h,c}$ per cell, starting at $\alpha$, and moves it
+after each scored forecast by $\alpha_{t+1}=\alpha_t+\gamma\,(\alpha-\mathbb{1}[\text{miss}_t])$
+with $\gamma=0.005$, the value of the original paper. The half-width is the quantile of the
+residuals of $\mathcal{D}_{\mathrm{q}}$ at level $\alpha_t$. A target is known only $H$ steps
+after its origin, so an origin updates the levels only for origins at least $H$ steps later.
+When a level asks for a quantile above the largest calibration residual, we use the largest
+residual. The original method returns an infinite interval there, so our version is less
+conservative under distribution shift. With $\gamma=0$ the method reproduces flat CP, and we
+check this on every run. Because ACI uses test errors as they arrive, which split conformal
+prediction does not, we treat it as a calibrator with more information and report it as
+descriptive.
+
+The text uses one name per calibrator. The follow-up tables label cluster SCCP as State, flat
+CP as Flat paired, and full-calibration flat CP as Flat full; Phase+State and Coarse
+phase+State cross a calendar partition with the clusters of cluster SCCP.
+
+% ---------------------------------------------------------------------------

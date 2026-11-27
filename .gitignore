@@ -101,7 +101,7 @@ build/
 .github/
 .claude/
 *.pdf
-manuscript/*
+# manuscript/*
 !manuscript/analysis/
 results_*
 *.tar
@@ -117,6 +117,8 @@ results_*
 *.fdb_latexmk
 *.sty
 *.sty
+*.latexmkrc
+*.bst
 !manuscript/*.sty
 manuscript/*.bbl
 manuscript/*.blg
