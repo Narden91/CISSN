@@ -49,28 +49,28 @@
 
 \author*[1]{\fnm{Emanuele} \sur{Nardone}}\email{emanuele.nardone@uef.fi}
 
-\affil*[1]{\orgname{University of Cassino and Southern Lazio}, \orgaddress{\city{Cassino}, \country{Italy}}}
+\affil*[1]{\orgdiv{Department of Physics and Mathematics}, \orgname{University of Eastern Finland (UEF)}}
 
-\abstract{\unboldmath Split conformal prediction (CP) assigns one constant cellwise interval width across all
-forecast origins, so adaptive time-series calibrators are commonly judged by Winkler score reductions
-over flat CP. On periodic series, however, a learned latent state can beat flat CP simply by tracking
-time of day rather than residual volatility. We test whether a learned forecasting state adds interval
-information beyond deterministic calendar phase. First, an exact, distribution-free Winkler regret
-decomposition shows how any noisy calendar proxy beats flat CP while trailing exact phase. Second, we
-run a two-stage matched-control study on identical frozen residuals across three seeds, pairing a
-five-dimensional state-space forecaster (CISSN) trained with reversible instance normalisation (RevIN)
-against exact time-of-day (Phase) and five-group equal-arc (Coarse phase) partitions. In two
-prespecified confirmatory tests at horizon $H=336$, cluster state-conditional CP (cluster SCCP)
-reduced flat CP's Winkler score by \rel{\PrimaryRel} on electricity load (ECL) and \rel{\SolarOneRel}
-on Solar, through narrower widths at lower coverage. In a dated follow-up on the same residuals, Phase
+\abstract{\unboldmath Split conformal prediction (CP) assigns one constant cellwise interval width across
+origins, so adaptive time-series calibrators are commonly judged by Winkler score reductions over flat
+CP. On periodic series, however, a learned state can beat flat CP simply by tracking time of day
+rather than residual volatility. We test whether a learned forecasting state adds interval information
+beyond deterministic calendar phase. An exact, distribution-free Winkler regret decomposition shows
+how any noisy calendar proxy beats flat CP while trailing exact phase. We then run a two-stage
+matched-control study on identical frozen residuals across three seeds, pairing a five-dimensional
+state-space forecaster (CISSN) trained with reversible instance normalisation (RevIN) against exact
+time-of-day (Phase) and five-group equal-arc (Coarse phase) partitions. In two prespecified
+confirmatory tests at horizon $H=336$, cluster state-conditional CP (cluster SCCP) reduced flat CP's
+Winkler score by \rel{\PrimaryRel} on electricity load (ECL) and \rel{\SolarOneRel} on Solar, via
+narrower widths at lower coverage. In a dated follow-up on those residuals, Phase
 (\rel{\ClusterSolarLongPhaseRelFlat}) and Coarse phase (\rel{\ClusterSolarLongPhaseCoarseRelFlat})
 both beat cluster SCCP on Solar; on phase-complete ECL origins, Coarse phase beat cluster SCCP and
 full-calibration flat CP beat every conditional calibrator. Pairing DLinear and PatchTST-lite
-residuals with same-seed CISSN states replicated this ordering on both ECL and Solar, and Coarse phase
-beat cluster SCCP in all \StableCellsCoarseWins/\StableCellsCount{} follow-up cells with stable
-calibration profiles (\StableCellsCoarseCiPos/\StableCellsCount{} 95\% confidence intervals $>0$).
-Because follow-up comparisons reuse Stage~1 test splits and overlapping windows break exchangeability,
-follow-up findings are descriptive; the data do not show interval information beyond time of day.}
+residuals with same-seed CISSN states replicated this ordering on ECL and Solar, and Coarse phase beat
+cluster SCCP in all \StableCellsCoarseWins/\StableCellsCount{} cells with stable calibration profiles
+(\StableCellsCoarseCiPos/\StableCellsCount{} 95\% confidence intervals $>0$). Because follow-up
+comparisons reuse Stage~1 test splits and overlapping windows break exchangeability, follow-up
+findings are descriptive; the data show no interval information beyond time of day.}
 
 \keywords{Time Series Forecasting, Uncertainty Quantification, Conformal Prediction, Model Evaluation, Deep Learning, State-Conditional Conformal Prediction, Calendar Controls, Reversible Instance Normalisation, Winkler Score Regret, Moving-Block Bootstrap}
 

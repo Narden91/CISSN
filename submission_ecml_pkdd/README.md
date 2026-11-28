@@ -3,7 +3,7 @@
 Self-contained LaTeX source bundle for:
 
 > **Beating Flat Conformal Prediction Is Not Enough: Matched Calendar Controls for State-Conditional Conformal Intervals**
-> Emanuele Nardone (`emanuele.nardone@uef.fi`), University of Cassino and Southern Lazio, Cassino, Italy
+> Emanuele Nardone (`emanuele.nardone@uef.fi`), Department of Physics and Mathematics, University of Eastern Finland (UEF)
 
 ## Venue & Format Compliance (`docs/ecml-pkdd.pdf`)
 

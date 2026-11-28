@@ -43,19 +43,19 @@ higher MSE. Separately, CISSN's five-dimensional state hurt point accuracy under
 without RevIN; \suppsec{S5}), while the hybrid failed to transfer from ETTh1 to ECL due to
 single-dataset selection and optimistic two-stage early stopping.
 
-\textbf{Limitations and scope.} Confirmatory tests span two datasets at one horizon each across three
+\textbf{Limitations and scope.} Confirmatory tests span two datasets at one horizon across three
 fixed seeds, so moving-block CIs reflect origin sampling over coarse block counts (\PrimaryBlocks{} on
 ECL, \SolarBlocks{} on Solar) rather than retraining variance. Confirmatory $m=4$ and ratio-of-means
 upper bounds stayed $<0$, yet ECL's stride-24 gain concentrated in the final third and stride-23 ECL
 crossed zero at $m=4$ (\ClusterEclLongMFourBlocks{} blocks). Follow-up comparisons are post-hoc on
-already-evaluated test splits (descriptive, with no error-rate guarantee), overlapping windows
-preclude finite-sample coverage bounds, and the $\mathcal{D}_{\mathrm{fit}}/\mathcal{D}_{\mathrm{q}}$
-split lacks an $H$-step embargo (affecting boundary residuals for state-scaled CP and Flat scaled, not
-K-means or calendar controls). Solar phases come from a deterministic 10-minute index, though
-unaligned Coarse phase matched optimal five-group calendar K-means within $0.009$. Flat scaled
-saturated on ETTh2 and Exchange $H=96$. Raw ECL caches reside on the HPC cluster, so local
-step-aligned NMI and clipped ACI evaluations cover Solar and all exposed datasets while ECL retains
-its verified cluster scores ($\max\alpha_t\le 0.21$, ruling out $\alpha_t>0.5$ exposure). Finally, ACI
-used untuned $\gamma$, and PatchTST-lite and DeepState-lite are light re-implementations.
+already-evaluated test splits (descriptive, no error-rate guarantee), overlapping windows preclude
+finite-sample coverage bounds, and the $\mathcal{D}_{\mathrm{fit}}/\mathcal{D}_{\mathrm{q}}$ split
+lacks an $H$-step embargo (affecting boundary residuals for state-scaled CP and Flat scaled, not
+K-means or calendar controls). Solar phases use a deterministic 10-minute index, though unaligned
+Coarse phase matched optimal five-group calendar K-means within $0.009$, and Flat scaled saturated on
+ETTh2 and Exchange $H=96$. Raw ECL caches reside on the HPC cluster, so local step-aligned NMI and
+clipped ACI evaluations cover Solar and exposed datasets while ECL retains verified cluster scores
+($\max\alpha_t\le 0.21$, ruling out $\alpha_t>0.5$ exposure); ACI used untuned $\gamma$, and
+PatchTST-lite and DeepState-lite are light re-implementations.
 
 % ---------------------------------------------------------------------------
