@@ -7,6 +7,14 @@
 > the dated reading rule gives outcome A on ECL and on Solar, so a calendar partition scored at
 > least as well as the state partition. Read `CLAUDE.md` and `plan.md` section 7 instead.
 
+> **Experiment audit, 2026-11-28.** The saved cluster report has 24 completed runs
+> (18 ECL, 6 Solar CISSN); local v2 has 18 completed runs. All 60 saved reproduction
+> checks pass. Solar DLinear/PatchTST-lite training is now complete: 12 runs and
+> 24 nonempty weight files on the workstation. Their three-forecaster Solar
+> follow-up still needs HPC scoring and manuscript integration. Use the full
+> [CINECA runbook](../slurm/CINECA_RUNBOOK.md); do not repeat training. The pending
+> list below records the older report's state, not the current experiment queue.
+
 The local follow-up completed 18 frozen CISSN runs and 108 method/alpha
 cell summaries (324 per-run method/alpha rows). It recorded 60 selected
 runs as blocked by missing weights. All locally scored datasets were exposed before
@@ -99,7 +107,13 @@ The exchangeable two-regime simulation is reproducible with
 `python -m experiments.synthetic_phase`. Its results and data are saved separately.
 It is a code check, not experimental evidence about forecasting datasets.
 
-## Pending experiments and exact reasons
+## Historical pending experiments and reasons (superseded)
+
+ECL and Solar CISSN scoring finished in November; Solar baseline training also
+finished. Additional datasets and comparator implementations are deferred under
+`TASKS.md`, rather than required next experiments. The later `flat_scaled` control
+uses a development-only level correction; it does not establish matched test coverage.
+The entries below preserve the original report's assessment.
 
 | Experiment | Reason and next step |
 | --- | --- |

@@ -34,7 +34,7 @@ bootstrap blocks.}
 \end{table}
 
 \subsection{Strong-forecaster residuals and point accuracy}
-CISSN trails DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} cells,
+In the historical point grid, CISSN trails DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} cells,
 and has the lowest MSE in \CissnBestCells{} of \PointCells{} cells with a comparator.
 At ECL $H=336$ its MSE is \EclCissnOverDlinearLong{} times DLinear's and
 \EclCissnOverPatchtstLong{} times PatchTST-lite's. The hybrid lost to its base
@@ -55,5 +55,31 @@ Coarse phase, cluster SCCP was higher by \rel{\ClusterEclLongDlinearVsPhaseCoars
 \rel{\ClusterEclLongPatchtstVsPhaseCoarseRel}. The calendar profile of these residuals was
 more stable between calibration halves than that of the CISSN residuals
 (\ClusterEclLongDlinearProfileCorr{} and \ClusterEclLongPatchtstProfileCorr{} against
-\ClusterEclLongProfileCorr). No DLinear or PatchTST-lite model was trained on Solar, so the
-Solar intervals have no strong-forecaster comparison.
+\ClusterEclLongProfileCorr).
+
+A separate descriptive supplement scored the saved predictions and original
+full-calibration conformal intervals of \SolarBaselineRuns{} Solar baseline runs
+(\cref{tab:solar_baselines}). The two forecasters share targets and origins within
+each horizon: \SolarBaselineShortOrigins{} origins at $H=96$ and
+\SolarBaselineLongOrigins{} at $H=336$. PatchTST-lite has lower mean MSE, MAE, and
+Winkler score than DLinear at both horizons; at $H=336$ the MSEs are
+\SolarBaselineLongPatchtstMse{} and \SolarBaselineLongDlinearMse{}, respectively.
+Mean coverage ranges from \SolarBaselineCoverageMin\% to \SolarBaselineCoverageMax\%,
+below the nominal \SolarBaselineNominalCoverage\% in all four cells. Its lower
+Winkler scores therefore do not establish better coverage. These intervals use
+each forecaster's full calibration split and cannot be read as comparisons with
+the paired calibrators. Solar baseline residuals have not been scored with the
+frozen CISSN states, so this supplement does not test whether learned state adds
+information for a stronger Solar forecaster.
+
+\begin{table}[tbp]
+\centering
+\caption{Descriptive Solar baseline supplement: means over \SolarBaselineSeeds{}
+seeds, with sample standard deviation in parentheses for MSE. Intervals use full
+calibration at $\alpha=0.1$; nominal marginal coverage is
+\SolarBaselineNominalCoverage\%. Errors, width, and Winkler use per-feature
+training-standardised units. Seed variation is not a confidence interval.}
+\label{tab:solar_baselines}
+\small
+\resizebox{\linewidth}{!}{\input{tables/tab_solar_baselines}}
+\end{table}

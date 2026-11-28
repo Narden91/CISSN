@@ -51,10 +51,27 @@ For isolated checks, pass `--generated-dir`, `--table-dir`, and `--figure-dir`.
 For compatibility, `--generated-dir` alone redirects both macros/data and tables.
 Every reported number must come from these generators, not a manual edit.
 
+Regenerate the separate Solar baseline supplement from the verified saved-score audit:
+
+```powershell
+.\.venv\Scripts\python.exe manuscript/analysis/build_solar_baselines.py --scores results/solar_saved_scoring_20261128T074429817010Z/scores.json
+```
+
+This writes `tables/tab_solar_baselines.tex` and `generated/solar_baseline_numbers.tex`.
+It recomputes the four summaries from the twelve per-run audit records, checks their
+agreement with the saved summaries, and preserves the historical `tab_point.tex`.
+The underlying audit verified completion hashes and recomputed scores from the
+saved prediction/target/bound arrays. The generator requires that audit JSON;
+include it with reproduction inputs. `--generated-dir` and `--table-dir` support
+isolated checks. Full-calibration intervals at alpha 0.1 are descriptive and are
+separate from the unfinished Solar comparison using frozen CISSN states.
+
 This is a working draft. The follow-up results on all five datasets are in the text
 (2026-11-16): the written reading rule gives outcome A on ECL and on Solar. Open
-items: no DLinear or PatchTST-lite model exists for Solar yet (`TASKS.md` steps 1 to 3), and
-the main text has 17 pages against the 12-page target. The Phase 6 figure and its macros
+items: the matched Solar CISSN-state comparison still needs the frozen HPC weights
+(`TASKS.md` steps 2 and 3). The twelve Solar DLinear/PatchTST-lite runs and their
+saved-array scores are included as a separate supplement. The main text previously
+had 17 pages against the 12-page target; check pagination after rebuilding. The Phase 6 figure and its macros
 (`generated/origin_numbers.tex`) come from
 `.\.venv\Scripts\python.exe manuscript/analysis/plot_origin_difference.py`.
 Review co-authors, funding, declarations, bibliography fields, and the

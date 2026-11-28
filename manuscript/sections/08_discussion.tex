@@ -70,16 +70,20 @@ reading rule has no error-rate guarantee. Their intervals also describe origin s
 three fixed models. The Solar phase comes from a generated time index, not from recorded
 timestamps. Flat scaled is a level correction fitted on older calibration data, not a
 coverage-matched comparison, and its grid was too narrow on ETTh2 and on Exchange at $H=96$.
-The Coarse phase bins start at phase zero, and we did not tune them. Residuals of DLinear and
-PatchTST-lite were scored on ECL only.
+The Coarse phase bins start at phase zero, and we did not tune them. The learned-state
+and calendar comparisons on DLinear and PatchTST-lite residuals cover ECL only.
+The separate Solar baseline supplement reports point accuracy and full-calibration
+intervals; all four cells fall below nominal coverage, and it does not resolve
+whether the CISSN states add information on those forecasters' Solar residuals.
 
 Further limits concern the data and the implementation. The exposed datasets were read in an
 earlier regime and cannot confirm anything. Overlapping windows violate exchangeability, so the
 coverage statements of split conformal prediction do not apply to the test windows, and we
 report coverage only as measured. The ACI comparison depends on our cap and on a $\gamma$ that
 we did not tune. PatchTST-lite and DeepState-lite are light re-implementations, not the
-reference code, no baseline ran on Solar, and runs from the two machines are not identical
-under the same seed.
+reference code. The later Solar baselines trained on an RTX 5080 Laptop GPU,
+whereas the historical cluster models trained on H100 hardware; identical seeds
+do not produce identical weights across these devices (\cref{app:provenance}).
 
 These controls do not show that a learned state cannot help. On ETTh2, where the calendar
 profile of the residuals is weak and unstable, cluster SCCP scored lower than both calendar

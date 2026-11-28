@@ -83,7 +83,9 @@ uncertainty-method ablations on the CISSN backbone and not independent architect
 ensemble receives about three times the training budget of one model. DLinear, PatchTST-lite,
 MC-Dropout, and the ensemble ran with RevIN. DeepState-lite has no RevIN variant and is
 reported separately in \cref{app:deepstate}. On ECL the baselines ran on the same daily
-origins as CISSN, and no baseline ran on Solar. All baseline intervals are conformalised on
+origins as CISSN. A later descriptive supplement trained DLinear and PatchTST-lite on Solar
+with RevIN, at $H\in\{96,336\}$ and the same three seeds, and scored every 25th origin
+(\cref{tab:solar_baselines}). All baseline intervals are conformalised on
 the full calibration split, a different estimator from the paired flat CP of
 \cref{sec:calibrators}, so we do not compare baseline intervals with the paired calibrators.
 

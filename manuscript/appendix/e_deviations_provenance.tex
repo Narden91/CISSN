@@ -1,13 +1,25 @@
 \section{Run provenance}
 \label{app:provenance}
-\Cref{tab:provenance} lists the machine of every group of runs. A and B are two GPU machines;
+\Cref{tab:provenance} lists the machine of each historical group of runs, excluding
+the later Solar baseline supplement. A and B are two GPU machines;
 runs on them differ beyond floating-point noise under the same seed (\cref{sec:deviations}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Runs per model and machine.}
+\caption{Historical runs per model and machine, excluding the later Solar baseline supplement.}
 \label{tab:provenance}
 \small
 \input{tables/tab_provenance}
 \end{table}
+
+The separate Solar baseline supplement (\cref{tab:solar_baselines}) comprises
+\SolarBaselineRuns{} runs trained on an NVIDIA GeForce RTX 5080 Laptop GPU, with
+\SolarBaselineSeeds{} seeds per forecaster and horizon. All recorded the same
+clean source revision. The archived configurations and environment records retain
+the exact revision and device identity. The historical cluster models used H100
+hardware. The supplement recomputed point and interval scores from saved arrays,
+verified every file hash listed in the completion manifests, and reproduced the
+saved aggregate and per-origin interval metrics. It neither retrained a model nor
+refitted a calibrator. Its source and score provenance are retained separately
+from the historical inventory, and its results are descriptive.
 
