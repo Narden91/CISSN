@@ -2,13 +2,33 @@
 
 This is the only to-do list. Follow it from top to bottom. Target: submit by 15 January 2027.
 
-This file holds the open steps and their commands. `plan.md` holds the decisions, the evidence,
+This file holds the open steps. Copy-and-paste HPC commands are in
+[`slurm/CINECA_RUNBOOK.md`](slurm/CINECA_RUNBOOK.md). `plan.md` holds the decisions, the evidence,
 the fixed design, the result checks, and the rules. No other file is a plan or a to-do list.
 
 Each step says who does it: **[you]** or **[agent]**. Workstation commands are PowerShell from the
 repository root. Cluster commands are bash from the cluster checkout.
 
-## State on 2026-11-17 (each line checked today)
+## Experiment state checked on 2026-11-28
+
+- Saved cluster follow-up: 24/24 completed runs (18 ECL, 6 Solar CISSN).
+- Local v2 follow-up: 18/18 completed CISSN runs. All 60 saved reproduction reports pass.
+- Solar DLinear and PatchTST-lite (`p5`): **12/12 trained**, with 24 nonempty weight
+  files. JSON hashes match completion manifests; large arrays were not rehashed.
+- All 12 Solar baselines recorded clean-tree commit
+  `1b3bc482b70aec123a825c51ac3abf3137debc02` and an RTX 5080 Laptop GPU.
+- Remaining experiment work: transfer those trained baselines, score Solar with all
+  three forecasters on HPC, check the output, and merge with the completed ECL report.
+  No new training is needed. The new merged report should contain 36 runs.
+- The audit's initial focused test run: 92 passed, 2 failed, 1 skipped. The two
+  failures were historical `launch.sh` fixture dry runs with filesystem permission
+  errors on Windows. No HPC job was submitted during the audit.
+- Working tree was clean before the approved documentation edits. The previous
+  uncommitted-merge warning below is historical.
+
+## Manuscript and project state recorded on 2026-11-17
+
+The following manuscript facts were recorded then, not rebuilt in this audit.
 
 - The evidence for the paper is complete. The reading rule gives outcome A on ECL and on Solar:
   a calendar partition scored at least as well as the learned state. The paper is a
@@ -19,143 +39,49 @@ repository root. Cluster commands are bash from the cluster checkout.
 - The working tree is not clean. The `.gitignore` edit makes `manuscript/` and `plan.md`
   visible to Git as untracked files, and the document merge of 2026-11-17 is not committed
   (`plan.md` Appendix C). The sealed training runs refuse a tree that is not clean.
-- Solar DLinear and PatchTST-lite (block `p5`): 0 of 12 runs trained.
+- Solar DLinear and PatchTST-lite training was then incomplete; it is now complete.
 - The CISSN Solar weights are not on the workstation. They are on the cluster only.
 - No manuscript text has the words `pending`, `todo`, or `not yet`.
 
-Only one experiment is open: the Solar strong-forecaster comparison (steps 1 to 3). It is
-optional. Without it the paper keeps the sentence "No DLinear or PatchTST-lite model was trained
-on Solar". Steps 4 and 5 do not wait for it.
+Only the optional Solar strong-forecaster scoring and manuscript integration remain
+(steps 2 and 3). Step 1 is complete. The manuscript's old sentence saying no Solar
+baseline was trained is now stale; step 3 must distinguish completed training from
+the still-unintegrated comparison. Steps 4 and 5 do not wait for that comparison.
 
-## Step 0. [you] Commit, so the tree is clean (5 minutes)
+## Step 0. [you] Publish the reviewed source before cloning
 
-`manuscript/submission_metadata.md` holds your name and declaration. The first line keeps it out
-of Git, so an archive made from the repository stays anonymous.
+The old 2026-11-17 staging/commit checklist is superseded. The working tree was
+clean before this documentation audit. Review the new documentation changes and
+publish them through your normal Git workflow before using a fresh HPC clone.
+Do not stage unrelated files or change Git state while experiments run.
 
-- [ ] Run:
+## Step 1. Completed: the 12 Solar baseline training runs
 
-```powershell
-Add-Content .gitignore "`nmanuscript/submission_metadata.md"
-git add -A
-git status --short
-```
+- [x] DLinear and PatchTST-lite, horizons 96 and 336, seeds 42, 123, 456.
+- [x] `slurm/cells.py list p5` reports `12 cells, 0 to do` on the workstation.
+- [x] Both checkpoint files exist and are nonempty for each run.
 
-- [ ] Read the staged list. It must show no `build/` file, no `.pdf`, and no
-  `submission_metadata.md`. It shows `HPC_JOBS.md`, `experiments.md`, and `venue.md` as deleted,
-  `RUNBOOK.md` as deleted or renamed to `docs/RUNBOOK.md`, and `plan.md`, `TASKS.md`, and the
-  `manuscript/` sources as new.
-- [ ] Run:
-
-```powershell
-git commit -m "Track manuscript sources; merge run documents into plan.md and TASKS.md"
-git push
-git status --short
-git log -1 --oneline
-```
-
-- [ ] `git status --short` prints nothing. Write the commit hash here: `________`
-
-## Step 1. [you] Train the 12 Solar runs on the RTX 5080 (estimate: 4.6 hours)
-
-The estimate comes from a one-epoch measurement: about 11 minutes per DLinear run and 35 minutes
-per PatchTST-lite run at 20 epochs. The command skips each finished run, so after an
-interruption run the same line again. Keep the laptop on mains power and stop it from sleeping.
-
-- [ ] Run:
-
-```powershell
-powercfg /change standby-timeout-ac 0
-git status --short
-.\.venv\Scripts\python.exe slurm/cells.py list p5
-$env:GRES = "gpu:1"; .\.venv\Scripts\python.exe slurm/cells.py run p5 --task 0 --ntasks 1 *> "logs/p5_$(Get-Date -Format yyyyMMdd_HHmmss).log"
-.\.venv\Scripts\python.exe slurm/cells.py list p5
-```
-
-- [ ] Before the run, the list ends with `12 cells, 12 to do`. After it: `12 cells, 0 to do`.
-- [ ] To watch progress from a second terminal:
-
-```powershell
-Get-Content (Get-ChildItem logs/p5_*.log | Sort-Object LastWriteTime | Select-Object -Last 1) -Tail 5 -Wait
-```
-
-Do not edit code or commit while the runs train. Each run records the commit and needs a clean
-tree when it starts.
+Do not rerun training. Preserve the original complete training artifacts.
 
 ## Step 2. [you] Score Solar with the three forecasters (cluster, CPU only)
 
-The scoring needs the CISSN Solar weights, and those are on the cluster. The job trains nothing
-and needs no GPU. Do not train CISSN on Solar again: new weights would replace the model of the
-prespecified Solar test.
+Follow [CINECA_RUNBOOK.md](slurm/CINECA_RUNBOOK.md) sections 2 through 8 in order.
+It contains all setup, upload, frozen-input recovery, launch, retry, merge, and
+download commands. A fresh clone needs the six exact CISSN Solar runs from the
+original HPC checkout. Do not train replacement CISSN models.
 
-The cluster login works (user, 2026-11-17). The one-time setup, the watch and cancel commands,
-and the failure table are in `slurm/CINECA_RUNBOOK.md`.
+- [ ] Upload the 12 completed baseline models, Solar data, and completed ECL report.
+- [ ] Locate the frozen Solar CISSN inputs and pass the resource/scheduler preflight.
+- [ ] Preview and submit only Solar scoring into a new output directory.
+- [ ] Confirm successful job exit, 18 completed Solar runs, and passing reproduction checks.
+- [ ] Merge with the existing 18 ECL runs: 36 completed runs in total.
+- [ ] Download the report archive into a new workstation folder.
 
-- [ ] **Workstation.** Replace the three values in the first line, then run the block:
-
-```powershell
-$env:CU = "<cineca user>"; $env:LOGIN = "<login host>"; $env:WORKDIR = "<work folder>"
-$runs = Get-ChildItem results/publication -Directory | Where-Object Name -match '^BASELINE_(dlinear|patchtst)_solar_'
-$weights = Get-ChildItem checkpoints/publication -Directory | Where-Object Name -match '^BASELINE_(dlinear|patchtst)_solar_' | Get-ChildItem -File -Filter *.pth
-"$($runs.Count) runs, $($weights.Count) weight files"
-$paths = @($runs) + @($weights) | ForEach-Object { $_.FullName.Substring($PWD.Path.Length + 1) -replace '\\', '/' }
-tar -czf results/p5_solar_baselines.tar.gz --exclude '*.npy' @paths
-scp results/p5_solar_baselines.tar.gz "${env:CU}@${env:LOGIN}:${env:WORKDIR}/CISSN/"
-```
-
-- [ ] The count line prints `12 runs, 24 weight files`.
-- [ ] **Cluster.** Update the checkout and unpack:
-
-```bash
-git status --short
-git pull --ff-only
-git log -1 --oneline
-tar -xzf p5_solar_baselines.tar.gz && rm p5_solar_baselines.tar.gz
-git status --short
-.venv/bin/python slurm/cells.py list p5
-```
-
-- [ ] Both `git status --short` calls print nothing. The log shows the step 0 commit. The list
-  ends with `12 cells, 0 to do`.
-- [ ] **Cluster.** Check the inputs, preview, submit (`GRES=""` in `.env`, as on 2026-11-16):
-
-```bash
-bash slurm/paper_preflight.sh --datasets solar
-bash slurm/launch_paper.sh --datasets solar --dry-run
-bash slurm/launch_paper.sh --datasets solar
-```
-
-- [ ] The preflight ends with `Paper preflight OK`.
-- [ ] **Cluster.** Wait for the job, then check the log:
-
-```bash
-squeue -u "$(id -un)"
-tail -n 20 $(ls -t logs/slurm/cissn_paper_solar*.out | head -n 1)
-```
-
-- [ ] The log ends with `End UTC:`. If the job failed, read the log, then tell the agent the
-  last 20 lines.
-- [ ] **Cluster.** Merge ECL and Solar and pack the report inputs:
-
-```bash
-.venv/bin/python slurm/paper_jobs.py merge --datasets ECL,solar --output results/paper_cluster
-tar --exclude='cache' -czf results/paper_cluster_report.tar.gz -C results paper_cluster
-```
-
-- [ ] **Workstation.** Same PowerShell session as the upload (it holds the three values):
-
-```powershell
-$bundleDir = "results/cluster_complete_$(Get-Date -Format yyyyMMdd_HHmmss)"
-New-Item -ItemType Directory -Force $bundleDir | Out-Null
-scp "${env:CU}@${env:LOGIN}:${env:WORKDIR}/CISSN/results/paper_cluster_report.tar.gz" "$bundleDir/"
-tar -xzf "$bundleDir/paper_cluster_report.tar.gz" -C "$bundleDir"
-"$bundleDir"
-```
-
-- [ ] Write the folder name here: `results/cluster_complete_________`
+Give the downloaded `paper_cluster` folder path to the agent for step 3.
 
 ## Step 3. [agent] Read the Solar result and update the paper
 
-Ask: "Do TASKS.md step 3 with folder `<name from step 2>`."
+Ask the agent to do step 3 with the downloaded `paper_cluster` folder path.
 
 - [ ] Apply `plan.md` section 7.1 and 7.2 to the new folder before any comparison is read.
 - [ ] Rebuild the `cluster` tables and macros from the new folder.
@@ -166,7 +92,8 @@ Ask: "Do TASKS.md step 3 with folder `<name from step 2>`."
   (`sections/07_results_strong_forecaster_aci.tex`, lines 58 to 59) and the matching limit in
   `sections/08_discussion.tex` with the result. The result is descriptive.
 - [ ] State in the provenance appendix that the 12 Solar baseline runs trained on an RTX 5080
-  at the step 0 commit, while every other publication run trained on H100 nodes. Seeds give
+  at commit `1b3bc482b70aec123a825c51ac3abf3137debc02`, alongside the historical
+  H100-trained cluster models. Seeds give
   different weights on the two GPUs.
 - [ ] Rebuild the PDF. No undefined reference.
 
