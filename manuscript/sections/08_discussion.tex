@@ -1,64 +1,61 @@
 \section{Discussion}
 \label{sec:discussion}
 
-Although conditioning split conformal intervals on CISSN's 5D learned state lowered flat CP's
-Winkler score on both untouched periodic benchmarks (\rel{\PrimaryRel} on ECL, \rel{\SolarOneRel}
-on Solar), matched state-free calendar partitions matched or beat it on identical residuals. Both
-confirmatory gains came through narrower widths at lower coverage, Solar under-covered nominal
-$0.90$, and calendar controls show that cluster SCCP captures only part of known diurnal
-heteroscedasticity. We therefore read both reductions as gains over a calendar-blind baseline, not
-evidence of interval information beyond calendar phase.
+Conditioning split conformal intervals on CISSN's five-dimensional learned state under RevIN beat flat
+CP on both untouched periodic benchmarks (\rel{\PrimaryRel} on ECL, \rel{\SolarOneRel} on Solar), yet
+matched state-free calendar partitions matched or beat it on identical residuals. Both confirmatory
+gains came through narrower widths at lower coverage, Solar under-covered nominal $0.90$, and calendar
+controls show that cluster SCCP captures only part of known diurnal heteroscedasticity. Both
+reductions therefore reflect gains over a calendar-blind baseline rather than evidence of interval
+information beyond time of day.
 
-\textbf{Mechanisms and split efficiency.} \Cref{prop:winkler} and RevIN scale-stripping explain
-this behaviour across datasets. Flat CP pools origins across diurnal phases within each
-horizon--channel cell; whenever diurnal heteroscedasticity $\Delta_{\mathrm{cal}}$ is large and
-stable, any noisy phase proxy beats flat CP if $\Delta_{P\mid C}<\Delta_{\mathrm{cal}}$ while
-losing to $P$ by $\Delta_{P\mid C}$. On Solar, RevIN mixes daytime and nighttime statistics inside
-the 16-hour lookback, creating sharp phase heteroscedasticity that Phase exploits to halve miss
-cost at matched width and coverage (even at $\alpha=0.05$ near $0.90$ coverage). Meanwhile, RevIN
-strips window scale $\sigma_{t,c}$ up to $\varepsilon=10^{-5}$ before encoding while
-denormalisation reapplies $\sigma_{t,c}$ directly to test residuals (\cref{fig:protocol_dag}b),
-leaving clusters \ClusterEclLongPhaseOverResidRatio--\FollowupWeatherLongPhaseOverResidRatio$\times$
-more aligned with phase than with residual-magnitude regimes and producing strong per-origin gain
-tracking with Phase on Solar and ECL. Coarse phase consequently beat State on every cell with
-stable calibration phase structure (Prof.\ $r\ge\StableMinProfileCorr$), trailing only on unstable
-ETTh2. Weather's 144-bin Phase penalty (\rel{\FollowupWeatherLongPhaseRelFlat}) validates the
-finite-sample granularity tax of \cref{sec:theory}, while ECL (where Flat full beat every
-conditional calibrator) versus ETTh2 (where Flat full over-covered at
-\FollowupEttTwoShortFlatFullCov{}--\FollowupEttTwoLongFlatFullCov{} under older-half drift)
-demonstrates the split-efficiency vs.\ drift-protection tradeoff. State-free calendar partitions
-also need no $\mathcal{D}_{\mathrm{fit}}$ split in deployment, though our paired design held them
-to $\mathcal{D}_{\mathrm{q}}$ for equal sample size.
+\textbf{Mechanisms and split efficiency.} \Cref{prop:winkler} and RevIN scale-stripping explain this
+pattern across benchmarks. Flat CP pools origins across diurnal phases within each horizon--channel
+cell; whenever diurnal heteroscedasticity $\Delta_{\mathrm{cal}}$ is large and stable, any noisy
+phase proxy beats flat CP if $\Delta_{P\mid C}<\Delta_{\mathrm{cal}}$, yet trails $P$ by
+$\Delta_{P\mid C}$. On Solar, RevIN mixes daytime and nighttime statistics inside the 16-hour
+lookback, creating sharp phase heteroscedasticity that Phase exploits to halve miss cost at matched
+width and coverage (even at $\alpha=0.05$ near $0.90$ coverage). Meanwhile, RevIN strips window scale
+$\sigma_{t,c}$ up to $\varepsilon=10^{-5}$ before encoding while denormalisation reapplies it to test
+residuals (\cref{fig:protocol_dag}b). Step-aligned NMI diagnostics (\cref{sec:followup}) confirm that
+removing multi-day horizon pooling leaves Solar residual alignment tracking diurnal phase directly,
+with zero interval gain from crossing states with exact Phase; per-origin gains on Solar and ECL track
+Phase accordingly. Coarse phase beat State whenever the calibration calendar profile was stable
+(\StableCellsCoarseWins/\StableCellsCount{} cells, Prof.\ $r\ge\StableMinProfileCorr$), trailing only
+on unstable ETTh2. Weather's 144-bin Phase penalty (\rel{\FollowupWeatherLongPhaseRelFlat}) confirms
+the finite-sample granularity tax of \cref{sec:theory}. Contrasting ECL (where Flat full beat every
+conditional calibrator) with ETTh2 (where Flat full over-covered under first-half drift) shows the
+trade-off between split efficiency and drift protection; state-free calendar partitions also need no
+$\mathcal{D}_{\mathrm{fit}}$ split in deployment, though our paired protocol held them to
+$\mathcal{D}_{\mathrm{q}}$ for equal sample size.
 
-\textbf{Evaluation implications.} Our negative finding falsifies partitioning an MSE-trained 5D
-RevIN state via Euclidean K-means; it does not evaluate continuous similarity weighting, untrained
-reservoirs, or online retrievers such as ResCP \citep{neglia2026rescp}, CT-SSF
-\citep{chen2024ctssf}, KOWCPI \citep{lee2025kowcpi}, or HopCPT \citep{auer2023conformal}
-(abstract-level citations per \cref{sec:related}). Because \cref{prop:winkler} is
-architecture-agnostic, beating flat CP on periodic series never suffices to attribute gains to a
-learned state: exact-phase and budget-matched coarse-phase controls on identical frozen residuals
-are mandatory baselines. Replicating the ECL ordering on DLinear and PatchTST-lite residuals shows
-that our negative result is not merely an artefact of CISSN's higher MSE; separately, CISSN's 5D
-state hurt point accuracy under RevIN (and collapsed without RevIN; \suppsec{S5}), and the hybrid
-failed to transfer from ETTh1 to ECL due to single-dataset selection and optimistic two-stage
-early stopping.
+\textbf{Evaluation implications.} Our negative finding falsifies frozen Euclidean K-means partitioning
+of an MSE-trained 5D RevIN state. It does not test online residual-driven reservoirs, kernel quantile
+regression on lagged residuals, latent-perturbation scoring with LiPRA, or hypernetwork top-$k$
+retrieval such as ResCP \citep{neglia2026rescp}, KOWCPI \citep{lee2025kowcpi}, CT-SSF
+\citep{chen2024ctssf}, RareCP \citep{heurich2026rarecp}, or HopCPT \citep{auer2023conformal}
+(\cref{sec:related}). Because \cref{prop:winkler} is architecture-agnostic, beating flat CP on
+periodic series never suffices to credit a learned state: exact-phase and budget-matched coarse-phase
+controls on identical residuals are mandatory baselines. Replicating the calendar-over-state ordering
+on DLinear and PatchTST-lite across \emph{both} ECL and Solar (including strict Pareto dominance of
+Phase over flat CP on Solar PatchTST-lite) confirms that this finding is not an artefact of CISSN's
+higher MSE. Separately, CISSN's five-dimensional state hurt point accuracy under RevIN (and collapsed
+without RevIN; \suppsec{S5}), while the hybrid failed to transfer from ETTh1 to ECL due to
+single-dataset selection and optimistic two-stage early stopping.
 
-\textbf{Limitations and scope.} Confirmatory tests span two datasets at one horizon each across
-three fixed seeds, so moving-block CIs reflect origin sampling over coarse block counts
-(\PrimaryBlocks{} ECL, \SolarBlocks{} Solar) rather than retraining variance. Confirmatory $m=4$
-and ratio-of-means upper bounds stayed $<0$, yet ECL's stride-24 gain concentrated in the final
-third and stride-23 ECL crossed zero at $m=4$ (\rel{\ClusterEclLongMFourRatioLo} to
-\rel{\ClusterEclLongMFourRatioHi}, \ClusterEclLongMFourBlocks{} blocks). Follow-up comparisons are
-post-hoc on previously scored splits (descriptive, no error-rate guarantee), overlapping windows
-preclude finite-sample coverage guarantees, and the $\mathcal{D}_{\mathrm{fit}}/\mathcal{D}_{\mathrm{q}}$
-split lacks an $H$-step embargo (affecting boundary residuals for state-scaled CP and Flat scaled,
-not K-means or calendar controls). Solar phases use a deterministic 10-minute index, unaligned
-Coarse phase nonetheless matched optimal 5-group calendar K-means within $0.009$, Flat scaled
-saturated on ETTh2 and Exchange $H=96$, paired strong-forecaster tests cover ECL only (the
-RTX~5080 Solar supplement lacks CISSN states; \suppsec{S2}, \suppsec{S6}), ACI used untuned
-$\gamma$, and PatchTST-lite/DeepState-lite are light re-implementations. Our findings do not rule
-out heteroscedastic calibration objectives, untrained reservoirs, RevIN window statistics
-$(\mu_t,\sigma_t)$, or larger splits supporting crossed partitions; on periodic series, any such
-method must beat matched calendar controls on identical residuals.
+\textbf{Limitations and scope.} Confirmatory tests span two datasets at one horizon each across three
+fixed seeds, so moving-block CIs reflect origin sampling over coarse block counts (\PrimaryBlocks{} on
+ECL, \SolarBlocks{} on Solar) rather than retraining variance. Confirmatory $m=4$ and ratio-of-means
+upper bounds stayed $<0$, yet ECL's stride-24 gain concentrated in the final third and stride-23 ECL
+crossed zero at $m=4$ (\ClusterEclLongMFourBlocks{} blocks). Follow-up comparisons are post-hoc on
+already-evaluated test splits (descriptive, with no error-rate guarantee), overlapping windows
+preclude finite-sample coverage bounds, and the $\mathcal{D}_{\mathrm{fit}}/\mathcal{D}_{\mathrm{q}}$
+split lacks an $H$-step embargo (affecting boundary residuals for state-scaled CP and Flat scaled, not
+K-means or calendar controls). Solar phases come from a deterministic 10-minute index, though
+unaligned Coarse phase matched optimal five-group calendar K-means within $0.009$. Flat scaled
+saturated on ETTh2 and Exchange $H=96$. Raw ECL caches reside on the HPC cluster, so local
+step-aligned NMI and clipped ACI evaluations cover Solar and all exposed datasets while ECL retains
+its verified cluster scores ($\max\alpha_t\le 0.21$, ruling out $\alpha_t>0.5$ exposure). Finally, ACI
+used untuned $\gamma$, and PatchTST-lite and DeepState-lite are light re-implementations.
 
 % ---------------------------------------------------------------------------

@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import torch
 import yaml
-from sklearn.metrics import normalized_mutual_info_score
+from sklearn.metrics import adjusted_mutual_info_score, normalized_mutual_info_score
 from sklearn.cluster import KMeans
 from torch.utils.data import DataLoader, Subset
 
@@ -236,7 +236,7 @@ def fit_methods(residuals, states, phases, alpha, n_clusters, seed, stride, peri
 
 
 def method_widths(method, fitted, phases, labels, residuals, errors, origins, horizon, alpha, gamma, *,
-                  ordered_paired_residuals=None):
+                  ordered_paired_residuals=None, aci_clip_alpha=True):
     """Dispatch explicitly so a newly registered method cannot silently become ACI."""
     capped = 0
     if method in ("flat_paired", "flat_full"):
@@ -260,6 +260,7 @@ def method_widths(method, fitted, phases, labels, residuals, errors, origins, ho
         widths, capped = adaptive_conformal_quantiles(
             cal_res, errors, origins, horizon, alpha, gamma,
             ordered_calibration_scores=ordered_paired_residuals,
+            clip_alpha=aci_clip_alpha,
         )
     else:
         raise ValueError(f"Unknown interval method: {method}")
@@ -559,14 +560,80 @@ def prepare_cache(run, config, model, encoder_run, settings, sha_cache=None):
     return cache
 
 
+def _conditional_residual_info(clusters: np.ndarray, resid_bins: np.ndarray, strata: np.ndarray) -> dict[str, float]:
+    """Empirical conditional mutual information I(C; R | S) / H(R | S) and stratum-weighted AMI."""
+    n_tot = len(clusters)
+    if n_tot == 0:
+        return {"cond_mi": 0.0, "cond_entropy": 0.0, "cond_mi_norm": 0.0, "cond_ami": 0.0}
+    cond_mi = 0.0
+    cond_h = 0.0
+    cond_ami = 0.0
+    ami_weight = 0.0
+    for s_val in np.unique(strata):
+        mask = strata == s_val
+        w = float(mask.sum()) / n_tot
+        cs = clusters[mask]
+        rs = resid_bins[mask]
+        _, r_counts = np.unique(rs, return_counts=True)
+        pr = r_counts / len(rs)
+        h_r = float(-np.sum(pr * np.log(pr)))
+        cond_h += w * h_r
+        mi_s = 0.0
+        for c_val in np.unique(cs):
+            mc = cs == c_val
+            pc = float(mc.mean())
+            for r_val in np.unique(rs):
+                pcr = float(np.mean(mc & (rs == r_val)))
+                if pcr > 0.0:
+                    prv = float(np.mean(rs == r_val))
+                    mi_s += pcr * math.log(pcr / (pc * prv))
+        cond_mi += w * mi_s
+        if len(cs) >= 2 and len(np.unique(cs)) > 1 and len(np.unique(rs)) > 1:
+            cond_ami += w * float(adjusted_mutual_info_score(cs, rs))
+            ami_weight += w
+    return {
+        "cond_mi": float(cond_mi),
+        "cond_entropy": float(cond_h),
+        "cond_mi_norm": float(cond_mi / cond_h) if cond_h > 0.0 else 0.0,
+        "cond_ami": float(cond_ami / ami_weight) if ami_weight > 0.0 else 0.0,
+    }
+
+
 def diagnostics(fitted, cal_states, cal_residuals, phases, test_states, test_residuals, test_phases):
     cluster = fitted["cluster"]
     paired = fitted["paired_indices"]
     cal_labels = cluster.assign_clusters(cal_states[paired])
     labels = cluster.assign_clusters(test_states)
-    scale = cal_residuals[paired].mean(axis=(1, 2))
+    cal_paired = np.asarray(cal_residuals[paired])
+    # Legacy origin-mean residual tertiles (averages across all H steps; retained for auditability).
+    scale = cal_paired.mean(axis=(1, 2))
     edges = np.quantile(scale, [1 / 3, 2 / 3])
     test_scale = test_residuals.mean(axis=(1, 2))
+    origin_mean_resid_nmi = float(normalized_mutual_info_score(labels, np.digitize(test_scale, edges)))
+
+    # Step-aligned residual-regime NMI avoiding multi-day horizon pooling:
+    # (1) h = 1 (aligned directly with first-target phase p), and
+    # (2) mean across all steps h in {1, ..., H}.
+    cal_step = cal_paired.mean(axis=2)          # (n_paired, H)
+    test_step = test_residuals.mean(axis=2)     # (n_test, H)
+    h1_edges = np.quantile(cal_step[:, 0], [1 / 3, 2 / 3])
+    test_h1_bins = np.digitize(test_step[:, 0], h1_edges)
+    first_step_resid_nmi = float(normalized_mutual_info_score(labels, test_h1_bins))
+    phase_first_step_resid_nmi = float(normalized_mutual_info_score(test_phases, test_h1_bins))
+    coarse_test_phases = fitted["phase_map"][test_phases]
+    coarse_phase_first_step_resid_nmi = float(normalized_mutual_info_score(coarse_test_phases, test_h1_bins))
+
+    step_nmis = []
+    for h in range(cal_step.shape[1]):
+        eh = np.quantile(cal_step[:, h], [1 / 3, 2 / 3])
+        step_nmis.append(float(normalized_mutual_info_score(labels, np.digitize(test_step[:, h], eh))))
+    mean_step_resid_nmi = float(np.mean(step_nmis))
+
+    # Residual-regime information conditioned on phase (coarse 5-group avoids sparse-bin MI bias;
+    # exact-phase AMI controls finite-sample chance alignment).
+    cond_coarse = _conditional_residual_info(labels, test_h1_bins, coarse_test_phases)
+    cond_phase = _conditional_residual_info(labels, test_h1_bins, test_phases)
+
     table = np.zeros((cluster.kmeans.n_clusters, fitted["phase"].period), dtype=int)
     np.add.at(table, (labels, test_phases), 1)
     groups = []
@@ -578,9 +645,21 @@ def diagnostics(fitted, cal_states, cal_residuals, phases, test_states, test_res
                        "channel_mean_residual": r.mean(axis=(0, 1)).tolist() if len(r) else []})
     return {"calibration_cluster_counts": np.bincount(cal_labels, minlength=cluster.kmeans.n_clusters).tolist(),
             "test_cluster_counts": np.bincount(labels, minlength=cluster.kmeans.n_clusters).tolist(),
-            "cluster_phase_counts": table.tolist(), "cluster_phase_nmi": float(normalized_mutual_info_score(labels, test_phases)),
-            "cluster_residual_regime_nmi": float(normalized_mutual_info_score(labels, np.digitize(test_scale, edges))),
-            "residual_regime_edges_from_calibration": edges.tolist(), "groups": groups,
+            "cluster_phase_counts": table.tolist(),
+            "cluster_phase_nmi": float(normalized_mutual_info_score(labels, test_phases)),
+            "cluster_residual_regime_nmi": origin_mean_resid_nmi,
+            "origin_mean_resid_nmi": origin_mean_resid_nmi,
+            "first_step_resid_nmi": first_step_resid_nmi,
+            "mean_step_resid_nmi": mean_step_resid_nmi,
+            "phase_first_step_resid_nmi": phase_first_step_resid_nmi,
+            "coarse_phase_first_step_resid_nmi": coarse_phase_first_step_resid_nmi,
+            "cond_phase_resid_mi_norm": cond_phase["cond_mi_norm"],
+            "cond_phase_resid_ami": cond_phase["cond_ami"],
+            "cond_coarse_phase_resid_mi_norm": cond_coarse["cond_mi_norm"],
+            "cond_coarse_phase_resid_ami": cond_coarse["cond_ami"],
+            "residual_regime_edges_from_calibration": edges.tolist(),
+            "first_step_residual_edges_from_calibration": h1_edges.tolist(),
+            "groups": groups,
             "role": "descriptive_test_diagnostic_not_selection"}
 
 
@@ -703,11 +782,23 @@ def score_cache(cache, config, settings, model):
         write_json(out / f"calibration_alpha{alpha}.json", stats)
         repro_scores = {}
         for method in METHODS:
-            widths, capped = method_widths(
-                method, fitted, arrays["test_phases"], labels, residuals,
-                test_errors, arrays["test_origins"], config["pred_len"],
-                alpha, settings["aci_gamma"], ordered_paired_residuals=ordered_paired,
-            )
+            if method == "aci":
+                cal_res = ordered_paired
+                widths, aci_diag = adaptive_conformal_quantiles(
+                    cal_res, test_errors, arrays["test_origins"], config["pred_len"],
+                    alpha, settings["aci_gamma"], ordered_calibration_scores=ordered_paired,
+                    clip_alpha=settings.get("aci_clip_alpha", True), return_diagnostics=True,
+                )
+                widths = np.broadcast_to(widths, test_errors.shape)
+                capped = int(aci_diag["n_capped"])
+                write_json(out / f"aci_diagnostics_alpha{alpha}.json", aci_diag)
+            else:
+                widths, capped = method_widths(
+                    method, fitted, arrays["test_phases"], labels, residuals,
+                    test_errors, arrays["test_origins"], config["pred_len"],
+                    alpha, settings["aci_gamma"], ordered_paired_residuals=ordered_paired,
+                    aci_clip_alpha=settings.get("aci_clip_alpha", True),
+                )
             per_origin, per_horizon = score_bounds(pred, true, widths, alpha)
             np.save(out / f"{method}_alpha{alpha}.npy", per_origin)
             np.save(out / f"{method}_alpha{alpha}_horizon.npy", per_horizon)

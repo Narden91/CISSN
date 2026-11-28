@@ -598,26 +598,51 @@ def main() -> None:
         merged_rows, "llrrrllcl"), encoding="utf-8")
 
     # Adaptive conformal inference against flat CP (descriptive; ACI uses test errors as they arrive).
+    # Prefer clipped exact-index ACI JSONs where locally recomputed (solar, exposed), while keeping
+    # historical unclipped JSONs alongside for transparent wind-up comparison.
     aci = []
+    aci_unclipped_map = {}
     for name in ("ECL", "solar", "exposed"):
-        for c in _json(PUB / f"aci_vs_flat_{name}.json")["cells"]:
-            pairs = [r["n_capped"] / (len(np.load(PUB / r["run_dir"] / "test_origin_indices.npy"))
-                                      * c["horizon"] * _json(PUB / r["run_dir"] / "config.json")["enc_in"])
-                     for r in c["runs"]]
+        raw_path = PUB / f"aci_vs_flat_{name}.json"
+        raw_cells = _json(raw_path)["cells"]
+        for c in raw_cells:
+            aci_unclipped_map[(c["data"], c["horizon"])] = c
+        clip_path = PUB / f"aci_vs_flat_{name}_clipped.json"
+        use_clipped = clip_path.is_file()
+        src_cells = _json(clip_path)["cells"] if use_clipped else raw_cells
+        for c in src_cells:
+            totals = [len(np.load(PUB / r["run_dir"] / "test_origin_indices.npy"))
+                      * c["horizon"] * _json(PUB / r["run_dir"] / "config.json")["enc_in"]
+                      for r in c["runs"]]
+            pairs = [r["n_capped"] / tot for r, tot in zip(c["runs"], totals)]
+            clip_low_share = float(np.mean([r.get("n_clipped_low", 0) / tot for r, tot in zip(c["runs"], totals)])) if use_clipped else 0.0
+            clip_high_share = float(np.mean([r.get("n_clipped_high", 0) / tot for r, tot in zip(c["runs"], totals)])) if use_clipped else 0.0
+            level_max = float(max(r.get("level_max", 0.0) for r in c["runs"])) if use_clipped else 0.0
+            raw_c = aci_unclipped_map[(c["data"], c["horizon"])]
             aci.append({**c, "capped_share": float(np.mean(pairs)),
-                        "few_blocks": c["n_origins"] / c["block_len"] < MIN_BLOCKS})
+                        "clipped_low_share": clip_low_share,
+                        "clipped_high_share": clip_high_share,
+                        "level_max": level_max,
+                        "few_blocks": c["n_origins"] / c["block_len"] < MIN_BLOCKS,
+                        "clipped": use_clipped,
+                        "unclipped_relative_mean": float(raw_c["relative_mean"]),
+                        "unclipped_aci_width": float(raw_c["aci_width"]),
+                        "unclipped_aci_coverage": float(raw_c["aci_coverage"])})
     aci_df = pd.DataFrame(aci)
     aci_df["rank"] = aci_df.data.map({d: i for i, d in enumerate(["ECL", "solar", "ETTh2", "weather", "exchange_rate"])})
     aci_df = aci_df.sort_values(["rank", "horizon"])
-    rows = [[DATASET_TEX[r.data], str(r.horizon), f"{pct(r.relative_mean, 1)}\\%",
+    rows = [[DATASET_TEX[r.data] + ("" if r.clipped else "$^\\dagger$"), str(r.horizon),
+             f"{pct(r.relative_mean, 1)}\\%",
              f"[{pct(r.relative_ci_low, 1)}, {pct(r.relative_ci_high, 1)}]" + ("$^\\ast$" if r.few_blocks else ""),
+             f"{pct(r.unclipped_relative_mean, 1)}\\%",
              num(r.flat_coverage), num(r.aci_coverage), num(r.flat_width, 2), num(r.aci_width, 2),
              f"{100 * r.capped_share:.0f}"] for r in aci_df.itertuples()]
     (TABLES / "tab_aci.tex").write_text(tabular(
-        ["Dataset", "$H$", "Rel. Winkler", "95\\% CI (\\%)", "Cov. flat", "Cov. ACI", "Width flat", "Width ACI",
-         "Capped (\\%)"], rows, "lrrlrrrrr"), encoding="utf-8")
+        ["Dataset", "$H$", "Clipped rel.", "95\\% CI (\\%)", "Unclipped rel.", "Cov. flat", "Cov. ACI",
+         "Width flat", "Width ACI", "Capped (\\%)"], rows, "lrrlrrrrrr"), encoding="utf-8")
     mac.add("AciCells", len(aci_df))
     mac.add("AciCellsBetter", int((aci_df.relative_mean < 0).sum()))
+    mac.add("AciUnclippedCellsBetter", int((aci_df.unclipped_relative_mean < 0).sum()))
 
     def aci_cell(data: str, h: int):
         return aci_df[(aci_df.data == data) & (aci_df.horizon == h)].iloc[0]
@@ -635,11 +660,24 @@ def main() -> None:
         sub = aci_df[aci_df.data == data]
         mac.add(f"Aci{word}Min", pct(sub.relative_mean.min(), 1))
         mac.add(f"Aci{word}Max", pct(sub.relative_mean.max(), 1))
+        mac.add(f"AciUnclipped{word}Min", pct(sub.unclipped_relative_mean.min(), 1))
+        mac.add(f"AciUnclipped{word}Max", pct(sub.unclipped_relative_mean.max(), 1))
     wsub = aci_df[aci_df.data == "weather"]
     mac.add("AciWeatherWidthMax", pct((wsub.aci_width / wsub.flat_width - 1).max(), 0))
+    mac.add("AciUnclippedWeatherWidthMax", pct((wsub.unclipped_aci_width / wsub.flat_width - 1).max(), 0))
     mac.add("AciWeatherCappedMax", f"{100 * wsub.capped_share.max():.0f}")
     mac.add("AciWeatherCovAci", num(wsub.aci_coverage.mean()))
     mac.add("AciWeatherCovFlat", num(wsub.flat_coverage.mean()))
+    for data, h, word in (("weather", 96, "WeatherShort"), ("weather", 336, "WeatherLong"),
+                          ("weather", 720, "WeatherSeven"), ("ETTh2", 336, "EttTwoLong"),
+                          ("solar", 336, "SolarLong")):
+        rc = aci_cell(data, h)
+        mac.add(f"AciClipped{word}Rel", pct(rc.relative_mean, 1))
+        mac.add(f"AciUnclipped{word}Rel", pct(rc.unclipped_relative_mean, 1))
+        mac.add(f"AciClipped{word}Cov", num(rc.aci_coverage))
+        mac.add(f"AciClipped{word}LowPct", f"{100 * rc.clipped_low_share:.1f}")
+        mac.add(f"AciClipped{word}HighPct", f"{100 * rc.clipped_high_share:.1f}")
+        mac.add(f"AciClipped{word}LevelMax", f"{rc.level_max:.2f}")
 
     drift = max(r["reproduction_max_relative_drift"] for name in ("ECL", "solar", "exposed")
                 for c in _json(PUB / f"aci_vs_flat_{name}.json")["cells"] for r in c["runs"])

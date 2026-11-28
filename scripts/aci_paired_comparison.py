@@ -58,7 +58,14 @@ def _calibration_residuals(run: Path, checkpoints_root: Path, config: dict) -> n
         return np.load(Path(tmp) / "calibration_residuals.npy")
 
 
-def score_run(run: Path, checkpoints_root: Path, config: dict, gamma: float) -> dict:
+def score_run(
+    run: Path,
+    checkpoints_root: Path,
+    config: dict,
+    gamma: float,
+    *,
+    clip_alpha: bool = True,
+) -> dict:
     alpha, horizon = float(config["conformal_alpha"]), int(config["pred_len"])
     pred, true = np.load(run / "pred.npy"), np.load(run / "true.npy")
     origins = np.load(run / "test_origin_indices.npy")
@@ -66,14 +73,25 @@ def score_run(run: Path, checkpoints_root: Path, config: dict, gamma: float) -> 
     cal_scores = _calibration_residuals(run, checkpoints_root, config)
 
     flat_saved = np.load(run / "per_origin_interval_flat_cp_metrics.npy")
-    flat_q, _ = adaptive_conformal_quantiles(cal_scores, test_scores, origins, horizon, alpha, 0.0)
+    flat_q, _ = adaptive_conformal_quantiles(
+        cal_scores, test_scores, origins, horizon, alpha, 0.0, clip_alpha=clip_alpha
+    )
     flat = per_origin_interval_scores(pred - flat_q, pred + flat_q, true, alpha)
     drift = float(np.max(np.abs(flat[:, WINKLER_COLUMN] - flat_saved[:, WINKLER_COLUMN])
                          / np.abs(flat_saved[:, WINKLER_COLUMN])))
     if drift > REPRODUCTION_TOLERANCE:
         raise ValueError(f"{run.name}: reload does not reproduce the saved flat CP (max relative drift {drift:.2e}).")
 
-    aci_q, n_capped = adaptive_conformal_quantiles(cal_scores, test_scores, origins, horizon, alpha, gamma)
+    aci_q, diag = adaptive_conformal_quantiles(
+        cal_scores,
+        test_scores,
+        origins,
+        horizon,
+        alpha,
+        gamma,
+        clip_alpha=clip_alpha,
+        return_diagnostics=True,
+    )
     return {
         "run_dir": run.name,
         "seed": int(config["seed"]),
@@ -82,7 +100,13 @@ def score_run(run: Path, checkpoints_root: Path, config: dict, gamma: float) -> 
         "scale_geometry": config.get("scale_geometry", "scalar"),
         "n_calibration": int(cal_scores.shape[0]),
         "reproduction_max_relative_drift": drift,
-        "n_capped": n_capped,
+        "n_capped": int(diag["n_capped"]),
+        "n_clipped_low": int(diag["n_clipped_low"]),
+        "n_clipped_high": int(diag["n_clipped_high"]),
+        "n_zero_width": int(diag["n_zero_width"]),
+        "level_min": float(diag["level_min"]),
+        "level_max": float(diag["level_max"]),
+        "clip_alpha": bool(clip_alpha),
         "origins": origins,
         "primary": per_origin_interval_scores(pred - aci_q, pred + aci_q, true, alpha),
         "flat": flat_saved,
@@ -99,8 +123,10 @@ def main() -> None:
     parser.add_argument("--n_boot", type=int, required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--confidence", type=float, default=0.95)
+    parser.add_argument("--no_clip_alpha", action="store_true", help="Disable [0, 1] alpha_t clipping (historical behavior)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    clip_alpha = not args.no_clip_alpha
     if args.block_multiplier < 1.0:
         raise ValueError("block_multiplier below 1 gives intervals that are too narrow.")
 
@@ -117,7 +143,7 @@ def main() -> None:
             continue
         print(f"ACI on {run.name}", flush=True)
         cells[(config["data"], int(config["pred_len"]))].append(
-            score_run(run, args.checkpoints_root, config, args.gamma))
+            score_run(run, args.checkpoints_root, config, args.gamma, clip_alpha=clip_alpha))
     if not cells:
         raise RuntimeError("No matching confirmation runs found.")
 
@@ -139,6 +165,8 @@ def main() -> None:
             "aci_coverage": float(aci[:, 0].mean()), "flat_coverage": float(flat[:, 0].mean()),
             "aci_width": float(aci[:, 1].mean()), "flat_width": float(flat[:, 1].mean()),
             "runs": [{k: run[k] for k in ("run_dir", "seed", "n_calibration", "n_capped",
+                                          "n_clipped_low", "n_clipped_high", "n_zero_width",
+                                          "level_min", "level_max", "clip_alpha",
                                           "reproduction_max_relative_drift")} for run in runs],
             **result,
         })

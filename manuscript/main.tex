@@ -4,7 +4,7 @@
 \usepackage{tmlr}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,csquotes}
 \usepackage[capitalise,noabbrev]{cleveref}
 \graphicspath{{figures/}}
@@ -26,27 +26,26 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Split conformal prediction (CP) assigns a constant cellwise interval width across forecast
-origins, so adaptive conformal methods for time series are routinely validated via Winkler score
-gains over flat CP. On periodic series, however, a learned state can beat flat CP merely by
-acting as a noisy proxy for time of day. We formalise this confound with an exact,
-distribution-free Winkler regret decomposition and test it in a two-stage matched-control study
-comparing a five-dimensional state-space forecaster (CISSN) trained with reversible instance
-normalisation (RevIN) against state-free calendar partitions on identical frozen residuals across
-three seeds. In two prespecified confirmatory tests at $H=336$, cluster state-conditional CP
-(cluster SCCP) changed flat CP's Winkler score by \rel{\PrimaryRel} on electricity load (ECL) and
-by \rel{\SolarOneRel} on Solar, with narrower intervals and lower coverage. In a dated follow-up
-on the same residuals, time-of-day partitioning (Phase) changed Solar's score by
-\rel{\ClusterSolarLongPhaseRelFlat} and five equal-arc groups (Coarse phase) by
-\rel{\ClusterSolarLongPhaseCoarseRelFlat}, both beating cluster SCCP. On phase-complete ECL
-origins, Coarse phase beat cluster SCCP, Phase was not separated from it, full-calibration flat CP
-beat every conditional calibrator, and the calendar-over-state order replicated on DLinear and
-PatchTST-lite residuals. Mechanistically, RevIN strips per-window scale up to its variance floor
-before encoding, leaving learned clusters \ClusterEclLongPhaseOverResidRatio{} to
-\FollowupWeatherLongPhaseOverResidRatio$\times$ more aligned with phase than with residual
-magnitude. Because follow-up splits were scored previously, those comparisons are descriptive, and
-overlapping windows preclude exchangeability-based coverage guarantees; the data do not separate
-the learned state from a calendar partition or show interval information beyond time of day.
+Split conformal prediction (CP) assigns one constant cellwise interval width across all forecast
+origins, so adaptive time-series calibrators are commonly judged by Winkler score reductions over flat
+CP. On periodic series, however, a learned latent state can beat flat CP simply by tracking time of
+day rather than residual volatility. We test whether a learned forecasting state adds interval
+information beyond deterministic calendar phase. First, an exact, distribution-free Winkler regret
+decomposition shows how any noisy calendar proxy beats flat CP while trailing exact phase. Second, we
+run a two-stage matched-control study on identical frozen residuals across three seeds, pairing a
+five-dimensional state-space forecaster (CISSN) trained with reversible instance normalisation (RevIN)
+against exact time-of-day (Phase) and five-group equal-arc (Coarse phase) partitions. In two
+prespecified confirmatory tests at horizon $H=336$, cluster state-conditional CP (cluster SCCP)
+reduced flat CP's Winkler score by \rel{\PrimaryRel} on electricity load (ECL) and \rel{\SolarOneRel}
+on Solar, through narrower widths at lower coverage. In a dated follow-up on the same residuals, Phase
+(\rel{\ClusterSolarLongPhaseRelFlat}) and Coarse phase (\rel{\ClusterSolarLongPhaseCoarseRelFlat})
+both beat cluster SCCP on Solar; on phase-complete ECL origins, Coarse phase beat cluster SCCP and
+full-calibration flat CP beat every conditional calibrator. Pairing DLinear and PatchTST-lite
+residuals with same-seed CISSN states replicated this ordering on both ECL and Solar, and Coarse phase
+beat cluster SCCP in all \StableCellsCoarseWins/\StableCellsCount{} follow-up cells with stable
+calibration profiles (\StableCellsCoarseCiPos/\StableCellsCount{} 95\% confidence intervals $>0$).
+Because follow-up comparisons reuse Stage~1 test splits and overlapping windows break exchangeability,
+follow-up findings are descriptive; the data do not show interval information beyond time of day.
 \end{abstract}
 \input{sections/01_introduction}
 \input{sections/02_related_work}

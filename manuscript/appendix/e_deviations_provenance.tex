@@ -6,7 +6,7 @@
 \textbf{Encoder fault and ECL/baseline reruns.} Early ECL runs suffered from a compiled-mode
 software fault in the encoder that returned erroneous states on single-window batches (which
 occur in strided test passes). We caught the fault when reloaded hybrid checkpoints diverged
-from saved forecasts by up to 2.53 standardised units (a check reporting no point or interval
+from stored forecasts by up to 2.53 standardised units (a check reporting no point or interval
 metric). After fixing the bug, we reran all nine ECL runs with identical settings and
 discarded the faulty runs without analysis. The same single-window batch fault affected twelve
 baseline runs (MC-Dropout and the deep ensemble on ETTh1 and ETTh2 at $H=192$, where dataset
@@ -38,7 +38,7 @@ outperforming legacy dynamics (\rel{\SelHybridLegacy}) and anchored dynamics wit
 
 \textbf{Reproducibility, reload tolerances, and software environment.} All models ran in
 Python 3.12, PyTorch 2.11 (CUDA 12.8), NumPy 2.3, scikit-learn 1.8 (K-means), and SciPy 1.17
-(Wilcoxon test). Every run archived its configuration, environment, training log, and metrics;
+(Wilcoxon test). Every run recorded its settings, environment, training log, and metrics;
 confirmatory runs required clean version-controlled code and immutable output directories.
 Across run groups, code revisions after the encoder fix added only non-intrusive features
 (origin subsampling, extra logged arrays, and ACI); the compiled-mode fault did not affect
@@ -75,8 +75,10 @@ baseline supplement). $^\dagger$Shares the CISSN backbone.}
 
 The descriptive Solar baseline supplement (\cref{tab:solar_baselines}) comprises
 \SolarBaselineRuns{} runs (\SolarBaselineSeeds{} seeds per forecaster and horizon) trained on
-an NVIDIA GeForce RTX~5080 Laptop GPU from one clean source revision, whereas the historical
-cluster models used H100 hardware. Archived manifests retain exact commit and device records;
-scoring verified all completion file hashes and reproduced saved aggregate and per-origin
-metrics from saved arrays without retraining or refitting calibrators, keeping provenance
-separate from the historical inventory.
+an NVIDIA GeForce RTX~5080 Laptop GPU from one clean source revision and scored from stored
+full-calibration arrays without CISSN states. Separately, the paired strong-forecaster Solar
+comparisons in \maintab{4}, \maintab{5}, and \cref{tab:supp_strong} use 18 homogeneous NVIDIA~H100
+Solar runs (6 CISSN + 6 DLinear + 6 PatchTST-lite across $H\in\{96,336\}$ and three seeds), merged
+with the 18 homogeneous H100 ECL runs (36 cluster runs total). Stored manifests retain exact
+commit and device records; H100 and RTX~5080 Solar checkpoints and outputs are kept strictly
+separate throughout.

@@ -35,12 +35,12 @@ claim.}
 \end{table}
 
 \Cref{tab:hybrid} reports the prespecified ECL ($H=336$) test of the hybrid model against its
-own frozen DLinear base on identical origins, after checkpoint reloads that reproduced saved
+own frozen DLinear base on identical origins, after checkpoint reloads that reproduced stored
 forecasts within \HybridMaxDrift{} (Drift, maximum absolute difference). The hybrid outperformed
 its base on \HybridSeedsBetter{} of 3 seeds, raising MSE by \rel{\HybridMeanRatio} on average
 with a worst-channel degradation of \rel{\HybridWorstFeature}: the validation gain that
 selected it on ETTh1 (\rel{\SelHybridAnchored}) did not transfer to ECL. Component ablations of
-CISSN ran in the earlier regime without RevIN (\cref{app:ablation}) and support no claim about
+CISSN ran in the unnormalised no-RevIN grid (\cref{app:ablation}) and support no claim about
 the RevIN results.
 
 \begin{table}[!htbp]
@@ -54,14 +54,14 @@ difference.}
 \end{table}
 
 \Cref{tab:solar_baselines} collects the descriptive Solar baseline supplement summarised in
-\mainsec{5.6}. Intervals come from each forecaster's saved full-calibration arrays at $\alpha=0.1$
+\mainsec{5.6}. Intervals come from each forecaster's stored full-calibration arrays at $\alpha=0.1$
 without CISSN state conditioning and cannot be compared directly with paired flat CP.
 
 \begin{table}[!htbp]
 \centering
 \caption{Descriptive Solar baseline supplement: means over \SolarBaselineSeeds{} seeds (sample
 SD in parentheses for MSE), trained on an RTX~5080 Laptop GPU under RevIN. Intervals use each
-forecaster's saved full-calibration split at $\alpha=0.1$ (nominal cellwise coverage
+forecaster's stored full-calibration split at $\alpha=0.1$ (nominal cellwise coverage
 \SolarBaselineNominalCoverage). Errors, width, and Winkler score use per-channel
 training-standardised units; seed SD is not a confidence interval.}
 \label{tab:solar_baselines}

@@ -52,9 +52,9 @@ state encoder that makes three changes relative to the base encoder: $\omega$ is
 dataset period, $A_{0,1}=a_T$ couples trend into level, and residual decay tightens to
 $a_R\in[0,0.20]$; stage~2 also disables the disentanglement penalties
 ($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any stage-2 update, epoch~0
-reproduces DLinear exactly and is saved as a fallback checkpoint if validation loss does not
+reproduces DLinear exactly and serves as a fallback checkpoint if validation loss does not
 improve (all three ECL seeds improved validation loss, so the fallback was never triggered). All
-three saved ECL hybrid configurations disable both full-model RevIN and state RevIN, so their
+three ECL hybrid checkpoints disable both full-model RevIN and state RevIN, so their
 DLinear bases and correction encoders use no instance normalisation.
 
 \subsection{Proof of Proposition~1 and analytical remarks}
@@ -131,7 +131,7 @@ chain rule across all $H C$ cells gives
 \bigl(\Pr_{\mathrm{test}}(R_{h,j} \le c\,q_{h,j}) - (1-\alpha)\bigr).
 \]
 Consequently, when a dataset globally under-covers ($\Pr_{\mathrm{test}}(R_{h,j} \le q_{h,j}) <
-1-\alpha$ across most cells, as on Solar at $0.856$ vs.\ $0.90$), $\partial_+\bar S_\alpha(1) < 0$,
+1-\alpha$ across most cells, as on Solar at \SolarCovFlat{} vs.\ $0.90$), $\partial_+\bar S_\alpha(1) < 0$,
 so uniform narrowing ($c < 1$) increases the test Winkler score rather than reducing it.
 
 \paragraph{Finite-sample granularity tax in split CP.}
@@ -140,6 +140,7 @@ statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$ (capped at $n_g$). At $\alph
 $n_g = 24$ (matching Weather's 144-bin Phase partition, which holds 24--25 windows per slot in
 $\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$, selecting the
 $23/24 = 95.8\%$ empirical quantile rather than $90\%$. When the calibration and test laws are
-well-aligned or mildly over-covered (as on Weather, where Flat paired already covers $0.942$--$0.927$),
+well-aligned or mildly over-covered (as on Weather, where Flat paired already covers
+\FollowupWeatherShortFlatPairedCov{}--\FollowupWeatherLongFlatPairedCov{}),
 this discrete upward jump inflates interval width and raises the Winkler score; coarse five-group
 partitions ($n_g \approx 700$) reduce the order-statistic overshoot to $<0.15$ percentage points.

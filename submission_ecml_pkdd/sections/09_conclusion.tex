@@ -1,0 +1,25 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We tested whether conditioning split conformal prediction (CP) on a learned forecasting state beats
+matched calendar partitions on identical residuals, and whether stronger point forecasters alter that
+ordering. On two untouched periodic benchmarks at $H=336$, cluster state-conditional CP (cluster SCCP)
+built from a five-dimensional Conformal Interval State-Space Network (CISSN) under reversible instance
+normalisation (RevIN) reduced flat CP's Winkler score by \rel{\PrimaryRel} on electricity load (ECL)
+and \rel{\SolarOneRel} on Solar, via narrower widths at lower coverage and sub-nominal Solar coverage.
+On those same frozen residuals, however, state-free calendar partitions matched or beat cluster SCCP
+across CISSN, DLinear, and PatchTST-lite on Solar (Phase and Coarse phase, with Solar PatchTST-lite
+Phase strictly dominating flat CP), ECL (Coarse phase, while full-calibration flat CP beat every
+conditional calibrator), and Weather. Across all \FollowupTotalCells{} follow-up cells, Coarse phase
+beat cluster SCCP in every cell with a stable calibration calendar profile
+(\StableCellsCoarseWins/\StableCellsCount{} cells), trailing only on unstable ETTh2.
+
+This failure traces to RevIN removing per-window scale before encoding while denormalisation reapplies
+it to residuals, leaving learned clusters acting mainly as noisy calendar proxies. Combined with
+step-aligned mutual information checks, null scalar scaling, clipped adaptive conformal comparisons,
+CISSN's accuracy cost, and the failed ECL hybrid, the data do not show interval information beyond
+time of day. Testing heteroscedastic calibration losses, residual-driven reservoirs, explicit RevIN
+scale statistics $(\mu_t,\sigma_t)$, and larger chronological splits on untouched periodic benchmarks
+will establish whether learned states can surpass calendar partitions. Until then, matched exact-phase
+and coarse-phase calendar controls on identical residuals are the baseline every state-conditional
+time-series calibrator must beat.

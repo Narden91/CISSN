@@ -1,0 +1,84 @@
+\section{Protocol deviations and run provenance}
+\label{app:provenance}
+
+\subsection{Protocol deviations, validation thresholds, and software stack}
+\label{app:deviations}
+\textbf{Encoder fault and ECL/baseline reruns.} Early ECL runs suffered from a compiled-mode
+software fault in the encoder that returned erroneous states on single-window batches (which
+occur in strided test passes). We caught the fault when reloaded hybrid checkpoints diverged
+from stored forecasts by up to 2.53 standardised units (a check reporting no point or interval
+metric). After fixing the bug, we reran all nine ECL runs with identical settings and
+discarded the faulty runs without analysis. The same single-window batch fault affected twelve
+baseline runs (MC-Dropout and the deep ensemble on ETTh1 and ETTh2 at $H=192$, where dataset
+lengths leave a one-window final batch); we excluded and reran them alongside the ECL baselines
+and Solar runs. Before the confirmatory ECL analysis, we had seen the cluster SCCP and flat CP
+Winkler scores of one ECL seed at $H=336$ and the hybrid summary.
+
+\textbf{Second confirmatory dataset and pre-run checks.} We selected Solar after observing the
+ECL result. An initial draft prespecification named Traffic, which we replaced with Solar
+before running either dataset because Traffic yielded fewer than ten bootstrap blocks at
+$H=336$ and our post-ECL ETTh2 phase analysis (\mainsec{4.2}) exposed stride-phase
+dependence (that analysis used exposed test data to inform the Solar stride, not an endpoint).
+Before Solar confirmatory scoring, we ran a one-epoch validation-only trial verifying that
+per-cell state-scaled CP completed with finite outputs (reading no validation metric) and
+checked zero-entry shares and constant-channel counts on the first 70\% of Solar rows. ACI was
+added after the ECL result as a descriptive comparator. Both prespecification files record
+these deviations with dates.
+
+\textbf{Validation-selection rules (\mainsec{4.2}).} For RevIN adoption, validation MSE
+improved from \SelValMseEttTwoPlain{} to \SelValMseEttTwoRevin{} on ETTh2 and from
+\SelValMseWeatherPlain{} to \SelValMseWeatherRevin{} on Weather ($H=336$), while validation
+coverage rose from \SelCovEttTwoPlain{} to \SelCovEttTwoRevin{} and from \SelCovWeatherPlain{}
+to \SelCovWeatherRevin{}. Promoting a hybrid variant on ETTh1 required four validation MSE
+checks against its frozen DLinear base: at least 1\% mean reduction, improvement on at least
+two of three seeds, no seed worse by more than 2\%, and no channel worse by more than 5\%.
+Anchored dynamics met all four (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} seeds),
+outperforming legacy dynamics (\rel{\SelHybridLegacy}) and anchored dynamics with RevIN
+(\rel{\SelHybridAnchoredRevin}).
+
+\textbf{Reproducibility, reload tolerances, and software environment.} All models ran in
+Python 3.12, PyTorch 2.11 (CUDA 12.8), NumPy 2.3, scikit-learn 1.8 (K-means), and SciPy 1.17
+(Wilcoxon test). Every run recorded its settings, environment, training log, and metrics;
+confirmatory runs required clean version-controlled code and immutable output directories.
+Across run groups, code revisions after the encoder fix added only non-intrusive features
+(origin subsampling, extra logged arrays, and ACI); the compiled-mode fault did not affect
+eager runs on Machine~A. Per-origin scores reproduced stored Winkler metrics across all
+\NPerOriginChecks{} run--calibrator pairs, the primary ECL endpoint matched identically when
+recomputed on a second machine, and ACI reloads matched stored flat CP scores within
+\AciMaxDrift{}. Determinism holds within one machine only: two Weather runs ($H=192$, seeds 42
+and 456) executed with identical code on Machines~A and B differed by 1.3\% and 1.7\% in
+cluster SCCP Winkler score (we kept the first complete launch and removed the duplicates before
+computing results). In the follow-up (\mainsec{4.4}), GPU reloads reproduced stored
+exposed-dataset scores exactly, while CPU reloads on ECL and Solar matched stored width and
+Winkler scores within \ClusterReproScoreDrift{} across all Solar origins and the shared ECL
+origins (\ClusterEclLongReproOrigins{} at $H=336$, \ClusterEclShortReproOrigins{} at $H=96$).
+Single-precision boundary shifts moved at most one target cell per origin (largest relative
+coverage drift \ClusterReproCoverageDrift{}, exceeding our initial $10^{-4}$ threshold on
+Solar), so we added a one-cell-per-origin coverage tolerance for CPU reloads before final
+scoring.
+
+\subsection{Run provenance}
+\label{app:provenance_runs}
+\Cref{tab:provenance} lists machine assignments for the historical publication grid (excluding
+the later Solar baseline supplement). Machines~A and B denote two distinct GPU environments
+used for the historical grid (a local GPU workstation and cluster H100 nodes), which differ
+beyond floating-point noise under identical seeds.
+
+\begin{table}[!htbp]
+\centering
+\caption{Historical publication runs per model and GPU environment (excluding the later Solar
+baseline supplement). $^\dagger$Shares the CISSN backbone.}
+\label{tab:provenance}
+\footnotesize
+\input{tables/tab_provenance}
+\end{table}
+
+The descriptive Solar baseline supplement (\cref{tab:solar_baselines}) comprises
+\SolarBaselineRuns{} runs (\SolarBaselineSeeds{} seeds per forecaster and horizon) trained on
+an NVIDIA GeForce RTX~5080 Laptop GPU from one clean source revision and scored from stored
+full-calibration arrays without CISSN states. Separately, the paired strong-forecaster Solar
+comparisons in \maintab{4}, \maintab{5}, and \cref{tab:supp_strong} use 18 homogeneous NVIDIA~H100
+Solar runs (6 CISSN + 6 DLinear + 6 PatchTST-lite across $H\in\{96,336\}$ and three seeds), merged
+with the 18 homogeneous H100 ECL runs (36 cluster runs total). Stored manifests retain exact
+commit and device records; H100 and RTX~5080 Solar checkpoints and outputs are kept strictly
+separate throughout.

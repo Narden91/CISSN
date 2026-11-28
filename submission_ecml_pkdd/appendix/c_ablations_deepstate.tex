@@ -1,0 +1,42 @@
+\section{Ablations without RevIN and DeepState-lite}
+\label{app:ablations_root}
+
+\subsection{Ablations without RevIN}
+\label{app:ablation}
+\Cref{tab:ablation} lists CISSN component ablations on ETTh1 ($H=336$, three seeds) run in the
+unnormalised no-RevIN grid. Three variants modify the encoder by replacing the block-diagonal
+transition $A$ with a dense matrix, removing the nonlinear correction of \cref{eq:recurrence},
+or replacing the seasonal rotation pair with a single scalar coordinate (giving a
+four-dimensional state). Two further variants zero out the disentanglement penalties or replace
+cluster SCCP with flat CP (leaving no separate flat comparator). Two side effects apply: the
+four-dimensional variant also omits the five-coordinate disentanglement penalties, and the
+three encoder variants omit spectral normalisation in $g$. Because the full model collapsed
+toward the training mean in this regime (forecast-to-target variance ratio VR of
+\AblationVarRatio) and ETTh1 is the development dataset, \cref{tab:ablation} describes that
+regime only and supports no claim about the RevIN results.
+
+\begin{table}[!htbp]
+\centering
+\caption{CISSN component ablations on ETTh1 ($H=336$, without RevIN; mean over three seeds).
+VR is the forecast-to-target variance ratio; ETTh1 is the development dataset (no claim).}
+\label{tab:ablation}
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/tab_ablation}}
+\end{table}
+
+\subsection{DeepState-lite}
+\label{app:deepstate}
+DeepState-lite (a 2-layer GRU with hidden width 64 and dropout $0.05$, projecting to a
+four-state per-channel linear decay decoder and a linear log-scale head trained with Gaussian
+negative log-likelihood without Kalman filtering) has no RevIN variant, so \cref{tab:deepstate}
+reports its test error without RevIN; these values are not comparable with the RevIN table
+(\cref{tab:point}).
+
+\begin{table}[!htbp]
+\centering
+\caption{DeepState-lite test error without RevIN (not comparable with \cref{tab:point}).
+$^\S$Development dataset, no claim.}
+\label{tab:deepstate}
+\footnotesize
+\input{tables/tab_deepstate}
+\end{table}

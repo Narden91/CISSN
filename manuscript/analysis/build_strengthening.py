@@ -158,7 +158,31 @@ def main():
           "Minimum", "5th percentile", "Median"], horizon_rows, "lrllrrrr", long=True)
     table(tables / f"tab_{prefix}_alpha.tex", ["Dataset", "$H$", "Model", "Method", r"$\alpha$", "Coverage", "Error", "Width", "Winkler"], alpha_rows, "lrllrrrrr", long=True)
     if strong_rows:
-        table(tables / f"tab_{prefix}_strong.tex", ["Dataset", "$H$", "Model", "Method", "MAE", "MSE", "Coverage", "Width", "Winkler"], strong_rows, "lrllrrrrr")
+        # Format side-by-side (ECL | Solar) when both datasets are present so all 36 rows fit in one float.
+        by_ds = {}
+        for row in strong_rows:
+            by_ds.setdefault(row[0], []).append(row)
+        if set(by_ds.keys()) == {"ECL", "Solar"} and len(by_ds["ECL"]) == len(by_ds["Solar"]):
+            wide_lines = [
+                r"\begin{tabular}{rllrrrr@{\hspace{10pt}}rrrr}",
+                r"\toprule",
+                r" &  &  & \multicolumn{4}{c}{ECL (stride 23)} & \multicolumn{4}{c}{Solar (stride 25)} \\",
+                r"\cmidrule(lr){4-7}\cmidrule(lr){8-11}",
+                r"$H$ & Model & Method & MSE & Cov. & Width & Winkler & MSE & Cov. & Width & Winkler \\",
+                r"\midrule",
+            ]
+            for idx_r, (er, sr) in enumerate(zip(by_ds["ECL"], by_ds["Solar"])):
+                if idx_r > 0 and (er[1], er[2]) != (by_ds["ECL"][idx_r - 1][1], by_ds["ECL"][idx_r - 1][2]):
+                    wide_lines.append(r"\midrule")
+                wide_lines.append(" & ".join([
+                    str(er[1]), str(er[2]), str(er[3]),
+                    str(er[5]), str(er[6]), str(er[7]), str(er[8]),
+                    str(sr[5]), str(sr[6]), str(sr[7]), str(sr[8]),
+                ]) + r" \\")
+            wide_lines += [r"\bottomrule", r"\end{tabular}"]
+            (tables / f"tab_{prefix}_strong.tex").write_text("\n".join(wide_lines) + "\n", encoding="utf-8")
+        else:
+            table(tables / f"tab_{prefix}_strong.tex", ["Dataset", "$H$", "Model", "Method", "MAE", "MSE", "Coverage", "Width", "Winkler"], strong_rows, "lrllrrrrr", long=False)
     else:
         (tables / f"tab_{prefix}_strong.tex").write_text(
             "No matched strong-forecaster comparison was run: the DLinear and PatchTST-lite publication weights are absent.\n", encoding="utf-8")
@@ -325,8 +349,9 @@ def main():
     table(tables / f"tab_{prefix}_scores.tex", ["Dataset", "Calibrator", "Coverage", "Width", "Winkler", "Miss cost",
           r"Winkler vs.\ Flat paired (\%)"], score_rows, "llrrrrr")
 
-    # Calibration-only calendar diagnostic, state-phase/residual NMI, and per-origin gain correlation.
+    # Calibration-only calendar diagnostic, state-phase/residual NMI (origin-mean + step-wise), and per-origin gain correlation.
     calendar, nmi, resid_nmi, gain_corr = {}, {}, {}, {}
+    first_step_nmi, mean_step_nmi, phase_h1_nmi, coarse_h1_nmi, cond_coarse_ami, cond_phase_ami = {}, {}, {}, {}, {}, {}
     for run_name, sdir in ordered_score_dirs:
         path = sdir / "calendar_diagnostic.json"
         if path.is_file():
@@ -348,6 +373,18 @@ def main():
         nmi.setdefault(key, []).append(data["cluster_phase_nmi"])
         if "cluster_residual_regime_nmi" in data:
             resid_nmi.setdefault(key, []).append(data["cluster_residual_regime_nmi"])
+        if "first_step_resid_nmi" in data:
+            first_step_nmi.setdefault(key, []).append(data["first_step_resid_nmi"])
+        if "mean_step_resid_nmi" in data:
+            mean_step_nmi.setdefault(key, []).append(data["mean_step_resid_nmi"])
+        if "phase_first_step_resid_nmi" in data:
+            phase_h1_nmi.setdefault(key, []).append(data["phase_first_step_resid_nmi"])
+        if "coarse_phase_first_step_resid_nmi" in data:
+            coarse_h1_nmi.setdefault(key, []).append(data["coarse_phase_first_step_resid_nmi"])
+        if "cond_coarse_phase_resid_ami" in data:
+            cond_coarse_ami.setdefault(key, []).append(data["cond_coarse_phase_resid_ami"])
+        if "cond_phase_resid_ami" in data:
+            cond_phase_ami.setdefault(key, []).append(data["cond_phase_resid_ami"])
     scale = {cell: [value["flat_scale"] for value in values if "flat_scale" in value] for cell, values in count_groups.items()}
     calendar_rows = []
     diag_export_rows = []
@@ -362,6 +399,12 @@ def main():
             rl_mean = float(np.mean(rl_vals)) if rl_vals else float("nan")
             pnmi_mean = float(np.mean(nmi[cell])) if cell in nmi else float("nan")
             rnmi_mean = float(np.mean(resid_nmi[cell])) if cell in resid_nmi else float("nan")
+            h1nmi_mean = float(np.mean(first_step_nmi[cell])) if cell in first_step_nmi else float("nan")
+            stepnmi_mean = float(np.mean(mean_step_nmi[cell])) if cell in mean_step_nmi else float("nan")
+            ph1nmi_mean = float(np.mean(phase_h1_nmi[cell])) if cell in phase_h1_nmi else float("nan")
+            ch1nmi_mean = float(np.mean(coarse_h1_nmi[cell])) if cell in coarse_h1_nmi else float("nan")
+            ccami_mean = float(np.mean(cond_coarse_ami[cell])) if cell in cond_coarse_ami else float("nan")
+            cpami_mean = float(np.mean(cond_phase_ami[cell])) if cell in cond_phase_ami else float("nan")
             gc_mean = float(np.mean(gain_corr[cell])) if cell in gain_corr else float("nan")
             calendar_rows.append([
                 *label(cell), values[0]["period"],
@@ -372,6 +415,9 @@ def main():
                 f"{values[0]['random_group_reference']:.2f}",
                 f"{pnmi_mean:.3f}" if np.isfinite(pnmi_mean) else "--",
                 f"{rnmi_mean:.3f}" if np.isfinite(rnmi_mean) else "--",
+                f"{h1nmi_mean:.3f}" if np.isfinite(h1nmi_mean) else "--",
+                f"{stepnmi_mean:.3f}" if np.isfinite(stepnmi_mean) else "--",
+                f"{ccami_mean:+.3f}" if np.isfinite(ccami_mean) else "--",
                 f"{gc_mean:+.3f}" if np.isfinite(gc_mean) else "--",
                 f"{min(scale[cell]):.2f}--{max(scale[cell]):.2f}",
             ])
@@ -387,6 +433,12 @@ def main():
                 "ranked_level_share": rl_mean,
                 "phase_nmi": pnmi_mean,
                 "resid_nmi": rnmi_mean,
+                "first_step_resid_nmi": h1nmi_mean,
+                "mean_step_resid_nmi": stepnmi_mean,
+                "phase_first_step_resid_nmi": ph1nmi_mean,
+                "coarse_phase_first_step_resid_nmi": ch1nmi_mean,
+                "cond_coarse_resid_ami": ccami_mean,
+                "cond_phase_resid_ami": cpami_mean,
                 "gain_corr": gc_mean,
             }
             for m in controls:
@@ -398,8 +450,8 @@ def main():
             diag_export_rows.append(row_dict)
     table(tables / f"tab_{prefix}_calendar.tex",
           ["Dataset", "$H$", "Forecaster", "Per.", "Prof.\\ $r$", "Eq.-arc", "K-means", "Level-rank",
-           "Chance", "Phase NMI", "Resid.\\ NMI", "Gain $r$", "Flat $c$"],
-          calendar_rows, "lrlrrrrrrrrrl")
+           "Chance", "Phase NMI", "Orig.\\ R-NMI", "$h=1$ R-NMI", "Step R-NMI", "Cond.\\ AMI", "Gain $r$", "Flat $c$"],
+          calendar_rows, "lrlrrrrrrrrrrrrl")
     if diag_export_rows:
         pd.DataFrame(diag_export_rows).to_csv(gen / f"{prefix}_diagnostics.csv", index=False)
 
@@ -420,7 +472,8 @@ def main():
             row = scores.loc[(*cell, method)]
             macros.update({name + camel(method) + "Cov": f"{row.coverage:.3f}", name + camel(method) + "Width": f"{row.width:.3f}",
                            name + camel(method) + "Winkler": f"{row.winkler:.3f}", name + camel(method) + "Miss": f"{row.miss:.3f}",
-                           name + camel(method) + "RelFlat": signed(100 * (row.winkler / flat.winkler - 1))})
+                           name + camel(method) + "RelFlat": signed(100 * (row.winkler / flat.winkler - 1)),
+                           name + camel(method) + "WidthRelFlat": signed(100 * (row.width / flat.width - 1))})
         for pair in [m for m in methods if m != "state"] + (["nested"] if "phase_coarse_state" in methods else []):
             stem = name + ("Nested" if pair == "nested" else "Vs" + camel(pair))
             base = "phase_coarse" if pair == "nested" else pair
@@ -429,8 +482,8 @@ def main():
             macros[stem + "WidthRel"] = signed(100 * pairs.loc[(*cell, pair, "width"), "mean"] / scores.loc[(*cell, base), "width"])
             if pair != "nested":
                 macros[stem + "SeedsHigher"] = f"{int((seeds.state > seeds[pair]).sum())}/{len(seeds)}"
-        # The written rule names ECL and Solar at the long horizon only.
-        if cell[0] in ("ECL", "solar") and cell[2] == "cissn" and cell[1] == longest and "flat_scaled" in methods:
+        # Reading outcome for ECL and Solar at the long horizon across all forecasters.
+        if cell[0] in ("ECL", "solar") and cell[1] == longest and "flat_scaled" in methods:
             macros[name + "Outcome"] = reading_outcome({control: (pairs.loc[(*cell, control, "winkler"), "ci_low"],
                                                                   pairs.loc[(*cell, control, "winkler"), "ci_high"])
                                                         for control in (*CALENDAR, "flat_scaled")})
@@ -453,6 +506,25 @@ def main():
             macros[name + "ClusterResidNmi"] = f"{rn:.3f}"
             if cell in nmi and rn > 0:
                 macros[name + "PhaseOverResidRatio"] = f"{np.mean(nmi[cell]) / rn:.0f}"
+                macros[name + "PhaseOverResidRatioOne"] = f"{np.mean(nmi[cell]) / rn:.1f}"
+        if cell in first_step_nmi:
+            h1n = float(np.mean(first_step_nmi[cell]))
+            macros[name + "FirstStepResidNmi"] = f"{h1n:.3f}"
+            if cell in nmi and h1n > 0:
+                macros[name + "PhaseOverFirstStepRatio"] = f"{np.mean(nmi[cell]) / h1n:.1f}"
+        if cell in mean_step_nmi:
+            msn = float(np.mean(mean_step_nmi[cell]))
+            macros[name + "MeanStepResidNmi"] = f"{msn:.3f}"
+            if cell in nmi and msn > 0:
+                macros[name + "PhaseOverMeanStepRatio"] = f"{np.mean(nmi[cell]) / msn:.1f}"
+        if cell in phase_h1_nmi:
+            macros[name + "PhaseFirstStepResidNmi"] = f"{float(np.mean(phase_h1_nmi[cell])):.3f}"
+        if cell in coarse_h1_nmi:
+            macros[name + "CoarsePhaseFirstStepResidNmi"] = f"{float(np.mean(coarse_h1_nmi[cell])):.3f}"
+        if cell in cond_coarse_ami:
+            macros[name + "CondCoarseResidAmi"] = f"{float(np.mean(cond_coarse_ami[cell])):.3f}"
+        if cell in cond_phase_ami:
+            macros[name + "CondPhaseResidAmi"] = f"{float(np.mean(cond_phase_ami[cell])):.3f}"
         if cell in gain_corr:
             macros[name + "GainCorr"] = f"{np.mean(gain_corr[cell]):+.3f}"
         # Multi-alpha (alpha=0.05) coverage-matched check macros when available.

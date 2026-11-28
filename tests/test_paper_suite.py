@@ -9,7 +9,7 @@ from cissn.conformal.aci import adaptive_conformal_quantiles
 from cissn.conformal.phase import PhaseConformal, phase_from_timestamps
 from cissn.conformal.state_conditional import split_conformal_q_level
 from experiments.run_paper_suite import (METHODS, assert_aligned, calibration_selection, fit_methods, score_bounds,
-                                        choose_flat_scale, method_widths, calendar_diagnostic, summarize,
+                                        choose_flat_scale, method_widths, calendar_diagnostic, diagnostics, summarize,
                                         reproduction_report)
 from cissn.evaluation.inference import moving_block_bootstrap_ci, moving_block_bootstrap_ratio_ci
 from experiments.run_benchmark import Experiment
@@ -359,3 +359,89 @@ def test_heteroskedastic_exchangeable_regimes():
 def test_invalid_phase_data_rejected(scores, phases):
     with pytest.raises(ValueError):
         PhaseConformal(0.1, 2).fit(scores, np.array(phases))
+
+
+@pytest.mark.parametrize("alpha", [0.05, 0.10, 0.20, 0.50, 0.55, 0.80, 0.95])
+@pytest.mark.parametrize("n", [19, 20, 100, 101])
+def test_aci_exact_order_statistic_across_alpha_range(alpha, n):
+    # Values 1..n make the 1-indexed order statistic equal to its value.
+    cal = np.arange(1.0, n + 1.0)[:, None, None]
+    test = np.ones((5, 1, 1))
+    hw, diag = adaptive_conformal_quantiles(
+        cal, test, np.arange(5), horizon=1, alpha=alpha, gamma=0.0, return_diagnostics=True
+    )
+    expected_rank = int(np.ceil((n + 1) * (1.0 - alpha)))
+    expected_val = float(min(expected_rank, n))
+    np.testing.assert_array_equal(hw, np.full((5, 1, 1), expected_val))
+    assert diag["n_capped"] == (5 if expected_rank > n else 0)
+    if alpha <= 0.5:
+        flat = FlatConformal(alpha)
+        flat.fit(cal)
+        np.testing.assert_array_equal(hw[0], flat.quantile_)
+
+
+def test_aci_clipping_prevents_integral_windup_and_zero_width_at_one():
+    cal = np.arange(1.0, 21.0)[:, None, None]  # n=20
+    # First 40 origins miss heavily (test=100), then 5 origins cover (test=0).
+    test = np.r_[np.full(40, 100.0), np.zeros(5)][:, None, None]
+    origins = np.arange(len(test))
+    hw_clip, diag_clip = adaptive_conformal_quantiles(
+        cal, test, origins, horizon=1, alpha=0.1, gamma=0.05, clip_alpha=True, return_diagnostics=True
+    )
+    hw_unclip, diag_unclip = adaptive_conformal_quantiles(
+        cal, test, origins, horizon=1, alpha=0.1, gamma=0.05, clip_alpha=False, return_diagnostics=True
+    )
+    assert diag_clip["level_min"] == 0.0
+    assert diag_clip["n_clipped_low"] > 0
+    assert diag_unclip["level_min"] < -1.0
+    # After 40 misses + 2 covered steps, clipped alpha_t = 0.0 + 2*0.005 = 0.01 (rank = ceil(21*0.99)=21, capped),
+    # and by 5 covered steps alpha_t = 0.025 (rank = ceil(21*0.975)=21) -- use gamma=0.1 to unwind in 1 step:
+    hw_fast_clip, _ = adaptive_conformal_quantiles(
+        cal, test, origins, horizon=1, alpha=0.1, gamma=0.5, clip_alpha=True
+    )
+    hw_fast_unclip, _ = adaptive_conformal_quantiles(
+        cal, test, origins, horizon=1, alpha=0.1, gamma=0.5, clip_alpha=False
+    )
+    # Clipped recovers below cap (20.0) immediately once covered; unclipped stays wound up at 20.0.
+    assert hw_fast_clip[-1, 0, 0] < 20.0
+    assert hw_fast_unclip[-1, 0, 0] == 20.0
+
+    # When all origins cover with large gamma, alpha_t clips to 1.0 and yields 0.0 half-width.
+    hw_hi, diag_hi = adaptive_conformal_quantiles(
+        cal, np.zeros((15, 1, 1)), np.arange(15), horizon=1, alpha=0.5, gamma=0.2, clip_alpha=True, return_diagnostics=True
+    )
+    assert diag_hi["level_max"] == 1.0
+    assert diag_hi["n_clipped_high"] > 0
+    assert diag_hi["n_zero_width"] > 0
+    assert hw_hi[-1, 0, 0] == 0.0
+
+
+def test_diagnostics_stepwise_nmi_avoids_multiday_horizon_pooling():
+    # Period P = 3, horizon H = 6 (= 2 full periods). Residual at step h depends strictly on (phase + h) % 3,
+    # so averaging over H=6 steps cancels diurnal variance completely while h=1 and step-mean preserve it.
+    period, horizon = 3, 6
+    n_cal, n_test = 600, 300
+    cal_phases = np.arange(n_cal) % period
+    test_phases = np.arange(n_test) % period
+    phase_amp = np.array([1.0, 5.0, 10.0])
+
+    def make_res(ph):
+        idx = (ph[:, None] + np.arange(horizon)[None, :]) % period
+        return phase_amp[idx][:, :, None]
+
+    cal_res = make_res(cal_phases)
+    test_res = make_res(test_phases)
+    # States encode phase directly so K-means recovers the three phase groups cleanly.
+    cal_states = np.column_stack([np.sin(2 * np.pi * cal_phases / period), np.cos(2 * np.pi * cal_phases / period)]).astype("float32")
+    test_states = np.column_stack([np.sin(2 * np.pi * test_phases / period), np.cos(2 * np.pi * test_phases / period)]).astype("float32")
+    fitted = fit_methods(cal_res, cal_states, cal_phases, 0.1, 3, 42, 1, period)
+    diag = diagnostics(fitted, cal_states, cal_res, cal_phases, test_states, test_res, test_phases)
+    # Origin-mean pooling washes out diurnal amplitude (constant mean across all origins => NMI = 0).
+    assert diag["origin_mean_resid_nmi"] == pytest.approx(0.0, abs=1e-12)
+    assert diag["cluster_residual_regime_nmi"] == diag["origin_mean_resid_nmi"]
+    # Step-aligned metrics retain full diurnal residual-regime alignment (NMI = 1.0).
+    assert diag["first_step_resid_nmi"] == pytest.approx(1.0, abs=1e-12)
+    assert diag["mean_step_resid_nmi"] == pytest.approx(1.0, abs=1e-12)
+    assert diag["phase_first_step_resid_nmi"] == pytest.approx(1.0, abs=1e-12)
+    # Conditioned on exact phase, clusters carry zero extra residual information.
+    assert diag["cond_phase_resid_mi_norm"] == pytest.approx(0.0, abs=1e-12)

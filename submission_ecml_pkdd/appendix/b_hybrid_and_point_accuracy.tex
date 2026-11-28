@@ -1,0 +1,70 @@
+\section{Hybrid model, point accuracy, and Solar baseline supplement}
+\label{sec:point}
+Point-forecast accuracy is separate from interval calibration: an advantage on one metric does
+not imply an advantage on the other. \Cref{tab:point} reports test MSE (mean and standard
+deviation over three seeds) across the historical grid under RevIN. CISSN achieved the lowest
+MSE in \CissnBestCells{} of the \PointCells{} graded cells with comparators and trailed DLinear
+in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} (median ratio \CissnOverDlinearMedian,
+range \CissnOverDlinearMin--\CissnOverDlinearMax), beating DLinear only on \CissnBeatsDlinearCells{}
+Weather horizons where PatchTST-lite was best. On ECL daily origins, CISSN had higher MSE than
+DLinear (\EclMseCissnLong{} vs.\ \EclMseDlinearLong{} at $H=336$, ratio
+\EclCissnOverDlinearLong{}) and PatchTST-lite (\EclMsePatchtstLong{}, ratio
+\EclCissnOverPatchtstLong{}), with the same ordering at $H=96$ (ratios
+\EclCissnOverDlinearShort{} and \EclCissnOverPatchtstShort{}). MC-Dropout and the deep ensemble
+tracked CISSN closely because they share its backbone. DLinear uses a moving-average kernel of
+size 25, and PatchTST-lite is a channel-independent pre-norm Transformer encoder (3 layers,
+$d_{\mathrm{model}}=64$, 8 heads, feedforward width 256, patch length 16, stride 8, dropout
+0.05, no positional embeddings, and a flattened linear head). DeepState-lite has no RevIN
+variant and appears without RevIN in \cref{app:deepstate}.
+
+Across the \PrimaryOrigins{} ECL test origins, centred CISSN forecasts needed rank
+\RankCissnCentered{} to retain 99\% of their energy, whereas hybrid forecasts needed rank
+\RankHybridCentered{}. The targets required rank \RankTrueCentered{}, near the ceiling imposed
+by \PrimaryOrigins{} origins, reflecting sample size as much as intrinsic dimension; the gap
+between CISSN and the hybrid is consistent with a bottleneck in the trajectories a
+five-dimensional state can express.
+
+\begin{table}[!htbp]
+\centering
+\caption{Historical test MSE, mean (standard deviation) over three seeds under RevIN. Bold:
+lowest mean in each row. $^\dagger$Shares the CISSN backbone. $^\S$Development dataset, no
+claim.}
+\label{tab:point}
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/tab_point}}
+\end{table}
+
+\Cref{tab:hybrid} reports the prespecified ECL ($H=336$) test of the hybrid model against its
+own frozen DLinear base on identical origins, after checkpoint reloads that reproduced stored
+forecasts within \HybridMaxDrift{} (Drift, maximum absolute difference). The hybrid outperformed
+its base on \HybridSeedsBetter{} of 3 seeds, raising MSE by \rel{\HybridMeanRatio} on average
+with a worst-channel degradation of \rel{\HybridWorstFeature}: the validation gain that
+selected it on ETTh1 (\rel{\SelHybridAnchored}) did not transfer to ECL. Component ablations of
+CISSN ran in the unnormalised no-RevIN grid (\cref{app:ablation}) and support no claim about
+the RevIN results.
+
+\begin{table}[!htbp]
+\centering
+\caption{Hybrid model against its frozen DLinear base on ECL ($H=336$, no RevIN). Change is
+relative MSE change (positive means hybrid is worse); Drift is maximum absolute reload
+difference.}
+\label{tab:hybrid}
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/tab_hybrid}}
+\end{table}
+
+\Cref{tab:solar_baselines} collects the descriptive Solar baseline supplement summarised in
+\mainsec{5.6}. Intervals come from each forecaster's stored full-calibration arrays at $\alpha=0.1$
+without CISSN state conditioning and cannot be compared directly with paired flat CP.
+
+\begin{table}[!htbp]
+\centering
+\caption{Descriptive Solar baseline supplement: means over \SolarBaselineSeeds{} seeds (sample
+SD in parentheses for MSE), trained on an RTX~5080 Laptop GPU under RevIN. Intervals use each
+forecaster's stored full-calibration split at $\alpha=0.1$ (nominal cellwise coverage
+\SolarBaselineNominalCoverage). Errors, width, and Winkler score use per-channel
+training-standardised units; seed SD is not a confidence interval.}
+\label{tab:solar_baselines}
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/tab_solar_baselines}}
+\end{table}
