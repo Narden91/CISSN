@@ -1,0 +1,140 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
+\usepackage{url}
+\usepackage{amsmath,amssymb,booktabs,graphicx,csquotes}
+\usepackage[capitalise,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\input{generated/numbers}
+\input{generated/strengthening_numbers}
+\input{generated/cluster_numbers}
+\input{generated/origin_numbers}
+\input{generated/solar_baseline_numbers}
+\input{generated/phase6_numbers}
+\newcommand{\rel}[1]{$#1\%$}
+\title{Supplementary Material:\\Learned Forecast States and Calendar Phase in Cellwise Marginal Conformal Intervals}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+
+This standalone document supplements the main manuscript by providing complete per-calibrator
+tables across $\alpha\in\{0.05,0.10,0.20\}$, paired differences in absolute units,
+per-horizon-step coverage quantiles, and seven full-page diagnostic figure sheets. Every test
+split reported here was scored previously, so all follow-up comparisons are descriptive.
+Coverage error denotes absolute deviation from $1-\alpha$, and ACI denotes the capped,
+delayed-feedback implementation ($\gamma=0.005$).
+
+\section{Complete follow-up metrics across \texorpdfstring{$\alpha\in\{0.05,0.10,0.20\}$}{alpha in \{0.05, 0.10, 0.20\}}}
+\label{sec:supp_alpha}
+Tables below report cellwise marginal coverage, coverage error, mean width, Winkler score, and
+miss cost for all nine calibrators on ECL and Solar (stride 23 and stride 25) followed by the
+exposed datasets (ETTh2, Exchange, and Weather at stride 1), first at $\alpha=0.1$ and then
+across $\alpha\in\{0.05,0.10,0.20\}$.
+
+\begingroup\scriptsize\renewcommand{\arraystretch}{0.84}
+\input{tables/tab_cluster_main}
+\input{tables/tab_strengthening_main}
+\endgroup
+\begingroup\tiny\renewcommand{\arraystretch}{0.88}
+\input{tables/tab_cluster_alpha}
+\input{tables/tab_strengthening_alpha}
+\endgroup
+
+\clearpage
+\section{Paired differences in absolute units and additional intervals}
+\label{sec:supp_ci}
+Tables below list paired differences (cluster SCCP minus each comparator) in absolute units for
+coverage, width, Winkler score, and miss cost with 95\% moving-block bootstrap intervals and
+effective block counts at $\alpha=0.1$, followed by additional nested and ratio-of-means
+paired intervals.
+
+\begingroup\tiny\renewcommand{\arraystretch}{0.88}
+\input{tables/tab_cluster_ci}
+\input{tables/tab_strengthening_ci}
+\endgroup
+\begingroup\scriptsize\renewcommand{\arraystretch}{0.86}
+\input{tables/tab_cluster_additional_ci}
+\input{tables/tab_strengthening_additional_ci}
+\endgroup
+
+\clearpage
+\section{Per-horizon-step coverage quantiles}
+\label{sec:supp_horizon}
+Tables below summarise the distribution of cellwise coverage across forecast horizon steps
+$h\in\{1,\dots,H\}$ (minimum, 5th percentile, and median) for each calibrator across
+$\alpha\in\{0.05,0.10,0.20\}$.
+
+\begingroup\tiny\renewcommand{\arraystretch}{0.88}
+\input{tables/tab_cluster_horizon_coverage}
+\input{tables/tab_strengthening_horizon_coverage}
+\endgroup
+
+\clearpage
+\section{Additional diagnostic figure sheets}
+\label{sec:supp_figures}
+The seven figure sheets below display coverage--width trade-offs across
+$\alpha\in\{0.05,0.10,0.20\}$, mean phase-wise Winkler differences, cluster--phase alignment on
+the exposed datasets, and absolute paired moving-block confidence intervals.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{figures/cluster_coverage_width.pdf}
+\caption{Coverage and mean width on ECL and Solar across $\alpha\in\{0.05,0.10,0.20\}$,
+identified by marker shape. All points are test summaries rather than settings chosen from
+test coverage.}
+\label{fig:supp_cluster_trade}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_coverage_width.pdf}
+\caption{Coverage and mean width on the exposed datasets across $\alpha\in\{0.05,0.10,0.20\}$.}
+\label{fig:supp_followup_trade}
+\end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/cluster_phase_effects.pdf}
+\caption{Mean Winkler difference (cluster SCCP minus flat CP) by first-target phase on ECL and
+Solar, shown without phase-specific confidence intervals.}
+\label{fig:supp_cluster_phase_eff}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_phase_effects.pdf}
+\caption{Mean Winkler difference (cluster SCCP minus flat CP) by first-target phase on the
+exposed datasets, shown without phase-specific confidence intervals.}
+\label{fig:supp_followup_phase_eff}
+\end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_cluster_phase.pdf}
+\caption{Phase fractions within state clusters on the exposed test splits (seed 42 shown).}
+\label{fig:supp_followup_clusters}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.85\linewidth,height=0.80\textheight,keepaspectratio]{figures/cluster_paired_ci.pdf}
+\caption{Paired mean Winkler differences (cluster SCCP minus comparator) with 95\% moving-block
+intervals on ECL and Solar. Hollow markers indicate fewer than ten bootstrap blocks.}
+\label{fig:supp_cluster_ci}
+\end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.85\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_paired_ci.pdf}
+\caption{Paired mean Winkler differences (cluster SCCP minus comparator) with 95\% moving-block
+intervals on the exposed datasets. Hollow markers indicate fewer than ten bootstrap blocks.}
+\label{fig:supp_followup_ci}
+\end{figure}
+
+\end{document}

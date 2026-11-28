@@ -1,82 +1,61 @@
 \section{Introduction}
 \label{sec:intro}
 
-Forecasts that inform decisions need a statement of uncertainty. Split conformal prediction
-\citep{vovk2005algorithmic,lei2018distribution} wraps any point forecaster: it computes
-residuals on a held-out calibration set and uses their empirical quantile as the interval
-half-width. If calibration and test residuals are exchangeable, the interval covers the target
-with probability at least $1-\alpha$. For multi-step forecasts of many channels, the usual
-variant computes one quantile per horizon step and channel. The interval then has the same
-width at every forecast origin, whether the input window is calm or volatile.
+Forecasts that inform decisions need reliable uncertainty estimates. Split conformal prediction
+(CP) \citep{vovk2005algorithmic,lei2018distribution} wraps any point forecaster by computing
+residuals on a held-out calibration split and setting the interval half-width to their
+empirical quantile. Under exchangeability between calibration and test residuals, the resulting
+interval achieves marginal coverage at least $1-\alpha$. For multi-step multivariate forecasts,
+the standard cellwise construction computes one quantile per horizon step and channel, leaving
+the width identical at every forecast origin regardless of whether the input window is calm or
+volatile.
 
-Two families of methods let the width change with the input. Normalised scores divide the
-residual by a predicted scale \citep{papadopoulos2002inductive,lei2018distribution}, and
-Mondrian, or group-conditional, conformal prediction calibrates one quantile per group of
-inputs \citep{vovk2005algorithmic}. Both need a conditioning variable that is fixed before
-calibration. Exact conditional coverage is not attainable without assumptions
-\citep{barber2021limits}, so the choice of this variable decides how far the intervals can
-adapt. For long-horizon multivariate forecasting, a useful variable summarises the input
-window in a few dimensions and costs nothing extra at test time.
+Two conformal families allow widths to vary across origins: normalised nonconformity scores
+divide each residual by a predicted local scale
+\citep{papadopoulos2002inductive,lei2018distribution}, while Mondrian conformal prediction
+calibrates separate quantiles within input groups \citep{vovk2005algorithmic}. Because
+distribution-free conditional coverage is unattainable in general \citep{barber2021limits},
+the choice of conditioning variable governs how effectively intervals adapt. For long-horizon
+multivariate forecasting, an appealing conditioning variable summarises the input window in a
+few dimensions at negligible test-time cost.
 
-We take this variable from the latent state of a structured state-space forecaster. CISSN
-encodes the input window with a recurrence whose transition is block-diagonal: two decaying
-coordinates, a damped rotation pair, and a fast-decaying coordinate. We call them level-like,
-trend-like, seasonal-like, and residual-like, without the claim that they identify these
-components. On top of the frozen forecaster we fit two state-conditional calibrators. Cluster
-SCCP (state-conditional conformal prediction with clusters) partitions the state space with
-K-means and calibrates one quantile surface per cluster; state-scaled CP regresses the
-residual scale on the state. Both calibrators and a flat split conformal comparator (flat CP)
-use the same calibration residuals of the same trained model, so every comparison among
-calibrators is paired. Our question is whether the learned state contains information that
-improves these post-hoc intervals beyond flat calibration and known seasonal phase.
+We evaluate the five-dimensional latent state of a structured state-space forecaster, CISSN,
+trained with reversible instance normalisation (RevIN) \citep{kim2022reversible} and a
+block-diagonal recurrent transition (\cref{app:model}). On top of the frozen forecaster, we fit
+two state-conditional calibrators: cluster SCCP (state-conditional conformal prediction with
+K-means clusters of the state) and state-scaled CP (ridge regression of log residual scale on
+the state). Both calibrators and a paired flat split conformal baseline (flat CP) use the exact
+same calibration residuals of one frozen model, making every comparison paired. Our question is
+whether this learned state improves cellwise marginal intervals beyond flat CP and known
+calendar phase.
 
-We designed the experiments so that a favourable result is hard to obtain by chance or by
-selection. All selection used validation splits only. Before we scored an untouched dataset,
-we wrote down the primary endpoint, the statistical analysis, and the rule that maps a
-confidence interval to a verbal claim, and we repeated this for a second untouched dataset.
-Forecast windows overlap in time, so the confidence intervals come from a moving-block
-bootstrap over forecast origins. Three further datasets, whose test splits we read in an
-earlier and discarded regime (the exposed datasets), enter as secondary and descriptive
-evidence.
+To guard against post-hoc selection, we made all design choices on validation splits only and
+wrote down the primary endpoint, moving-block bootstrap analysis, and verbal reading rule
+before scoring each untouched confirmatory dataset (ECL, then Solar). Three benchmarks whose
+test splits were inspected once in a discarded no-RevIN grid (ETTh2, Weather, Exchange) serve
+strictly as secondary, descriptive evidence. At $H=336$, cluster SCCP changed flat CP's Winkler
+score by \rel{\PrimaryRel} on ECL (\enquote{\PrimaryReading}: interval below zero, spanning
+$-1\%$) and by \rel{\SolarOneRel} on Solar, while exposed datasets showed mixed signs. Across
+all graded cells, cluster SCCP gained via narrower intervals at lower coverage, and every split
+calibrator under-covered on Solar.
 
-The results depend on the dataset and on the comparator. On ECL, an electricity load dataset,
-cluster SCCP changed the Winkler score at the primary horizon by \rel{\PrimaryRel}, which the
-prespecified rule reads as better than flat CP but within the margin we set for a meaningful
-gain. On Solar, a series with a strong daily cycle, the same calibrator changed it by
-\rel{\SolarOneRel}. On the exposed datasets the sign of the effect varied between cells. Both
-gains came from narrower intervals at lower coverage, not from better coverage on state bins,
-and the Solar intervals covered less than the nominal level.
+Beating flat CP does not reveal what the state encodes: on periodic series, a state tracking
+time of day sharpens intervals just as a calendar partition does. After both confirmatory
+tests, we wrote a dated follow-up protocol and scored two state-free calendar partitions on the
+same frozen residuals: full time of day (Phase) and five equal-arc groups matching cluster
+SCCP's cluster count (Coarse phase). On Solar, Phase (\rel{\ClusterSolarLongPhaseRelFlat}) and
+Coarse phase (\rel{\ClusterSolarLongPhaseCoarseRelFlat}) both scored lower than cluster SCCP.
+On ECL, re-scored across every hour of the day, Coarse phase beat cluster SCCP, Phase was not
+separated from it, and the same ordering held on DLinear and PatchTST-lite residuals.
 
-A gain against flat CP does not show what the state encodes. On a series with a daily cycle, a
-state that tracks the time of day sharpens intervals as a calendar partition would. After the
-two tests, we therefore scored calendar partitions that use no learned state on the same
-residuals, with a design and a reading rule written before these scores existed. On Solar, a
-partition by time of day (Phase) changed the score by \rel{\ClusterSolarLongPhaseRelFlat}, and
-a partition into as many time-of-day groups as cluster SCCP has clusters (Coarse phase)
-changed it by \rel{\ClusterSolarLongPhaseCoarseRelFlat}; both scored lower than cluster SCCP.
-On ECL, re-scored at origins that cover every time of day, Coarse phase scored lower than
-cluster SCCP, and the data did not separate Phase from it. The data therefore do not separate
-the learned state from a calendar partition, and on Solar a calendar partition scored lower.
-
-Our contribution is a matched-control protocol and its negative result, not a better
-calibrator. It has three parts. First, all comparisons share one frozen model's predictions,
-targets, and residuals, and the controls include calendar partitions and a level correction.
-Second, two prespecified tests with written reading rules preceded these controls. Third, we
-report the negative results with the same weight as the positive ones: the calendar controls,
-a scalar state scale that gave no gain, the accuracy cost of the five-state forecaster against
-DLinear, and a hybrid architecture that passed its validation criteria and then failed on ECL.
-The calendar, level, and full-calibration controls are descriptive: we designed them after the
-two tests, and every test split they use was scored before.
-
-Two model components are our own. The CISSN encoder has a block-diagonal transition and a
-disentanglement penalty, and the hybrid adds its state as a zero-initialised correction to a
-frozen DLinear. We reuse the split conformal quantile \citep{lei2018distribution}, normalised
-scores \citep{papadopoulos2002inductive}, Mondrian calibration \citep{vovk2005algorithmic},
-adaptive conformal inference \citep{gibbs2021adaptive}, DLinear \citep{zeng2023transformers},
-the ideas of PatchTST \citep{nie2023time} and DeepState \citep{rangapuram2018deep} in light
-re-implementations, reversible instance normalisation \citep{kim2022reversible}, MC-Dropout
-\citep{gal2016dropout}, deep ensembles \citep{lakshminarayanan2017simple}, the Winkler
-interval score \citep{winkler1972decision,gneiting2007strictly}, and the moving-block
-bootstrap \citep{kunsch1989jackknife}.
+Our contribution is this matched-control protocol and its negative finding, rather than a
+better calibrator. First, every comparison shares one frozen model's residuals, pairing state
+conditioning against calendar partitions and a global width multiplier. Second, two
+prespecified confirmatory tests preceded the follow-up controls, which we label descriptive
+because their test splits were scored previously. Third, we report all negative results with
+equal weight: calendar controls, a null scalar state scale, CISSN's accuracy cost against
+DLinear, and a validation-selected hybrid that failed on ECL. Our own architectural components
+are the CISSN encoder and hybrid correction; all conformal methods, baselines, RevIN, scoring
+rules, and bootstrap estimators follow prior work (\cref{sec:related}).
 
 % ---------------------------------------------------------------------------

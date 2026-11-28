@@ -3,219 +3,143 @@
 
 \subsection{Datasets and evidence roles}
 \label{sec:datasets}
-\Cref{tab:datasets} lists the datasets: ECL (electricity load), Solar (solar power), ETTh1 and
-ETTh2 (electricity transformer temperature), Weather, and Exchange (exchange rates), with their
-split sizes in windows at $H=336$. Each dataset has a role that we fixed before its runs,
-according to which test splits we had already seen. ETTh1 was the development dataset; we read
-its test split many times, and it supports no claim. ETTh2, Weather, and Exchange had their
-test splits read once, for a grid without RevIN that we discarded; we call them the exposed
-datasets. Their RevIN grid ran before the prespecification, but we did not read its summary
-results before writing it. ECL was never scored before its confirmatory runs. Solar is the
-second confirmatory dataset; we chose it after the ECL result (\cref{sec:deviations}) and
-scored none of its test windows before its confirmatory runs.
+\Cref{tab:datasets} summarises the six benchmarks and split sizes at $H=336$: ECL (electricity
+load), Solar (solar power), ETTh1 and ETTh2 (electricity transformer temperature), Weather, and
+Exchange (exchange rates). We fixed each dataset's evidence role prior to its runs based on
+prior test-split exposure. ETTh1 was the development benchmark and supports no claim. ETTh2,
+Weather, and Exchange had their test splits inspected once in a discarded grid without RevIN;
+we label them the \emph{exposed} datasets and treat their RevIN results (computed before
+prespecification but left unread until afterwards) as descriptive. ECL was untouched before its
+confirmatory test. We selected Solar as a second untouched confirmatory dataset after observing
+the ECL result (\cref{sec:deviations}).
 
-Splits are chronological. The validation and test row ranges follow the standard
-long-horizon setup, and the calibration split is the end of the training window. Channels are
-standardised with statistics of the training rows that precede the calibration split, so all
-errors and scores in this paper are in standardised units. Because the standardisation differs
-from the standard setup, our errors are not directly comparable with published numbers.
-
-Three properties of this construction bear on the interval results. The first $L=96$
-calibration windows take their input from rows the model trained on, although their targets
-are disjoint from training. Consecutive windows overlap, so each target row enters up to $H$
-calibration residuals, and the effective sample size behind each quantile is far below the
-number of windows. Finally, the hybrid model early-stops on the validation split in both of
-its training stages, so its validation loss is an optimistic estimate of its test loss.
+All splits are chronological, with validation and test ranges following standard long-horizon
+conventions and calibration taken from the final 20\% of training. We standardise each channel
+using training rows preceding the calibration split, so all errors and Winkler scores are in
+standardised units and are not directly comparable with published numbers standardised over the
+full training window. Three structural properties affect interval inference: the first $L=96$
+calibration windows draw inputs from trained rows (though targets remain disjoint), overlapping
+windows place each target row into up to $H$ residuals and sharply reduce effective sample
+size, and two-stage validation early stopping makes the hybrid's validation loss optimistic.
 
 \begin{table}[t]
 \centering
 \caption{Datasets, evidence roles, and split sizes in windows at $H=336$.}
 \label{tab:datasets}
-\small
+\footnotesize
+\renewcommand{\arraystretch}{0.90}
 \input{tables/tab_datasets}
 \end{table}
 
 \subsection{Training, selection, and baselines}
 \label{sec:selection}
-All CISSN runs used Adam with learning rate $10^{-3}$, a cosine schedule, batch size 128,
-dropout 0.05, gradient clipping at 1.0, at most 20 epochs, and early stopping with patience 5
-on the validation loss; the best validation checkpoint was restored before calibration. Each
-cell ran with seeds 42, 123, and 456. The horizons were $\{24,96,192,336,720\}$ for ETTh1 and
-ETTh2, $\{96,192,336,720\}$ for Weather and Exchange, and $\{96,336\}$ for ECL and Solar.
-Training and calibration used every window. The test split was scored at every 24th origin on
-ECL (one origin per day, equal to the seasonal period) and at every 25th origin on Solar. We
-implemented all models in Python 3.12 with PyTorch 2.11 (CUDA 12.8) and NumPy 2.3, used
-scikit-learn 1.8 for K-means and SciPy 1.17 for the Wilcoxon test, and trained on two GPU
-machines (\cref{app:provenance}).
+All CISSN models trained with Adam (learning rate $10^{-3}$, cosine schedule), batch size 128,
+dropout $0.05$, gradient clipping $1.0$, at most 20 epochs, and validation early stopping
+(patience 5), restoring the best validation checkpoint before calibration (software stack and
+hardware in \cref{app:provenance}). Each cell ran three seeds ($42,123,456$) across horizons
+$\{24,96,192,336,720\}$ (ETTh1, ETTh2), $\{96,192,336,720\}$ (Weather, Exchange), and
+$\{96,336\}$ (ECL, Solar). Training and calibration used every window; confirmatory test splits
+used stride 24 on ECL (daily period) and stride 25 on Solar. On ETTh2 ($H=336$, exposed split
+checked after ECL), cluster SCCP varied from \rel{\PhaseEttTwoMinLong} to
+\rel{\PhaseEttTwoMaxLong} across the 24 hourly phases (\rel{\PhaseEttTwoAllLong} overall vs.\
+\rel{\PhaseEttTwoZeroLong} at phase 0), motivating Solar's stride 25 (coprime with period 144)
+to cover every time of day.
 
-The stride matters because a stride equal to the daily period fixes the time of day of every
-test origin, while the calibration windows cover every time of day. On ETTh2 at $H=336$, the
-effect of cluster SCCP depends on that phase, from \rel{\PhaseEttTwoMinLong} to
-\rel{\PhaseEttTwoMaxLong} across the 24 phases (\rel{\PhaseEttTwoAllLong} over all phases and
-\rel{\PhaseEttTwoZeroLong} at phase 0 alone). We ran this analysis after the ECL result, on an
-exposed split. For Solar we therefore chose a stride that shares no factor with the daily
-period of 144 steps, so the test origins cycle through every time of day. The ECL stride was
-fixed before this analysis and fixes one phase.
+Three design choices were fixed strictly on validation splits using prior written rules: (i)
+per-cell state-scaled CP needed to beat both flat CP and cluster SCCP on $\ge 2/3$ seeds on
+ETTh1 ($H=336$), but won on \SelScaleWins{} with all three within \SelScaleSpread\%, keeping
+cluster SCCP primary and scalar state-scaled CP secondary; (ii) RevIN was adopted globally
+after matching or improving validation MSE and coverage on ETTh2 and Weather ($H=336$;
+\cref{app:provenance}); and (iii) the anchored-dynamics hybrid met all four validation criteria
+on ETTh1 against its frozen DLinear base (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{}
+seeds; \cref{app:provenance}).
 
-We made three choices on validation splits only, each with a rule written before the runs.
-For the conditioning method, state-scaled CP with the per-cell geometry would replace cluster
-SCCP as the primary calibrator only if it beat both flat CP and cluster SCCP in Winkler score
-on at least two of three seeds (ETTh1, $H=336$). It did so on \SelScaleWins{}, and the three
-calibrators lay within \SelScaleSpread\% of each other, so cluster SCCP stayed primary and
-the secondary calibrator kept the scalar geometry. RevIN would become the regime for all
-models only if, on both ETTh2 and Weather at $H=336$, its mean validation MSE was not higher
-and its mean validation coverage not lower than without it. Validation MSE was
-\SelValMseEttTwoRevin{} against \SelValMseEttTwoPlain{} on ETTh2 and \SelValMseWeatherRevin{}
-against \SelValMseWeatherPlain{} on Weather, and coverage was \SelCovEttTwoRevin{} against
-\SelCovEttTwoPlain{} and \SelCovWeatherRevin{} against \SelCovWeatherPlain, so RevIN was
-selected. A hybrid variant would be promoted only if it improved validation MSE over its own
-frozen DLinear base by at least 1\% on average and on at least two of three seeds, by no less
-than $-2\%$ on any seed, and with no channel worse by more than 5\%. Anchored dynamics met all
-four criteria (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} seeds); the alternatives
-reached \rel{\SelHybridLegacy} and \rel{\SelHybridAnchoredRevin}.
+Point baselines are DLinear \citep{zeng2023transformers}, channel-independent PatchTST-lite
+\citep{nie2023time}, and GRU-based DeepState-lite \citep{rangapuram2018deep}; MC-Dropout
+\citep{gal2016dropout} and a three-member deep ensemble \citep{lakshminarayanan2017simple}
+reuse the CISSN backbone as uncertainty ablations (the ensemble uses $3\times$ training
+budget). All baselines except DeepState-lite (\cref{app:deepstate}) ran with RevIN; ECL
+baselines shared CISSN's daily origins, and a descriptive Solar supplement trained DLinear and
+PatchTST-lite with RevIN on stride 25 (\cref{sec:strong_forecaster},
+\cref{tab:solar_baselines}). Baseline intervals use full calibration and are not paired with
+flat CP.
 
-The point baselines are DLinear \citep{zeng2023transformers}, a channel-independent PatchTST
-re-implementation \citep{nie2023time} (PatchTST-lite), and a GRU encoder with a linear
-structured observation model in the spirit of DeepState \citep{rangapuram2018deep}
-(DeepState-lite). MC-Dropout \citep{gal2016dropout} and a three-member deep ensemble
-\citep{lakshminarayanan2017simple} use the CISSN encoder and head, so they are
-uncertainty-method ablations on the CISSN backbone and not independent architectures; the
-ensemble receives about three times the training budget of one model. DLinear, PatchTST-lite,
-MC-Dropout, and the ensemble ran with RevIN. DeepState-lite has no RevIN variant and is
-reported separately in \cref{app:deepstate}. On ECL the baselines ran on the same daily
-origins as CISSN. A later descriptive supplement trained DLinear and PatchTST-lite on Solar
-with RevIN, at $H\in\{96,336\}$ and the same three seeds, and scored every 25th origin
-(\cref{tab:solar_baselines}). All baseline intervals are conformalised on
-the full calibration split, a different estimator from the paired flat CP of
-\cref{sec:calibrators}, so we do not compare baseline intervals with the paired calibrators.
-
-\subsection{Prespecified analysis}
+\subsection{Prespecified confirmatory analysis}
 \label{sec:analysis}
-The ECL prespecification fixes one primary endpoint: on ECL at $H=336$, the per-origin Winkler
-score of cluster SCCP minus that of flat CP. For each origin, the score is first averaged over
-the three seeds, which share test origins; the difference is then averaged over origins and
-divided by the mean flat-CP score, held fixed across bootstrap draws.
-The ratio-of-means sensitivity analysis instead resamples both means together and
-is reported separately from this prespecified estimator.
-The 95\% confidence interval is a percentile moving-block
-bootstrap over origins with block length $\lceil H/\text{stride}\rceil$ origins (14 at the
-primary endpoint), 5000 resamples, and seed 0. With $[L,U]$ the interval of the relative
-effect, the reading rule assigns exactly one outcome, checked in order: better beyond the
-margin if $U<-1\%$; better within the margin if $U<0$; worse if $L>0$; no material difference
-if $[L,U]\subset[-1\%,1\%]$; otherwise inconclusive. The 1\% margin is a practical threshold,
-not the result of a power calculation.
+The ECL prespecification fixes one primary endpoint at $H=336$: the per-origin Winkler
+difference of cluster SCCP minus flat CP. We average each origin's score across the three seeds
+first, average the paired difference across origins, and divide by the mean flat CP score (held
+fixed across bootstrap draws; a ratio-of-means sensitivity analysis resampling both means
+jointly appears in \cref{app:secondary}). The 95\% percentile moving-block bootstrap over
+origins uses block length $\lceil H/\text{stride}\rceil$ (\PrimaryBlock{} origins on ECL), 5000
+resamples, and seed 0. Given relative interval $[L,U]$, the reading rule assigns the first
+matching label: \emph{better, beyond the margin} if $U<-1\%$; \emph{better, within the margin}
+if $U<0$; \emph{worse} if $L>0$; \emph{no material difference} if $[L,U]\subset[-1\%,1\%]$;
+otherwise \emph{inconclusive}. The 1\% margin is a practical threshold rather than a power
+target.
 
-A second prespecification fixes the same statistic on Solar at $H=336$ for two endpoints: E1,
-cluster SCCP against flat CP, and E2, per-cell state-scaled CP against flat CP. The two
-endpoints test one claim, so we read them with Holm's step-down procedure. Both first get a
-97.5\% interval. An endpoint whose upper bound is below zero is read at that level, and the
-other endpoint is then read at 95\%; if neither upper bound is below zero, both are read at
-97.5\%. The reading rule and the margin are those of the ECL endpoint. Test origins are every
-25th window (\SolarOrigins{} origins in blocks of \SolarBlock{}, so \SolarBlocks{} blocks).
+The Solar prespecification applies the same statistic at $H=336$ (\SolarOrigins{} stride-25
+origins, blocks of \SolarBlock{}, \SolarBlocks{} blocks) to two endpoints under Holm's
+step-down procedure: E1 (cluster SCCP vs.\ flat CP) and E2 (per-cell state-scaled CP vs.\ flat
+CP). Both endpoints are first evaluated with 97.5\% intervals; if both have $U<0$, both are
+read at 97.5\%, whereas if exactly one has $U<0$, the remaining endpoint is read at 95\% (if
+neither passes, both stay at 97.5\%).
 
-The secondary analyses are descriptive: the same statistic on ECL and Solar at $H=96$; the
-same statistic per cell on the 13 exposed cells, with a two-sided Wilcoxon signed-rank test
-over cell means; marginal coverage per cell with a block-bootstrap interval, where a coverage
-claim is allowed only if that interval lies inside $[0.87,0.93]$; coverage on five bins of the state norm
-whose edges are fit on $\mathcal{D}_{\mathrm{fit}}$ and shared by all calibrators; the effect
-on Solar in six time-of-day bins; and the comparison with ACI. Horizons within a dataset
-share data, so the 13 exposed cells carry closer to three independent units than to
-thirteen. With three seeds, per-cell counts of seeds won have a false-positive rate near one
-half under no effect, so we report them as description only.
+Six descriptive secondary analyses complement these confirmatory tests: (i) the same Winkler
+statistic on ECL and Solar at $H=96$ and across the 13 exposed cells, summarised by a two-sided
+Wilcoxon signed-rank test over cell means; (ii) cellwise marginal coverage with block-bootstrap
+intervals, permitting a coverage claim only when the interval lies inside $[0.87,0.93]$; and
+(iii) coverage across five state-norm bins fitted on $\mathcal{D}_{\mathrm{fit}}$, six
+four-hour time-of-day bins on Solar, and the ACI comparison. Because horizons within a dataset
+share rows, the 13 exposed cells represent closer to three independent units than thirteen;
+likewise, three-seed win counts carry a high null false-positive rate and are purely
+descriptive.
 
 \subsection{Follow-up controls and reading rule}
 \label{sec:followupdesign}
-After both confirmatory analyses, we designed the calendar and level controls of
-\cref{sec:calibrators}. When we fixed the design and the rule below, we had read the
-confirmatory ECL and Solar scores and a first follow-up on the exposed datasets with
-Phase, full-calibration flat CP, and ACI. No calendar or level control had been
-scored on ECL or Solar. The design diagnostics used training rows, calibration residuals, and
-saved run times only. The Solar prespecification document holds the dated design, and the
-scoring ran from version-controlled code.
+After both confirmatory analyses (having read ECL, Solar, and an initial exposed-dataset pass
+with Phase, full-calibration flat CP, and ACI), we wrote a dated follow-up protocol inside the
+Solar prespecification document before scoring any calendar or level control on ECL or Solar;
+control design diagnostics used training rows, calibration residuals, and run times only. The
+follow-up reloads frozen checkpoints without retraining and scores all nine calibrators
+(\cref{sec:calibrators}) at $\alpha\in\{0.05,0.10,0.20\}$ and $H\in\{96,336\}$ across three
+seeds. Solar keeps its \ClusterSolarLongOrigins{} confirmatory origins, exposed datasets keep
+stride 1, and ECL switches to stride 23 (\ClusterEclLongOrigins{} origins in
+\ClusterEclLongBlocks{} blocks at $H=336$, sharing \ClusterEclLongReproOrigins{} confirmatory
+origins) to span all 24 phases. On ECL, it also scores DLinear and PatchTST-lite residuals
+paired with same-seed CISSN cluster labels.
 
-The follow-up reloads the frozen models and trains nothing. It scores flat CP,
-full-calibration flat CP, Flat scaled, Phase, Coarse phase, cluster SCCP, the two crossed
-partitions, and ACI, at $\alpha\in\{0.05,0.10,0.20\}$ and $H\in\{96,336\}$ with the
-three seeds. Solar keeps the \ClusterSolarLongOrigins{} test origins of its confirmatory test
-at $H=336$. ECL is scored at every 23rd origin. This stride shares no factor with the daily
-period, so the origins cover all 24 phases: \ClusterEclLongOrigins{} origins at $H=336$ in
-\ClusterEclLongBlocks{} blocks. Only \ClusterEclLongReproOrigins{} of them belong to the
-confirmatory test, so the ECL follow-up estimates differ from the confirmatory ones. The
-exposed datasets keep every test origin. On ECL the follow-up also scores the residuals of the
-DLinear and PatchTST-lite runs. Their cluster labels come from the CISSN encoder of the same
-seed, so only the forecaster changes.
-
-The reading rule applies to ECL and Solar at $H=336$ and $\alpha=0.1$, each dataset on its
-own. Each comparison is the paired Winkler difference, cluster SCCP minus control, averaged
-over seeds per origin, with a 95\% moving-block bootstrap interval $[L,U]$ (blocks of
-$\lceil H/\text{stride}\rceil$ origins, 5000 resamples, seed 0). The calendar controls are
-Phase and Coarse phase. Outcome A, not separated from a calendar partition (a
-\enquote{clock} in the dated rule), holds if
-$U\ge 0$ for a calendar control; if $L>0$ for that control, the calendar partition gave a
-lower score. Outcome C, not separated from a change of level, holds if $U<0$ for both
-calendar controls and $U\ge 0$ for Flat scaled. Outcome B holds if $U<0$ for all three
-controls. If cluster SCCP then covers more than one percentage point less than any of them,
-the statement carries the words \enquote{with lower coverage}. Outcome B needs every
-comparison to pass, so it needs no multiplicity correction. Only outcome B allows the
-statement that cluster SCCP scored lower than a calendar partition and a change of level, and
-no outcome allows the statement that the state is needed. The nested
-difference, Coarse phase+State minus Coarse phase, is reported as description and is not part
-of the rule. All other follow-up comparisons are descriptive: the other $\alpha$ values,
-$H=96$, the exposed datasets, and the DLinear and PatchTST-lite residuals. Relative follow-up
-values divide the mean paired difference by the mean score of the control. Every follow-up
-result uses a test split that was scored before, and the rule has no error-rate guarantee.
+The follow-up reading rule applies separately to ECL and Solar (CISSN, $H=336$, $\alpha=0.1$)
+using paired Winkler differences of cluster SCCP minus each control (relative to the control's
+mean) and the bootstrap of \cref{sec:analysis}. Against Phase, Coarse phase, and Flat scaled:
+\emph{Outcome A} (not separated from a calendar partition, or \enquote{clock}) holds if
+$U\ge 0$ for either calendar control ($L>0$ means the calendar partition scored lower);
+\emph{Outcome C} holds if $U<0$ for both calendar controls but $U\ge 0$ for Flat scaled;
+\emph{Outcome B} requires $U<0$ for all three (needing no multiplicity correction), adding
+\enquote{with lower coverage} if cluster SCCP covers $>1$ percentage point less than any
+control. Only Outcome B permits claiming cluster SCCP beat both calendar controls and a level
+change, and no outcome shows the state is necessary. Every other comparison (nested Coarse
+phase+State minus Coarse phase, $\alpha\in\{0.05,0.20\}$, $H=96$, exposed datasets,
+DLinear/PatchTST-lite residuals) is descriptive; because every split was scored previously, the
+rule carries no error-rate guarantee.
 
 \subsection{Deviations and reproducibility}
 \label{sec:deviations}
-The first ECL runs suffered from a software fault in the encoder, which returned a wrong state
-when a batch held a single window, as happens in the strided test pass. We found the fault
-when reloaded hybrid checkpoints did not reproduce the saved forecasts (largest difference
-2.53 standardised units); this check reports no interval or point metric. After the fix, we
-repeated all nine ECL runs with unchanged settings and did not analyse the first runs. The
-same fault affected twelve baseline runs (MC-Dropout and the ensemble on ETTh1 and ETTh2 at
-$H=192$, where the data leave a final batch of one window). We excluded them and, after the
-fix, reran them with unchanged settings together with the ECL baselines and the Solar runs.
-Before the ECL analysis we saw the cluster and flat Winkler scores of one ECL seed at $H=336$
-and the hybrid summary.
-
-We chose the second confirmatory dataset after the ECL result. A first draft of its
-prespecification named Traffic. Before any run on either dataset, we replaced Traffic with
-Solar and changed the test-origin stride, for two reasons: Traffic gave fewer than ten
-bootstrap blocks at $H=336$, and the ETTh2 phase analysis of \cref{sec:selection} showed that
-the effect depends on the time of day of the test origin. That analysis used exposed test data
-and informed the Solar design, not an endpoint. Before the Solar analysis we ran a one-epoch
-trial on Solar that scores only the validation split, to check that the per-cell calibrator
-runs; we read whether it completed and whether its outputs were finite, but no validation
-metric. We also read the share of zero entries and the number of constant channels on the
-first 70\% of the Solar rows. ACI was added after the ECL result and is descriptive. The
-prespecification documents record the ECL deviations and the replacement of the Traffic draft
-with dates.
-
-Each run stored its configuration, software environment, training history, and metrics.
-Confirmatory runs could start only from unmodified, version-controlled code, and their outputs
-could not be overwritten. The run groups used different code versions. Apart from the encoder
-fix, these versions differ by additions that leave the computation unchanged: test-origin
-subsampling, additional outputs, and ACI. The fault affected only compiled execution, which
-the runs on machine A did not use. Per-origin scores reproduce the stored Winkler scores for
-all \NPerOriginChecks{} run--calibrator pairs, and the primary endpoint recomputed on a second
-machine matched exactly. Re-scoring the saved checkpoints for the ACI analysis reproduced the
-stored flat-CP scores to a relative difference of at most \AciMaxDrift{}. Runs on the two
-machines differ beyond floating-point noise under the same seed, so determinism holds within
-one machine only: two Weather runs at $H=192$ (seeds 42 and 456) that ran on both with
-identical code gave cluster SCCP Winkler scores 1.3\% and 1.7\% apart. We kept the copies from
-the first complete launch and moved the others out of the analysis before computing any
-result.
-
-The follow-up of \cref{sec:followupdesign} reloaded the frozen models on a GPU for the exposed
-datasets and on CPU for ECL and Solar. Where its origins match the stored runs, it reproduced
-the stored per-origin scores of cluster SCCP and flat CP: exactly on the exposed
-datasets, and within a relative difference of \ClusterReproScoreDrift{} for width and Winkler
-score on ECL and Solar. Coverage per origin there differed by at most one target cell (largest
-relative difference \ClusterReproCoverageDrift), which is consistent with a single-precision
-interval boundary that moves across one target on a different device. On Solar this coverage
-difference exceeds our original relative tolerance of $10^{-4}$, so before the final ECL and Solar
-scoring we added a tolerance of one cell per origin for coverage only. The check covers every Solar origin and
-the shared ECL origins (\ClusterEclLongReproOrigins{} at $H=336$ and
-\ClusterEclShortReproOrigins{} at $H=96$).
+Four deviations and reproducibility checks are detailed in \cref{app:provenance}. First, an
+early compiled-execution fault returned wrong encoder states on single-window batches; caught
+via hybrid reload drift before analysis, it prompted clean reruns of all nine ECL runs and
+twelve affected baseline runs (one ECL seed and the hybrid summary were seen before analysis).
+Second, before running either dataset, we replaced Traffic with Solar at stride 25 because
+Traffic left $<10$ blocks at $H=336$ and our post-ECL ETTh2 check showed stride-phase
+dependence; we also checked Solar training zero-shares and ran a finiteness-only one-epoch
+validation smoke check. Third, confirmatory runs used clean version-controlled code with
+immutable outputs: per-origin scores reproduced stored Winkler values across all
+\NPerOriginChecks{} run--calibrator pairs, ACI reloads matched flat CP within \AciMaxDrift{},
+and follow-up reloads matched exactly on GPU (exposed datasets) and within
+\ClusterReproScoreDrift{} for width/Winkler on CPU (ECL, Solar), where single-cell boundary
+shifts ($\le 1$ cell/origin, max relative coverage drift \ClusterReproCoverageDrift{}) led to a
+pre-scoring one-cell CPU coverage tolerance. Fourth, determinism holds within one machine only:
+identical seeds diverged beyond floating-point noise across our two historical GPU machines and
+between H100 and RTX 5080 hardware (\cref{app:provenance}).
 
 % ---------------------------------------------------------------------------

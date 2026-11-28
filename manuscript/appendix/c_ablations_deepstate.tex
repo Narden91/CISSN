@@ -1,36 +1,41 @@
-\section{Ablations without RevIN}
-\label{app:ablation}
-\Cref{tab:ablation} lists CISSN ablations on ETTh1 at $H=336$, which ran with three seeds in
-the earlier regime without RevIN. Each variant removes or replaces one component of the full
-model: a dense learned transition replaces the block-diagonal $A$; the disentanglement
-penalties are set to zero; flat CP replaces cluster SCCP, so this variant has no separate flat
-comparator; the nonlinear correction term of \cref{eq:recurrence} is removed; and one scalar
-seasonal coordinate replaces the rotation pair, which gives a four-dimensional state. Two side
-effects apply. The disentanglement penalties are defined on five coordinates, so the
-four-dimensional variant also trains without them, and the three variants that change the
-encoder use a version of \cref{eq:recurrence} without spectral normalisation in $g$. In this
-regime the forecast of the full model collapsed toward the training mean (forecast-to-target
-variance ratio, VR, of \AblationVarRatio), and ETTh1 is the development dataset. The table
-therefore describes that regime only and supports no claim about the RevIN results.
+\section{Ablations without RevIN and DeepState-lite}
 
-\begin{table}[!htbp]
+\subsection{Ablations without RevIN}
+\label{app:ablation}
+\Cref{tab:ablation} lists CISSN component ablations on ETTh1 ($H=336$, three seeds) run in the
+earlier regime without RevIN. Three variants modify the encoder by replacing the block-diagonal
+transition $A$ with a dense matrix, removing the nonlinear correction of \cref{eq:recurrence},
+or replacing the seasonal rotation pair with a single scalar coordinate (giving a
+four-dimensional state). Two further variants zero out the disentanglement penalties or replace
+cluster SCCP with flat CP (leaving no separate flat comparator). Two side effects apply: the
+four-dimensional variant also omits the five-coordinate disentanglement penalties, and the
+three encoder variants omit spectral normalisation in $g$. Because the full model collapsed
+toward the training mean in this regime (forecast-to-target variance ratio VR of
+\AblationVarRatio) and ETTh1 is the development dataset, \cref{tab:ablation} describes that
+regime only and supports no claim about the RevIN results.
+
+\begin{table}[tbp]
 \centering
-\caption{CISSN ablations on ETTh1, $H=336$, without RevIN (mean over three seeds).}
+\caption{CISSN component ablations on ETTh1 ($H=336$, without RevIN; mean over three seeds).
+VR is the forecast-to-target variance ratio; ETTh1 is the development dataset (no claim).}
 \label{tab:ablation}
-\small
+\footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_ablation}}
 \end{table}
 
-\section{DeepState-lite}
+\subsection{DeepState-lite}
 \label{app:deepstate}
-DeepState-lite has no RevIN variant, so \cref{tab:deepstate} reports its test error without
-RevIN. These errors are not comparable with \cref{tab:point}.
+DeepState-lite (a 2-layer GRU with hidden width 64 and dropout $0.05$, projecting to a
+four-state per-channel linear decay decoder and a linear log-scale head trained with Gaussian
+negative log-likelihood without Kalman filtering) has no RevIN variant, so \cref{tab:deepstate}
+reports its test error without RevIN; these values are not comparable with the RevIN table
+(\cref{tab:point}).
 
-\begin{table}[!htbp]
+\begin{table}[tbp]
 \centering
-\caption{DeepState-lite test error without RevIN.}
+\caption{DeepState-lite test error without RevIN (not comparable with \cref{tab:point}).
+$^\S$Development dataset, no claim.}
 \label{tab:deepstate}
-\small
+\footnotesize
 \input{tables/tab_deepstate}
 \end{table}
-

@@ -45,7 +45,7 @@ def forest() -> None:
         pos.append(x)
         groups.setdefault(c["data"], []).append(x)
         x += 1
-    fig, ax = plt.subplots(figsize=(5.4, 2.1))  # elsarticle text width, 390 pt
+    fig, ax = plt.subplots(figsize=(6.4, 2.0))  # TMLR 6.5 in textwidth
     ticks = []
     for xi, c in zip(pos, rows):
         color, marker = STYLE[c["data"]]
@@ -64,21 +64,21 @@ def forest() -> None:
     ax.set_xticks(pos, ticks)
     ax.tick_params(axis="x", length=0)
     for data, xs in groups.items():
-        ax.text(sum(xs) / len(xs), -0.13, NAME[data], transform=ax.get_xaxis_transform(),
+        ax.text(sum(xs) / len(xs), -0.15, NAME[data], transform=ax.get_xaxis_transform(),
                 ha="center", va="top", color=INK)
     ax.set_xlim(pos[0] - 0.7, pos[-1] + 0.7)
     ax.set_ylabel("Winkler change\nvs flat CP (%)")
     ax.grid(axis="y", color=GRID, lw=0.6)
     fig.tight_layout()
-    fig.savefig(FIG / "forest_winkler.pdf")
-    fig.savefig(FIG / "forest_winkler.png", dpi=200)
+    fig.savefig(FIG / "forest_winkler.pdf", bbox_inches="tight")
+    fig.savefig(FIG / "forest_winkler.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
 def trade() -> None:
     cells = pd.read_csv(GEN / "cells.csv")
     cells = cells[cells.data != "ETTh1"]
-    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    fig, ax = plt.subplots(figsize=(3.6, 2.1))
     for data, grp in cells.groupby("data"):
         color, marker = STYLE[data]
         ax.plot(100 * grp.width_rel, 100 * grp.cov_delta, marker=marker, ms=6, color=color, ls="none",
@@ -88,10 +88,10 @@ def trade() -> None:
     ax.set_xlabel("Mean width, cluster SCCP vs flat CP (% change)")
     ax.set_ylabel("Coverage, cluster minus flat\n(percentage points)")
     ax.grid(color=GRID, lw=0.6)
-    ax.legend(frameon=False, fontsize=7, loc="lower center", ncol=2, handletextpad=0.3, columnspacing=0.8)
+    ax.legend(frameon=False, fontsize=7, loc="lower left", ncol=2, handletextpad=0.3, columnspacing=0.8)
     fig.tight_layout()
-    fig.savefig(FIG / "coverage_width_trade.pdf")
-    fig.savefig(FIG / "coverage_width_trade.png", dpi=200)
+    fig.savefig(FIG / "coverage_width_trade.pdf", bbox_inches="tight")
+    fig.savefig(FIG / "coverage_width_trade.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 

@@ -1,34 +1,24 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Conditioning split conformal intervals on a learned five-dimensional forecast state lowered
-the Winkler score against flat CP on both untouched datasets, under RevIN: the change was
-\rel{\PrimaryRel} on ECL, within the margin we set in advance, and \rel{\SolarOneRel} on Solar,
-beyond it. The gains came from narrower intervals, and on Solar every split calibrator covered
-less than the nominal level. Calendar partitions that use no learned state, scored afterwards
-on the same residuals, did at least as well. On Solar, Phase changed the score by
-\rel{\ClusterSolarLongPhaseRelFlat} and Coarse phase by
-\rel{\ClusterSolarLongPhaseCoarseRelFlat}, and both scored lower than cluster SCCP. On ECL,
-Coarse phase scored lower, and the data did not separate Phase from cluster SCCP. The order
-held on DLinear and PatchTST-lite residuals on ECL.
 
-The secondary results are mixed. On the exposed datasets, the effect against flat CP was
-inconsistent, and a calendar partition scored lower than cluster SCCP on Weather but not on
-ETTh2. A scalar state scale gave no gain, adaptive conformal inference was better on ECL and
-worse on Weather, the state-space forecaster was less accurate than DLinear and PatchTST-lite
-on ECL, and a hybrid selected on validation failed its test.
+Conditioning split conformal intervals on a learned five-dimensional forecast state under RevIN
+lowered the Winkler score against flat CP on both untouched benchmarks (\rel{\PrimaryRel} on
+ECL, \rel{\SolarOneRel} on Solar), through narrower intervals at lower coverage and with
+sub-nominal Solar coverage. Descriptive follow-up controls on identical residuals showed that
+state-free calendar partitions matched or beat cluster SCCP on Solar (Phase and Coarse phase),
+on ECL across CISSN, DLinear, and PatchTST-lite residuals (Coarse phase; Phase not separated),
+and on Weather (Coarse phase), trailing only on ETTh2 where calendar structure was weak.
+Combined with null scalar state scaling, mixed capped-ACI behaviour, CISSN's accuracy cost, and
+the failed ECL hybrid, these data do not show that the learned state carries interval
+information beyond known calendar phase or improves calibration at matched coverage; on
+periodic series, matched calendar partitions are the baseline state-conditional calibrators
+must beat.
 
-These data do not show that the
-learned state carries interval information beyond known calendar phase, and they support no
-claim of superior uncertainty estimates at comparable coverage. On a series with a stable
-daily cycle, a calendar partition is the comparator that a state-conditional calibrator has
-to beat.
+\paragraph{Data and code availability.}
+All six benchmarks are public forecasting datasets. The anonymised supplementary archive holds
+the source code, dated prespecifications, stored run outputs, regeneration scripts for every
+number, table, and figure, and \texttt{supplementary\_results.pdf}.
 
-\section*{Data availability}
-All datasets are public long-horizon forecasting benchmarks. The supplementary material holds
-an anonymised copy of the code, the stored run outputs, and the scripts that regenerate every
-number, table, and figure in this paper.
-
-\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
-The authors used Claude (Anthropic) and Codex (OpenAI) to assist with language,
-structure, and code, and take full responsibility for the publication.
-
+\paragraph{Use of AI-assisted tools.}
+The authors used assistive large language models to refine prose, structure, and analysis
+scripts, and take full responsibility for all content and results.

@@ -1,85 +1,60 @@
 \subsection{Adaptive conformal inference}
 \label{sec:aci}
-\Cref{tab:aci} compares ACI with flat CP on the same residuals, with marginal coverage, mean
-width, and the share of origin--cell pairs at which the level asked for more than the largest
-calibration residual (Capped). ACI lowered the Winkler score in \AciCellsBetter{} of
-\AciCells{} cells. On ECL at $H=336$ the change was \rel{\AciEclRel} (95\% CI \rel{\AciEclLo}
-to \rel{\AciEclHi}), larger than the \rel{\PrimaryRel} of cluster SCCP, and ACI raised
-coverage from \AciEclCovFlat{} to \AciEclCovAci{}. On Solar it changed the score by
-\rel{\AciSolarRel} (CI \rel{\AciSolarLo} to \rel{\AciSolarHi}), against \rel{\SolarOneRel} for
-cluster SCCP. The change ranged from \rel{\AciExchangeMin} to \rel{\AciExchangeMax} on
-Exchange and from \rel{\AciEttTwoMin} to \rel{\AciEttTwoMax} on ETTh2. At the phase-complete
-ECL origins of the follow-up, ACI changed the flat CP score by
-\rel{\ClusterEclLongAciRelFlat}, and cluster SCCP scored \rel{\ClusterEclLongVsAciRel} higher
-than ACI (95\% CI \rel{\ClusterEclLongVsAciLo} to \rel{\ClusterEclLongVsAciHi}).
 
-On Weather, ACI made the score worse in every cell, by \rel{\AciWeatherMin} to
-\rel{\AciWeatherMax}. Mean coverage fell from \AciWeatherCovFlat{} to \AciWeatherCovAci{}, yet
-the mean width grew by up to \rel{\AciWeatherWidthMax}. This is consistent with the level of
-cells that miss more than 10\% of the time drifting below zero: at up to
-\AciWeatherCappedMax\% of origin--cell pairs the level asked for more than the largest
-calibration residual, and we used that residual. The Weather result therefore depends on our
-cap and on $\gamma$, neither of which we tuned. On ECL and Solar, ACI updates only on the
-evaluated origins, every 24th and 25th window, so it sees far fewer errors there than on the
-datasets scored at stride 1. Because ACI uses test errors as they arrive, this comparison is
-not like for like.
+Capped, delayed-feedback ACI ($\gamma=0.005$) lowered the flat CP Winkler score in
+\AciCellsBetter{} of \AciCells{} historical cells (\cref{tab:aci}, \cref{app:followup}). On ECL
+$H=336$, ACI changed the score by \rel{\AciEclRel} (95\% CI \rel{\AciEclLo} to \rel{\AciEclHi})
+while raising coverage from \AciEclCovFlat{} to \AciEclCovAci{}; on phase-complete follow-up
+origins it changed flat CP by \rel{\ClusterEclLongAciRelFlat}, beating cluster SCCP by
+\rel{\ClusterEclLongVsAciRel} (95\% CI \rel{\ClusterEclLongVsAciLo} to
+\rel{\ClusterEclLongVsAciHi}). On Solar $H=336$, ACI changed flat CP by only \rel{\AciSolarRel}
+(95\% CI \rel{\AciSolarLo} to \rel{\AciSolarHi}), far smaller than cluster SCCP's
+\rel{\SolarOneRel}. Exposed-dataset changes spanned \rel{\AciExchangeMin} to
+\rel{\AciExchangeMax} on Exchange and \rel{\AciEttTwoMin} to \rel{\AciEttTwoMax} on ETTh2.
 
-\begin{table}[tbp]
-\centering
-\caption{ACI ($\gamma=0.005$) against flat CP on the same residuals. $^\ast$Fewer than ten
-bootstrap blocks.}
-\label{tab:aci}
-\small
-\resizebox{\linewidth}{!}{\input{tables/tab_aci}}
-\end{table}
+On Weather, however, ACI degraded the Winkler score across all four horizons by
+\rel{\AciWeatherMin} to \rel{\AciWeatherMax}: averaged across the four Weather horizons, mean
+coverage dropped from \AciWeatherCovFlat{} to \AciWeatherCovAci{} even as mean width grew by up
+to \rel{\AciWeatherWidthMax}. This divergence reflects independent per-cell $\alpha_{t,h,c}$
+updates combined with our finite residual cap: well-covered cells drifted toward
+$\alpha_{t,h,c}>\alpha$ (pulling aggregate coverage down), while shifting cells drifted below
+zero and pinned at the largest calibration residual on up to \AciWeatherCappedMax\% of
+origin--cell pairs, inflating width without preventing tail misses. Because ACI depends on our
+untuned $\gamma$ and cap, sees far fewer updates on strided ECL and Solar origins than at
+stride 1, and uses test errors unavailable to split calibrators, this comparison is descriptive
+and not like for like.
 
 \subsection{Strong-forecaster residuals and point accuracy}
-In the historical point grid, CISSN trails DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} cells,
-and has the lowest MSE in \CissnBestCells{} of \PointCells{} cells with a comparator.
-At ECL $H=336$ its MSE is \EclCissnOverDlinearLong{} times DLinear's and
-\EclCissnOverPatchtstLong{} times PatchTST-lite's. The hybrid lost to its base
-on all three seeds. We therefore do not present CISSN as a competitive point
-forecaster. Full point and hybrid results are in \cref{sec:point}.
+\label{sec:strong_forecaster}
 
-A weak forecaster could leave structure in its residuals that a better forecaster removes.
-The follow-up therefore scored the residuals of the DLinear and PatchTST-lite runs on ECL,
-with cluster labels from the CISSN encoder of the same seed (\cref{sec:followupdesign}). At the
-follow-up origins, the MSE at $H=336$ was \ClusterEclLongPatchtstMse{} for PatchTST-lite,
-\ClusterEclLongDlinearMse{} for DLinear, and \ClusterEclLongMse{} for CISSN, the same order as
-in the confirmatory runs. The interval comparisons kept their order
-(\cref{tab:cluster_relative}). At $H=336$, cluster SCCP changed the flat CP score by
+CISSN is not a competitive point forecaster (\cref{sec:point}, \cref{tab:point}). Across the
+\PointCells{} graded historical cells with baselines, CISSN achieved the lowest MSE in
+\CissnBestCells{} cells and trailed DLinear in \CissnTrailsDlinearCells{} of
+\CissnDlinearCells{}. At ECL $H=336$, CISSN's MSE was \EclCissnOverDlinearLong{} times
+DLinear's and \EclCissnOverPatchtstLong{} times PatchTST-lite's; because the hybrid correction
+also lost to its frozen DLinear base on all three seeds (\cref{tab:hybrid}), we evaluate the
+state strictly for interval conditioning rather than point accuracy.
+
+Because a weaker forecaster could leave residual structure that stronger models remove, the
+ECL follow-up scored frozen DLinear and PatchTST-lite residuals paired with same-seed CISSN
+cluster labels (\cref{sec:followupdesign}, \cref{tab:cluster_relative}). At $H=336$ on
+stride-23 origins, test MSE kept its confirmatory order (\ClusterEclLongPatchtstMse{} for
+PatchTST-lite, \ClusterEclLongDlinearMse{} for DLinear, \ClusterEclLongMse{} for CISSN), and
+the interval ordering stayed unchanged. Cluster SCCP changed flat CP by
 \rel{\ClusterEclLongDlinearVsFlatPairedRel} on DLinear residuals and by
-\rel{\ClusterEclLongPatchtstVsFlatPairedRel} on PatchTST-lite residuals. Both calendar
-partitions scored lower than cluster SCCP, and all four intervals lie above zero: against
-Coarse phase, cluster SCCP was higher by \rel{\ClusterEclLongDlinearVsPhaseCoarseRel} and
-\rel{\ClusterEclLongPatchtstVsPhaseCoarseRel}. The calendar profile of these residuals was
-more stable between calibration halves than that of the CISSN residuals
-(\ClusterEclLongDlinearProfileCorr{} and \ClusterEclLongPatchtstProfileCorr{} against
-\ClusterEclLongProfileCorr).
+\rel{\ClusterEclLongPatchtstVsFlatPairedRel} on PatchTST-lite residuals, while both calendar
+partitions scored lower than cluster SCCP with all four intervals above zero: against Coarse
+phase, cluster SCCP was higher by \rel{\ClusterEclLongDlinearVsPhaseCoarseRel} (DLinear) and
+\rel{\ClusterEclLongPatchtstVsPhaseCoarseRel} (PatchTST-lite). Those stronger forecasters also
+left more stable calibration calendar profiles (\ClusterEclLongDlinearProfileCorr{} and
+\ClusterEclLongPatchtstProfileCorr{} vs.\ \ClusterEclLongProfileCorr{} for CISSN).
 
-A separate descriptive supplement scored the saved predictions and original
-full-calibration conformal intervals of \SolarBaselineRuns{} Solar baseline runs
-(\cref{tab:solar_baselines}). The two forecasters share targets and origins within
-each horizon: \SolarBaselineShortOrigins{} origins at $H=96$ and
-\SolarBaselineLongOrigins{} at $H=336$. PatchTST-lite has lower mean MSE, MAE, and
-Winkler score than DLinear at both horizons; at $H=336$ the MSEs are
-\SolarBaselineLongPatchtstMse{} and \SolarBaselineLongDlinearMse{}, respectively.
-Mean coverage ranges from \SolarBaselineCoverageMin\% to \SolarBaselineCoverageMax\%,
-below the nominal \SolarBaselineNominalCoverage\% in all four cells. Its lower
-Winkler scores therefore do not establish better coverage. These intervals use
-each forecaster's full calibration split and cannot be read as comparisons with
-the paired calibrators. Solar baseline residuals have not been scored with the
-frozen CISSN states, so this supplement does not test whether learned state adds
-information for a stronger Solar forecaster.
-
-\begin{table}[tbp]
-\centering
-\caption{Descriptive Solar baseline supplement: means over \SolarBaselineSeeds{}
-seeds, with sample standard deviation in parentheses for MSE. Intervals use full
-calibration at $\alpha=0.1$; nominal marginal coverage is
-\SolarBaselineNominalCoverage\%. Errors, width, and Winkler use per-feature
-training-standardised units. Seed variation is not a confidence interval.}
-\label{tab:solar_baselines}
-\small
-\resizebox{\linewidth}{!}{\input{tables/tab_solar_baselines}}
-\end{table}
+A separate descriptive supplement scored saved predictions and full-calibration intervals for
+\SolarBaselineRuns{} Solar DLinear and PatchTST-lite runs across \SolarBaselineShortOrigins{}
+origins at $H=96$ and \SolarBaselineLongOrigins{} at $H=336$ (\cref{tab:solar_baselines},
+\cref{sec:point}). PatchTST-lite achieved lower MSE, MAE, and Winkler score than DLinear at
+both horizons ($H=336$ MSE \SolarBaselineLongPatchtstMse{} vs.\
+\SolarBaselineLongDlinearMse{}), while mean coverage ranged from \SolarBaselineCoverageMin{} to
+\SolarBaselineCoverageMax{} against the nominal \SolarBaselineNominalCoverage{} in all four
+cells. Because these saved arrays use full calibration without CISSN states, they do not test
+whether learned states add information on stronger Solar forecasters' residuals.

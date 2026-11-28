@@ -33,6 +33,7 @@ MIN_BLOCKS = 10
 COVERAGE_BAND = (0.87, 0.93)
 DATASET_ROLE = {"ECL": "confirmatory", "solar": "confirmatory", "ETTh2": "exposed", "weather": "exposed",
                 "exchange_rate": "exposed", "ETTh1": "development"}
+DATASET_N_ROWS = {"ECL": 26304, "solar": 52560, "weather": 52696, "exchange_rate": 7588}
 DATASET_TEX = {"ECL": "ECL", "solar": "Solar", "ETTh1": "ETTh1", "ETTh2": "ETTh2", "weather": "Weather",
                "exchange_rate": "Exchange"}
 DATASET_MACRO = {"ECL": "Ecl", "solar": "Solar", "ETTh1": "EttOne", "ETTh2": "EttTwo", "weather": "Weather",
@@ -55,8 +56,12 @@ def load_runs() -> pd.DataFrame:
     rows = []
     for metrics_path in sorted(PUB.glob("*/metrics.json")):
         run = metrics_path.parent
-        m, c, e = _json(metrics_path), _json(run / "config.json"), _json(run / "environment.json")
+        c = _json(run / "config.json")
         is_cissn = run.name.startswith("CISSN_")
+        # Exclude the later RTX-5080 Solar baseline supplement so historical tables stay fixed.
+        if c["data"] == "solar" and not is_cissn:
+            continue
+        m, e = _json(metrics_path), _json(run / "environment.json")
         model = ("hybrid" if c.get("architecture") == "hybrid" else "cissn") if is_cissn else c["model"]
         row = {
             "run": run.name, "model": model, "data": c["data"], "horizon": int(c["pred_len"]),
@@ -396,11 +401,14 @@ def main() -> None:
                      f"{pct(r['mse_ratio'] - 1)}\\%", f"{int((change < 0).sum())}/{change.size}",
                      f"{pct(change.max(), 1)}\\%", f"{r['reproduction_max_abs_drift']:.1e}"])
     (TABLES / "tab_hybrid.tex").write_text(tabular(
-        ["Seed", "Origins", "Base MSE", "Hybrid MSE", "Change", "Features improved", "Worst feature", "Drift"],
+        ["Seed", "Origins", "Base MSE", "Hybrid MSE", "Change", "Channels improved", "Worst channel", "Drift"],
         rows, "rrrrrrrr"), encoding="utf-8")
     mac.add("HybridSeedsBetter", hyb["summary"]["seeds_hybrid_better"])
     mac.add("HybridMeanRatio", f"{pct(hyb['summary']['mean_mse_ratio'] - 1)}")
     mac.add("HybridWorstFeature", f"{pct(hyb['summary']['worst_feature_change_any_seed'], 0)}")
+    hyb_drift = max(r["reproduction_max_abs_drift"] for r in hyb["runs"])
+    h_mantissa, h_exponent = f"{hyb_drift:.1e}".split("e")
+    mac.add("HybridMaxDrift", f"${h_mantissa}\\times 10^{{{int(h_exponent)}}}$")
 
     # ECL forecast rank (computed on the cluster from pred.npy / true.npy).
     rank = pd.DataFrame(_json(ROOT / "manuscript" / "hpc" / "ecl_forecast_rank.json"))
@@ -410,7 +418,6 @@ def main() -> None:
     mac.add("RankCissnCentered", f"{leg.pred_centered_rank99.min()}--{leg.pred_centered_rank99.max()}")
     mac.add("RankHybridCentered", f"{hyb_r.pred_centered_rank99.min()}--{hyb_r.pred_centered_rank99.max()}")
     mac.add("RankTrueCentered", str(leg.true_centered_rank99.iloc[0]))
-    mac.add("RankBound", 5 + 2 * 321)
 
     # Ablations, ETTh1-h336 (diagnostic; check the RevIN flag of the runs).
     abl = [_json(PUB / f"ablations_ETTh1_h336_s{s}.json") for s in (42, 123, 456)]
@@ -507,7 +514,7 @@ def main() -> None:
     mac.add("SolarOrigins", c1["n_origins"])
     mac.add("SolarBlock", c1["block_len"])
     mac.add("SolarBlocks", num(c1["n_origins"] / c1["block_len"], 1))
-    mac.add("SolarShortBlocks", num(c1s["n_origins"] / c1s["block_len"], 0))
+    mac.add("SolarShortBlocks", num(c1s["n_origins"] / c1s["block_len"], 1))
     sol = cissn[(cissn.data == "solar") & (cissn.horizon == 336)]
     for tag, word in (("flat", "Flat"), ("cluster", "Cluster"), ("scaled", "Scaled")):
         mac.add(f"SolarCov{word}", num(sol[f"{tag}_coverage"].mean()))
@@ -626,9 +633,12 @@ def main() -> None:
             b2 = [train_end, n_train, n_train + n_val, n_train + n_val + n_test]
         else:
             path = ROOT / cfg["root_path"] / cfg["data_path"]
-            with path.open("rb") as stream:
-                n_lines = sum(1 for _ in stream)
-            n_rows = n_lines if data == "solar" else n_lines - 1
+            if path.is_file():
+                with path.open("rb") as stream:
+                    n_lines = sum(1 for _ in stream)
+                n_rows = n_lines if data == "solar" else n_lines - 1
+            else:
+                n_rows = DATASET_N_ROWS[data]
             n_train, n_val = int(n_rows * 0.7), int(n_rows * 0.1)
             n_cal = int(round(cal_fraction * n_train))
             train_end = n_train - n_cal

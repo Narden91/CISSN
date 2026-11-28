@@ -123,15 +123,16 @@ def main():
     main_rows, alpha_rows, strong_rows = [], [], []
     for (dataset, horizon, model), group in frame.groupby(["dataset", "horizon", "model"]):
         at_alpha = group[np.isclose(group.alpha, 0.1)].set_index("method")
+        ds_label, mdl_label = NAME.get(dataset, tex(dataset)), NAME.get(model, tex(model))
         for method in methods:
-            main_rows.append([tex(dataset), horizon, tex(model), LABEL[method],
+            main_rows.append([ds_label, horizon, mdl_label, LABEL[method],
                               *[f"{at_alpha.loc[method, metric]:.4f}" for metric in ("coverage", "width", "winkler", "miss")]])
         for row in group.itertuples():
-            alpha_rows.append([tex(dataset), horizon, tex(model), LABEL[row.method], f"{row.alpha:.2f}", f"{row.coverage:.4f}",
+            alpha_rows.append([ds_label, horizon, mdl_label, LABEL[row.method], f"{row.alpha:.2f}", f"{row.coverage:.4f}",
                                f"{row.absolute_coverage_error:.4f}", f"{row.width:.4f}", f"{row.winkler:.4f}"])
         if model != "cissn":
             for row in at_alpha.itertuples():
-                strong_rows.append([tex(dataset), horizon, tex(model), LABEL[row.Index], f"{row.mae:.4f}", f"{row.mse:.4f}",
+                strong_rows.append([ds_label, horizon, mdl_label, LABEL[row.Index], f"{row.mae:.4f}", f"{row.mse:.4f}",
                                     f"{row.coverage:.4f}", f"{row.width:.4f}", f"{row.winkler:.4f}"])
     table(tables / f"tab_{prefix}_main.tex", ["Dataset", "$H$", "Model", "Method", "Coverage", "Width", "Winkler", "Miss cost"],
           main_rows, "lrllrrrr", long=True)
@@ -151,7 +152,7 @@ def main():
                 paths.append(score_path(args.results, r, f"{method}_alpha{alpha}_horizon.npy"))
         if paths:
             coverage_steps = np.mean([np.load(path)[:, 0] for path in paths], axis=0)
-            horizon_rows.append([tex(dataset), horizon, tex(model), LABEL[method], f"{alpha:.2f}",
+            horizon_rows.append([NAME.get(dataset, tex(dataset)), horizon, NAME.get(model, tex(model)), LABEL[method], f"{alpha:.2f}",
                                  *[f"{value:.4f}" for value in np.quantile(coverage_steps, [0, 0.05, 0.5])]])
     table(tables / f"tab_{prefix}_horizon_coverage.tex", ["Dataset", "$H$", "Model", "Method", r"$\alpha$",
           "Minimum", "5th percentile", "Median"], horizon_rows, "lrllrrrr", long=True)
@@ -160,23 +161,23 @@ def main():
         table(tables / f"tab_{prefix}_strong.tex", ["Dataset", "$H$", "Model", "Method", "MAE", "MSE", "Coverage", "Width", "Winkler"], strong_rows, "lrllrrrrr")
     else:
         (tables / f"tab_{prefix}_strong.tex").write_text(
-            "No matched strong-forecaster comparison was run: the DLinear and PatchTST publication weights are absent.\n", encoding="utf-8")
+            "No matched strong-forecaster comparison was run: the DLinear and PatchTST-lite publication weights are absent.\n", encoding="utf-8")
     # Keep the complete numerical evidence beside the manuscript.
     for name in ("summary.csv", "uncertainty.csv", "phase_effects.csv"):
         (gen / f"{prefix}_{name}").write_bytes((args.results / name).read_bytes())
     block = uncertainty[(uncertainty.block_multiplier == 1) & uncertainty.kind.isna() & np.isclose(uncertainty.alpha, 0.1)]
     ci_rows = []
     for row in block.itertuples():
-        ci_rows.append([tex(row.dataset), row.horizon, tex(row.model), LABEL[row.baseline], row.metric,
+        ci_rows.append([NAME.get(row.dataset, tex(row.dataset)), row.horizon, NAME.get(row.model, tex(row.model)), LABEL[row.baseline], row.metric,
                         f"{row.mean:.4f}", f"[{row.ci_low:.4f}, {row.ci_high:.4f}]", f"{row.n_origins / row.block_len:.1f}"])
     table(tables / f"tab_{prefix}_ci.tex", ["Dataset", "$H$", "Model", "Baseline", "Metric", r"$\Delta$", r"95\% CI", "Blocks"], ci_rows, "lrlllrlr", long=True)
     extra_rows = []
     extra = uncertainty[(uncertainty.block_multiplier == 1) & uncertainty.kind.isin(["nested", "ratio_of_means"])
                         & np.isclose(uncertainty.alpha, 0.1)]
     for row in extra.itertuples():
-        comparison = ("Coarse Phase+State minus Coarse Phase" if row.kind == "nested"
+        comparison = ("Coarse phase+State minus Coarse phase" if row.kind == "nested"
                       else "State/Flat paired minus 1")
-        extra_rows.append([tex(row.dataset), row.horizon, tex(row.model), comparison, row.metric,
+        extra_rows.append([NAME.get(row.dataset, tex(row.dataset)), row.horizon, NAME.get(row.model, tex(row.model)), comparison, row.metric,
                            f"{row.mean:.4f}", f"[{row.ci_low:.4f}, {row.ci_high:.4f}]"])
     table(tables / f"tab_{prefix}_additional_ci.tex", ["Dataset", "$H$", "Model", "Comparison", "Metric",
           r"$\Delta$", r"95\% CI"], extra_rows, "lrlllrl", long=True)
@@ -277,7 +278,7 @@ def main():
     for (dataset, horizon, model), values in sorted(count_groups.items()):
         phase_counts = [n for value in values for n in value["phase"]["counts"].values()]
         cross_fallbacks = [sum(v is not None for k, v in value["phase_state"]["fallbacks"].items() if ":" in k) for value in values]
-        count_rows.append([tex(dataset), horizon, tex(model), len(values[0]["paired_indices"]), values[0]["n_full"],
+        count_rows.append([NAME.get(dataset, tex(dataset)), horizon, NAME.get(model, tex(model)), len(values[0]["paired_indices"]), values[0]["n_full"],
                            len(values[0]["phase"]["counts"]), f"{min(phase_counts)}--{max(phase_counts)}",
                            f"{min(cross_fallbacks)}--{max(cross_fallbacks)}"])
     table(tables / f"tab_{prefix}_counts.tex", ["Dataset", "$H$", "Model", "Paired", "Full", "Phase bins", "Counts/bin", "Cross fallbacks"], count_rows, "lrllrrrr")
@@ -322,7 +323,7 @@ def main():
                 score_rows.append([NAME.get(cell[0], tex(cell[0])), LABEL[method], f"{row.coverage:.3f}", f"{row.width:.3f}",
                                    f"{row.winkler:.3f}", f"{row.miss:.3f}", f"${signed(100 * (row.winkler / flat.winkler - 1))}$"])
     table(tables / f"tab_{prefix}_scores.tex", ["Dataset", "Calibrator", "Coverage", "Width", "Winkler", "Miss cost",
-          r"Winkler vs.\ paired Flat (\%)"], score_rows, "llrrrrr")
+          r"Winkler vs.\ Flat paired (\%)"], score_rows, "llrrrrr")
 
     # Calibration-only calendar diagnostic and state-phase association, mean over seeds.
     calendar, nmi = {}, {}
