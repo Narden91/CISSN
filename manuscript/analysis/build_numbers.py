@@ -308,11 +308,16 @@ def main() -> None:
     ecl_cells = cells_df[cells_df.data == "ECL"].set_index("horizon")
     for h, word in ((336, "Primary"), (96, "SecOne")):
         mac.add(f"{word}CovDelta", num(ecl_cells.loc[h, "cov_delta"]))
+        mac.add(f"{word}CovDeltaPp", f"{100 * ecl_cells.loc[h, 'cov_delta']:+.2f}")
         mac.add(f"{word}WidthRel", pct(ecl_cells.loc[h, "width_rel"]))
         mac.add(f"{word}CovCluster", num(ecl_cells.loc[h, "cluster_coverage"]))
         mac.add(f"{word}CovFlat", num(ecl_cells.loc[h, "flat_coverage"]))
         mac.add(f"{word}CovLo", num(ecl_cells.loc[h, "cluster_cov_ci_low"]))
         mac.add(f"{word}CovHi", num(ecl_cells.loc[h, "cluster_cov_ci_high"]))
+        ecl_sub = cissn[(cissn.data == "ECL") & (cissn.horizon == h)]
+        ecl_seed_rel = (ecl_sub.cluster_winkler - ecl_sub.flat_winkler) / ecl_sub.flat_winkler
+        mac.add(f"{word}SeedMin", pct(float(ecl_seed_rel.min()), 2))
+        mac.add(f"{word}SeedMax", pct(float(ecl_seed_rel.max()), 2))
     trade_rows = [[DATASET_TEX[r.data] + ("$^\\S$" if r.data == "ETTh1" else ""), str(r.horizon),
                    pct(r.winkler_rel), pct(r.width_rel), f"{r.cov_delta:+.3f}", f"{r.cluster_bin_gap:+.3f}",
                    f"{r.flat_bin_gap:+.3f}", num(r.cluster_max_dev), num(r.flat_max_dev)]
@@ -522,6 +527,15 @@ def main() -> None:
     mac.add("SolarWidthRel", pct(sol.cluster_width.mean() / sol.flat_width.mean() - 1, 1))
     mac.add("SolarSeedsCluster", f"{int((sol.cluster_winkler < sol.flat_winkler).sum())}/{len(sol)}")
     mac.add("SolarSeedsScaled", f"{int((sol.scaled_winkler < sol.flat_winkler).sum())}/{len(sol)}")
+    sol_e1_rel = (sol.cluster_winkler - sol.flat_winkler) / sol.flat_winkler
+    sol_e2_rel = (sol.scaled_winkler - sol.flat_winkler) / sol.flat_winkler
+    mac.add("SolarOneSeedMin", pct(float(sol_e1_rel.min()), 1))
+    mac.add("SolarOneSeedMax", pct(float(sol_e1_rel.max()), 1))
+    mac.add("SolarTwoSeedMin", pct(float(sol_e2_rel.min()), 1))
+    mac.add("SolarTwoSeedMax", pct(float(sol_e2_rel.max()), 1))
+    sol96 = cissn[(cissn.data == "solar") & (cissn.horizon == 96)]
+    for tag, word in (("flat", "Flat"), ("cluster", "Cluster"), ("scaled", "Scaled")):
+        mac.add(f"SolarShortCov{word}", num(sol96[f"{tag}_coverage"].mean()))
     # Effect by time of day (secondary 3): the origin index modulo the daily period, in equal bins.
     sol_dirs = [PUB / r for r in sol.run]
     sol_origins = [np.load(d / "test_origin_indices.npy") for d in sol_dirs]
@@ -544,6 +558,44 @@ def main() -> None:
     (TABLES / "tab_solar.tex").write_text(tabular(
         ["$H$", "Origins", "Blocks", "Flat CP", "E1 rel.", "E1 95\\% CI (\\%)", "E2 rel.", "E2 95\\% CI (\\%)"],
         rows, "rrrrrlrl"), encoding="utf-8")
+
+    # Merged compact confirmatory table for the 12-page standalone main manuscript (ECL + Solar with coverage).
+    merged_rows = []
+    for h in (336, 96):
+        c = ecl[h]
+        cell = cissn[(cissn.data == "ECL") & (cissn.horizon == h)]
+        wins = int((cell.cluster_winkler < cell.flat_winkler).sum())
+        blocks = c["n_origins"] / c["block_len"]
+        srel = (cell.cluster_winkler - cell.flat_winkler) / cell.flat_winkler
+        role_tag = "Cluster SCCP (primary)" if h == 336 else "Cluster SCCP (desc.)"
+        merged_rows.append([
+            "ECL", role_tag, str(h), f"{c['n_origins']} ({num(blocks, 1)})",
+            num(c["flat_winkler_mean"]), f"${pct(c['relative_mean'])}\\%$",
+            f"[${pct(c['relative_ci_low'])}$, ${pct(c['relative_ci_high'])}]$",
+            f"{num(cell.flat_coverage.mean())} $\\to$ {num(cell.cluster_coverage.mean())}",
+            f"{wins}/{len(cell)} ([${pct(float(srel.min()), 2)}$, ${pct(float(srel.max()), 2)}$])",
+        ])
+    for h in (336, 96):
+        sol_h = cissn[(cissn.data == "solar") & (cissn.horizon == h)]
+        for meth, ep_label, col in (
+            ("primary", "E1: Cluster SCCP (Holm)" if h == 336 else "E1: Cluster SCCP (desc.)", "cluster"),
+            ("state_scaled", "E2: Per-cell scaled (Holm)" if h == 336 else "E2: Per-cell scaled (desc.)", "scaled"),
+        ):
+            sc = solar_cell(meth, "0.95", h)
+            wins = int((sol_h[f"{col}_winkler"] < sol_h.flat_winkler).sum())
+            blocks = sc["n_origins"] / sc["block_len"]
+            srel = (sol_h[f"{col}_winkler"] - sol_h.flat_winkler) / sol_h.flat_winkler
+            merged_rows.append([
+                "Solar", ep_label, str(h), f"{sc['n_origins']} ({num(blocks, 1)})",
+                num(sc["flat_winkler_mean"]), f"${pct(sc['relative_mean'], 1)}\\%$",
+                f"[${pct(sc['relative_ci_low'], 1)}$, ${pct(sc['relative_ci_high'], 1)}]$",
+                f"{num(sol_h.flat_coverage.mean())} $\\to$ {num(sol_h[f'{col}_coverage'].mean())}",
+                f"{wins}/{len(sol_h)} ([${pct(float(srel.min()), 1)}$, ${pct(float(srel.max()), 1)}$])",
+            ])
+    (TABLES / "tab_confirmatory_merged.tex").write_text(tabular(
+        ["Dataset", "Endpoint", "$H$", "Origins (Blocks)", "Flat CP", "Rel.",
+         "95\\% CI (\\%)", "Cov. (Flat $\\to$ Eval.)", "Seeds (range \\%)"],
+        merged_rows, "llrrrllcl"), encoding="utf-8")
 
     # Adaptive conformal inference against flat CP (descriptive; ACI uses test errors as they arrive).
     aci = []

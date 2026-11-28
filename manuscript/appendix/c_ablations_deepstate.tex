@@ -1,4 +1,5 @@
 \section{Ablations without RevIN and DeepState-lite}
+\label{app:ablations_root}
 
 \subsection{Ablations without RevIN}
 \label{app:ablation}
@@ -14,7 +15,7 @@ toward the training mean in this regime (forecast-to-target variance ratio VR of
 \AblationVarRatio) and ETTh1 is the development dataset, \cref{tab:ablation} describes that
 regime only and supports no claim about the RevIN results.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{CISSN component ablations on ETTh1 ($H=336$, without RevIN; mean over three seeds).
 VR is the forecast-to-target variance ratio; ETTh1 is the development dataset (no claim).}
@@ -31,7 +32,7 @@ negative log-likelihood without Kalman filtering) has no RevIN variant, so \cref
 reports its test error without RevIN; these values are not comparable with the RevIN table
 (\cref{tab:point}).
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{DeepState-lite test error without RevIN (not comparable with \cref{tab:point}).
 $^\S$Development dataset, no claim.}

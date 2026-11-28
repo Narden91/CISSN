@@ -1,98 +1,150 @@
-\section{Method}
+\section{Method and analytical framework}
 \label{sec:method}
 
-\subsection{Forecaster and cellwise intervals}
+\subsection{Forecaster, RevIN scale-stripping, and cellwise intervals}
 \label{sec:forecaster}
-Let $z_t\in\mathbb{R}^C$ denote a $C$-channel time series. At forecast origin $t$, the input
-window is $x_t=z_{t-L+1:t}\in\mathbb{R}^{L\times C}$ with $L=96$, and the target is
-$y_t=z_{t+1:t+H}\in\mathbb{R}^{H\times C}$. A point forecaster outputs $\hat y_t$ with absolute
-residuals $r_t=|y_t-\hat y_t|$ across all $H\times C$ cells. Every interval in our main results
-is cellwise: for cell $(h,c)$, the interval is
+Let $z_t\in\mathbb{R}^C$ denote a $C$-channel series. At forecast origin $t$, the input window is
+$x_t=z_{t-L+1:t}\in\mathbb{R}^{L\times C}$ ($L=96$) and the target is
+$y_t=z_{t+1:t+H}\in\mathbb{R}^{H\times C}$. A frozen forecaster outputs $\hat y_t$ with absolute
+residuals $r_t=|y_t-\hat y_t|$ across $H\times C$ cells; point accuracy uses mean squared error
+(MSE) and mean absolute error (MAE). Each cell $(h,c)$ receives symmetric interval
 $[\hat y_{t,h,c}-q_{h,c},\,\hat y_{t,h,c}+q_{h,c}]$, targeting cellwise marginal coverage
-$\Pr\{Y_{h,c}\in C_{h,c}\}\approx 1-\alpha$ with $\alpha=0.1$ (distinct from joint trajectory
-coverage; averaging cellwise indicators does not estimate it). We evaluate intervals via the
-mean cellwise Winkler score
-$S_\alpha([l,u],y)=(u-l)+\frac{2}{\alpha}[(l-y)_++(y-u)_+]$,
-splitting into width $(u-l)$ plus miss cost.
+$\Pr\{Y_{h,c}\in C_{h,c}\}\approx 1-\alpha$ ($\alpha=0.1$, distinct from joint trajectory
+coverage). Intervals are evaluated by the mean cellwise Winkler score
+$S_\alpha([l,u],y)=(u-l)+\frac{2}{\alpha}[(l-y)_++(y-u)_+]$, splitting additively into width plus
+miss cost.
 
-We freeze the forecaster before calibration. The CISSN architecture, disentanglement loss,
-RevIN specification, and hybrid variant appear in \cref{app:model}. All main interval results
-use RevIN.
+\textbf{CISSN architecture and RevIN mechanism.} CISSN projects each lookback step to width 64
+(linear, LayerNorm, GELU, dropout $0.05$) to obtain $u_k\in\mathbb{R}^{64}$ and updates a
+five-dimensional state $s_k\in\mathbb{R}^5$ from $s_0=0$ via
+\begin{equation}
+\tilde s_k = A s_{k-1} + B u_k,\qquad
+s_k = \tilde s_k + \kappa\tanh\!\bigl(g([\tilde s_k; u_k])\bigr),\qquad
+A = \operatorname{diag}\!\bigl(a_L,\, a_T,\, \gamma R(-\omega),\, a_R\bigr),
+\label{eq:cissn}
+\end{equation}
+where $g$ is a two-layer spectrally normalised width-64 GELU perceptron, $\kappa$ is a learned
+positive scale initialised near $0.01$, $R(\omega)$ is a $2\times 2$ rotation matrix with
+learnable frequency $\omega$ initialised at $2\pi$ over the dataset period, and
+$(a_L,a_T,\gamma,a_R)$ are sigmoid-bounded in $[0.85,1]$, $[0.70,0.95]$, $[0.80,1]$, and
+$[0,0.40]$. The final state $s=s_L$ feeds $\hat y=Ws+b+\beta m(s)$ (32-unit GELU residual network
+$m$, $\beta_0=0.1$). Training minimises MSE plus an off-diagonal state-correlation penalty
+($\lambda_{\mathrm{cov}}=1$) and four temporal smoothness penalties ($\lambda_{\mathrm{temp}}=0.5$).
+A two-stage hybrid tests point-accuracy value atop frozen DLinear via
+$\hat y=\mathrm{DLinear}(x)+Vs'+b_V$ with zero-initialised $(V,b_V)$, fixed $\omega$,
+trend-into-level coupling $A_{0,1}=a_T$, $a_R\in[0,0.20]$, and
+$\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$ (full details in \suppsec{S1}).
+
+All main interval results wrap CISSN with RevIN \citep{kim2022reversible}, which standardises
+each input channel by its window mean $\mu_{t,c}$ and standard deviation
+$\sigma_{t,c}=\sqrt{\operatorname{Var}_\tau(x_{t,\tau,c})+\varepsilon}$ ($\varepsilon=10^{-5}$),
+applies time-invariant affine parameters $(\gamma_c,\beta_c)$, and inverts the transform on
+$\hat y_t$. RevIN removes per-window level $\mu_{t,c}$ exactly and suppresses
+per-window scale $\sqrt{\operatorname{Var}_\tau(x_{t,\tau,c})}$ up to $\varepsilon=10^{-5}$
+(time-invariant $(\gamma_c,\beta_c)$ add no origin-specific volatility, though near-constant
+nighttime windows with $\operatorname{Var}_\tau\lesssim\varepsilon$ can leak zero-variance cues).
+Thus $s_L$ depends mainly on normalised trajectory shape (chiefly calendar phase on periodic
+series), while test residuals $R_{t,h,c}=|Y_{t,h,c}-\hat Y_{t,h,c}|$ remain scaled by
+$\sigma_{t,c}$ at denormalisation (\cref{fig:protocol_dag}b).
 
 \subsection{Interval calibrators}
 \label{sec:calibrators}
-The calibration split comprises the final 20\% of the training window ($N_{\mathrm{cal}}$
-windows), held out from weight fitting. After freezing the forecaster, we split calibration
-windows chronologically at $N_{\mathrm{cal}}//2$ into a conditioning half
-$\mathcal{D}_{\mathrm{fit}}$ of size $\lfloor N_{\mathrm{cal}}/2\rfloor$ and a quantile half
-$\mathcal{D}_{\mathrm{q}}$ of size $n=\lceil N_{\mathrm{cal}}/2\rceil$. Without an $H$-step embargo across this midpoint, consecutive windows share up to $H-1$
-boundary targets; K-means uses only input states $s_L$, calendar controls fit nothing on
-$\mathcal{D}_{\mathrm{fit}}$, while state-scaled CP and Flat scaled fit on
-$\mathcal{D}_{\mathrm{fit}}$ residuals. Every calibrator computes quantiles on
-$\mathcal{D}_{\mathrm{q}}$ using $k=\lceil(n+1)(1-\alpha)\rceil$ via NumPy's \texttt{higher}
-quantile at $\min\{k/(n+1),1\}$. Whenever $k\le n$, this returns the $k$-th smallest residual;
-if $k>n$, it caps at the largest residual rather than infinity, forfeiting the usual
-finite-sample lower coverage bound.
+Calibration uses the final 20\% of the training window ($N_{\mathrm{cal}}$ windows), held out from
+weight fitting. After freezing the forecaster, we split calibration chronologically at
+$N_{\mathrm{cal}}//2$ into a conditioning half $\mathcal{D}_{\mathrm{fit}}$ and a quantile half
+$\mathcal{D}_{\mathrm{q}}$ ($n=\lceil N_{\mathrm{cal}}/2\rceil$), without an $H$-step embargo
+across the midpoint (boundary windows share up to $H-1$ targets; K-means uses only input states
+$s_L$ and calendar controls fit nothing on $\mathcal{D}_{\mathrm{fit}}$, whereas state-scaled CP
+and Flat scaled fit on $\mathcal{D}_{\mathrm{fit}}$ residuals). All split calibrators take
+$\mathcal{D}_{\mathrm{q}}$ quantiles via NumPy's \texttt{higher} rule at $\min\{k/(n+1),1\}$ with
+$k=\lceil(n+1)(1-\alpha)\rceil$; when $k>n$, quantiles cap at the largest calibration residual
+rather than infinity, forfeiting finite-sample coverage bounds.
 
-\textbf{Flat CP and full-calibration flat CP.} Flat CP sets each cell's half-width $q_{h,c}$ to
-the $k$-th smallest residual over $\mathcal{D}_{\mathrm{q}}$, matching the sample size $n$
-available to conditional calibrators. Because flat CP uses only half the calibration split, it
-differs from the full-calibration split intervals of the point baselines
-(\cref{sec:selection}). Our follow-up therefore also evaluates full-calibration flat CP on the
-same frozen CISSN residuals, using all $N_{\mathrm{cal}}$ calibration windows (including
-$\mathcal{D}_{\mathrm{fit}}$).
+\textbf{Flat paired, Flat full, and Flat scaled.} Flat CP (Flat paired) takes the $k$-th smallest
+residual per cell over $\mathcal{D}_{\mathrm{q}}$, matching sample size $n$. Full-calibration
+flat CP (Flat full) uses all $N_{\mathrm{cal}}$ windows on the same frozen residuals. Flat scaled
+multiplies Flat paired half-widths by one scalar $c\in\{0.80,0.82,\dots,1.20\}$ per run and
+$\alpha$ (ties toward $1.00$), chosen on $\mathcal{D}_{\mathrm{fit}}$ to minimise mean Winkler
+score, testing a prior-half level shift rather than coverage matching.
 
-\textbf{Cluster SCCP.} Cluster SCCP standardises the states in $\mathcal{D}_{\mathrm{fit}}$ and
-partitions them with K-means ($K=5$). If any cluster holds fewer than
-$m=\max(5,\lceil 1/\alpha\rceil)$ windows ($m=10$ at $\alpha=0.1$, $20$ at $\alpha=0.05$, and
-$5$ at $\alpha=0.20$), $K$ decrements until every cluster satisfies the threshold. Each window
-in $\mathcal{D}_{\mathrm{q}}$ maps to its nearest centre, and each cluster computes its own
-per-cell quantile surface; sparse clusters below $m$ calibration windows fall back to flat CP,
-and we record every fallback count. Test windows receive their assigned cluster's surface.
-Cluster SCCP is a Mondrian calibrator whose theoretical groupwise coverage relies on
-exchangeability and adequate cluster counts; neither fallbacks nor overlapping time-series
-windows satisfy those assumptions.
+\textbf{Cluster SCCP (State) and state-scaled CP.} Cluster SCCP standardises states on
+$\mathcal{D}_{\mathrm{fit}}$ and fits K-means ($K=5$), decrementing $K$ if any cluster holds fewer
+than $m=\max(5,\lceil 1/\alpha\rceil)$ windows ($m=10$ at $\alpha=0.1$). On
+$\mathcal{D}_{\mathrm{q}}$, each cluster computes per-cell quantiles, falling back to flat CP
+below $m$ windows (all fallbacks logged); neither fallbacks nor overlapping windows satisfy
+Mondrian exchangeability. State-scaled CP fits ridge regression (penalty $10^{-3}$) on
+$\mathcal{D}_{\mathrm{fit}}$ predicting $\log\sigma(s)$ from standardised states (zero residuals
+floored at the first positive percentile; $\sigma\ge 10^{-3}$) and calibrates $r/\sigma(s)$ on
+$\mathcal{D}_{\mathrm{q}}$: scalar geometry predicts one scale per window, while per-cell
+geometry fits one regression per cell $(h,c)$ and appears only in Solar E2 (\cref{sec:analysis}).
 
-\textbf{Calendar controls (Phase, Coarse phase, and crossed partitions).} Phase groups origins
-by the deterministic seasonal phase $p$ of the first target step: hour of day for hourly
-datasets (period $P=24$) and native 10-minute slot for subhourly datasets ($P=144$, so Solar
-has 144 daily slots derived from the loader's deterministic 10-minute index rather than
-recorded timestamps). Exchange uses day of week ($P=7$) strictly as a placebo, because its
-consecutive-day series exhibits no stable weekday residual pattern. Coarse phase matches
-cluster SCCP's group budget by mapping $p$ to $\lfloor pG/P\rfloor$, where $G$ is the number of
-clusters fitted by cluster SCCP, without tuning bin offsets. Phase+State and Coarse phase+State
-cross each calendar partition with the frozen cluster SCCP labels. All four controls compute
-quantiles on $\mathcal{D}_{\mathrm{q}}$ separately at each horizon step and channel, using the
-same threshold $m$ and fallback hierarchy (crossed groups fall back to their calendar parent
-and then to flat CP). Across $\alpha\in\{0.05,0.10,0.20\}$, the follow-up retains the partition
-fitted at $\alpha=0.1$, and no choice uses test scores.
+\textbf{Calendar controls and capped ACI.} Phase partitions origins by the first target step's
+deterministic seasonal phase $p$: hour of day ($P=24$) for hourly data, 10-minute slot ($P=144$)
+for subhourly data (Solar derives 144 slots from its deterministic 10-minute loader index), and
+day of week ($P=7$) strictly as a placebo on Exchange. Coarse phase matches cluster SCCP's group
+count $G$ via $\lfloor pG/P\rfloor$ starting at phase~0. Phase+State and Coarse phase+State cross
+each calendar partition with frozen cluster labels, falling back to their calendar parent and then
+flat CP below $m$; across $\alpha\in\{0.05,0.10,0.20\}$, partitions stay fixed at their
+$\alpha=0.1$ fit without touching test scores. Finally, capped delayed-feedback ACI
+\citep{gibbs2021adaptive} serves as a descriptive online comparator updating
+$\alpha_{t+1}=\alpha_t+\gamma(\alpha-\mathbf{1}[\text{miss}_t])$ ($\gamma=0.005$) per cell once
+targets reveal ($H$ steps later), capped at the largest $\mathcal{D}_{\mathrm{q}}$ residual
+($\gamma=0$ reproduces flat CP).
 
-\textbf{Flat scaled.} Flat scaled multiplies flat CP's half-width by one scalar $c$ per run and
-$\alpha$, chosen on $\mathcal{D}_{\mathrm{fit}}$ residuals over $\{0.80,0.82,\dots,1.20\}$
-(ties resolved toward $1.00$) to minimise mean Winkler score, testing a prior-half level shift
-rather than coverage matching.
+\subsection{Distribution-free Winkler regret decomposition}
+\label{sec:theory}
+Consider one generic cell with absolute residual $R=|Y-\hat Y|\ge 0$, calendar phase $P$, and
+state partition $C$. For symmetric intervals $\hat Y\pm q$,
+$S_\alpha(q,R)=2q+\frac{2}{\alpha}(R-q)_+$.
 
-\textbf{State-scaled CP.} State-scaled CP fits ridge regression (slope penalty $10^{-3}$) on
-$\mathcal{D}_{\mathrm{fit}}$ predicting $\log\sigma(s)$ from the standardised state, flooring
-zero residuals at the first percentile of positive $\mathcal{D}_{\mathrm{fit}}$ residuals and
-clamping predicted scales at $\sigma_{\mathrm{floor}}=10^{-3}$. The scalar geometry predicts
-one log mean absolute residual per window, whereas the per-cell geometry fits one regression
-per cell $(h,c)$ to predict $\log\sigma_{h,c}(s)$. Quantiles of $r/\sigma(s)$ on
-$\mathcal{D}_{\mathrm{q}}$ yield intervals $\hat y\pm\sigma(s)\,q$. ECL and the exposed
-datasets use scalar state-scaled CP; the per-cell geometry appears only in Solar endpoint E2
-(\cref{sec:selection,sec:analysis}).
+\begin{proposition}[Distribution-free Winkler regret decomposition]
+\label{prop:winkler}
+Let $R\ge 0$ satisfy $\mathbb{E}[R]<\infty$, $\alpha\in(0,1)$, and for any sub-$\sigma$-algebra
+$\mathcal{G}$ let $F_{R\mid\mathcal{G}}$ be the conditional CDF and
+$q^\star(\mathcal{G}):=\inf\{u\ge 0:F_{R\mid\mathcal{G}}(u)\ge 1-\alpha\}$. For every
+$\mathcal{G}$-measurable $q\ge 0$ with $\mathbb{E}[q]<\infty$,
+\begin{equation}
+\mathbb{E}\bigl[S_\alpha(q,R)-S_\alpha(q^\star(\mathcal{G}),R)\bigr]
+= \frac{2}{\alpha}\,\mathbb{E}\!\left[\int_{q^\star(\mathcal{G})}^{q}
+\bigl(F_{R\mid\mathcal{G}}(u)-(1-\alpha)\bigr)\,du\right] \ge 0.
+\label{eq:regret}
+\end{equation}
+Defining non-negative oracle regrets
+$\Delta_{\mathrm{cal}}:=\mathbb{E}[S_\alpha(q^{\mathrm{flat}},R)-S_\alpha(q^\star(P),R)]$,
+$\Delta_{C\mid P}:=\mathbb{E}[S_\alpha(q^\star(P),R)-S_\alpha(q^\star(P,C),R)]$, and
+$\Delta_{P\mid C}:=\mathbb{E}[S_\alpha(q^\star(C),R)-S_\alpha(q^\star(P,C),R)]$ yields
+\begin{equation}
+\mathbb{E}\bigl[S_\alpha(q^{\mathrm{flat}},R)-S_\alpha(q^\star(C),R)\bigr]
+= \Delta_{\mathrm{cal}} - \Delta_{P\mid C} + \Delta_{C\mid P},\qquad
+\mathbb{E}\bigl[S_\alpha(q^\star(C),R)-S_\alpha(q^\star(P),R)\bigr]
+= \Delta_{P\mid C} - \Delta_{C\mid P}.
+\label{eq:decomp}
+\end{equation}
+\end{proposition}
 
-\textbf{Adaptive conformal inference (ACI).} We include ACI \citep{gibbs2021adaptive} as a
-descriptive online comparator that observes test errors as they arrive. ACI tracks one
-miscoverage level $\alpha_{t,h,c}$ per cell from $\alpha_0=\alpha$, updating
-$\alpha_{t+1}=\alpha_t+\gamma(\alpha-\mathbf{1}[\text{miss}_t])$ with $\gamma=0.005$ once an
-origin's target is revealed ($H$ steps later). Half-widths take the $\alpha_t$ quantile of
-$\mathcal{D}_{\mathrm{q}}$ residuals, capped at the largest calibration residual rather than
-infinity \citep{gibbs2021adaptive}, making this variant less conservative under shift; setting
-$\gamma=0$ reproduces flat CP on every run.
+\emph{Proof sketch.} The pointwise identity
+$S_\alpha(b,r)-S_\alpha(a,r)=\frac{2}{\alpha}\int_a^b(\mathbf{1}\{r\le u\}-(1-\alpha))\,du$ holds
+for all $a,b,r\ge 0$ without continuity or density assumptions (including Solar's atom at $R=0$).
+Conditional Fubini yields \cref{eq:regret}, and nesting $\sigma(C),\sigma(P)\subset\sigma(P,C)$
+gives \cref{eq:decomp} (full proof in \suppsec{S1}).
 
-Follow-up tables (\cref{sec:followup,sec:followup_exposed,app:followup}) abbreviate cluster
-SCCP as \emph{State}, flat CP as \emph{Flat paired}, and full-calibration flat CP as \emph{Flat
-full}.
+Three consequences follow. First (\emph{calendar confounding}), even when $R\perp C\mid P$
+($\Delta_{C\mid P}=0$), a noisy phase proxy beats flat CP whenever
+$\Delta_{P\mid C}<\Delta_{\mathrm{cal}}$ while trailing $P$ by $\Delta_{P\mid C}$; matched
+calendar controls directly estimate $\Delta_{P\mid C}-\Delta_{C\mid P}$. Second
+(\emph{coverage-slope under shift and atoms}), under any test law $P_{\mathrm{test}}$,
+$g(q):=\mathbb{E}_{\mathrm{test}}[S_\alpha(q,R)]$ is convex with right/left derivatives
+$\partial_+ g(q)=\frac{2}{\alpha}(\Pr_{\mathrm{test}}(R\le q)-(1-\alpha))$ and
+$\partial_- g(q)=\frac{2}{\alpha}(\Pr_{\mathrm{test}}(R<q)-(1-\alpha))$. Scaling all cells by $c$
+(Flat scaled) therefore has exact width-weighted right-derivative
+$\partial_+\bar S_\alpha(c)=\frac{2}{\alpha HC}\sum_{h,j} q_{h,j}(\Pr_{\mathrm{test}}(R_{h,j}\le
+c\,q_{h,j})-(1-\alpha))$: under global under-coverage (Solar coverage \SolarCovFlat{} vs.\ $0.90$),
+uniform narrowing raises Winkler score, explaining analytically why Flat scaled cannot mimic
+Solar's \rel{\SolarOneRel} gain whereas diurnal reallocation via Phase slashes miss cost. Third
+(\emph{finite-sample granularity tax}), empirical test score adds estimation and shift regret
+$\mathbb{E}_{\mathrm{test}}[S_\alpha(\hat q(\mathcal{G}),R)-S_\alpha(q^\star_{\mathrm{test}}(\mathcal{G}),R)]$.
+At $n_g=24$ and $\alpha=0.1$, split CP selects $k=\lceil 25\times 0.9\rceil=23$, i.e.\ the
+$23/24=95.8\%$ empirical rank, inflating width and coverage in sparse bins (Weather's 144-bin
+Phase) while 5-group Coarse phase ($n_g\approx 700$) avoids this jump.
 
 % ---------------------------------------------------------------------------

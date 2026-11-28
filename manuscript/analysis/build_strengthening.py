@@ -325,27 +325,83 @@ def main():
     table(tables / f"tab_{prefix}_scores.tex", ["Dataset", "Calibrator", "Coverage", "Width", "Winkler", "Miss cost",
           r"Winkler vs.\ Flat paired (\%)"], score_rows, "llrrrrr")
 
-    # Calibration-only calendar diagnostic and state-phase association, mean over seeds.
-    calendar, nmi = {}, {}
+    # Calibration-only calendar diagnostic, state-phase/residual NMI, and per-origin gain correlation.
+    calendar, nmi, resid_nmi, gain_corr = {}, {}, {}, {}
     for run_name, sdir in ordered_score_dirs:
         path = sdir / "calendar_diagnostic.json"
         if path.is_file():
             run = runs_by_name[run_name]
             calendar.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(json.loads(path.read_text()))
+        st_p = sdir / "state_alpha0.1.npy"
+        fl_p = sdir / "flat_paired_alpha0.1.npy"
+        ph_p = sdir / "phase_alpha0.1.npy"
+        if st_p.is_file() and fl_p.is_file() and ph_p.is_file():
+            run = runs_by_name[run_name]
+            st_w = np.load(st_p)[:, 2]
+            fl_w = np.load(fl_p)[:, 2]
+            ph_w = np.load(ph_p)[:, 2]
+            if np.std(st_w - fl_w) > 0 and np.std(ph_w - fl_w) > 0:
+                corr_val = float(np.corrcoef(st_w - fl_w, ph_w - fl_w)[0, 1])
+                gain_corr.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(corr_val)
     for _, run, data in diagnostics:
-        nmi.setdefault((run["dataset"], run["horizon"], run["model"]), []).append(data["cluster_phase_nmi"])
+        key = (run["dataset"], run["horizon"], run["model"])
+        nmi.setdefault(key, []).append(data["cluster_phase_nmi"])
+        if "cluster_residual_regime_nmi" in data:
+            resid_nmi.setdefault(key, []).append(data["cluster_residual_regime_nmi"])
     scale = {cell: [value["flat_scale"] for value in values if "flat_scale" in value] for cell, values in count_groups.items()}
     calendar_rows = []
+    diag_export_rows = []
     for cell in cell_keys:
         values = [value for value in calendar.get(cell, []) if "profile_correlation" in value]
         if values and scale.get(cell):
-            calendar_rows.append([*label(cell), values[0]["period"],
-                                  f"{np.mean([v['profile_correlation'] for v in values]):.2f}",
-                                  f"{np.mean([v['equal_arc_share'] for v in values]):.2f}",
-                                  f"{values[0]['random_group_reference']:.2f}", f"{np.mean(nmi[cell]):.2f}",
-                                  f"{min(scale[cell]):.2f}--{max(scale[cell]):.2f}"])
-    table(tables / f"tab_{prefix}_calendar.tex", ["Dataset", "$H$", "Forecaster", "Period", "Profile corr.",
-          "Equal-arc share", "Chance", "Cluster--phase NMI", "Flat scale $c$"], calendar_rows, "lrlrrrrrl")
+            pcorr_mean = float(np.mean([v["profile_correlation"] for v in values]))
+            arc_mean = float(np.mean([v["equal_arc_share"] for v in values]))
+            km_vals = [v["kmeans_share"] for v in values if "kmeans_share" in v]
+            rl_vals = [v["ranked_level_share"] for v in values if "ranked_level_share" in v]
+            km_mean = float(np.mean(km_vals)) if km_vals else float("nan")
+            rl_mean = float(np.mean(rl_vals)) if rl_vals else float("nan")
+            pnmi_mean = float(np.mean(nmi[cell])) if cell in nmi else float("nan")
+            rnmi_mean = float(np.mean(resid_nmi[cell])) if cell in resid_nmi else float("nan")
+            gc_mean = float(np.mean(gain_corr[cell])) if cell in gain_corr else float("nan")
+            calendar_rows.append([
+                *label(cell), values[0]["period"],
+                f"{pcorr_mean:.2f}",
+                f"{arc_mean:.3f}",
+                f"{km_mean:.3f}" if np.isfinite(km_mean) else "--",
+                f"{rl_mean:.3f}" if np.isfinite(rl_mean) else "--",
+                f"{values[0]['random_group_reference']:.2f}",
+                f"{pnmi_mean:.3f}" if np.isfinite(pnmi_mean) else "--",
+                f"{rnmi_mean:.3f}" if np.isfinite(rnmi_mean) else "--",
+                f"{gc_mean:+.3f}" if np.isfinite(gc_mean) else "--",
+                f"{min(scale[cell]):.2f}--{max(scale[cell]):.2f}",
+            ])
+            row_dict = {
+                "suite": prefix,
+                "dataset": cell[0],
+                "horizon": cell[1],
+                "model": cell[2],
+                "blocks": float(blocks[cell]),
+                "profile_corr": pcorr_mean,
+                "equal_arc_share": arc_mean,
+                "kmeans_share": km_mean,
+                "ranked_level_share": rl_mean,
+                "phase_nmi": pnmi_mean,
+                "resid_nmi": rnmi_mean,
+                "gain_corr": gc_mean,
+            }
+            for m in controls:
+                m_mean, m_lo, m_hi = relative(cell, m)
+                row_dict[f"{m}_rel"] = m_mean
+                row_dict[f"{m}_lo"] = m_lo
+                row_dict[f"{m}_hi"] = m_hi
+                row_dict[f"{m}_tex"] = interval(cell, m)
+            diag_export_rows.append(row_dict)
+    table(tables / f"tab_{prefix}_calendar.tex",
+          ["Dataset", "$H$", "Forecaster", "Per.", "Prof.\\ $r$", "Eq.-arc", "K-means", "Level-rank",
+           "Chance", "Phase NMI", "Resid.\\ NMI", "Gain $r$", "Flat $c$"],
+          calendar_rows, "lrlrrrrrrrrrl")
+    if diag_export_rows:
+        pd.DataFrame(diag_export_rows).to_csv(gen / f"{prefix}_diagnostics.csv", index=False)
 
     # One macro per reported number, named <suite><dataset><horizon><forecaster><quantity>.
     runs = pd.read_csv(args.results / "runs.csv")
@@ -382,8 +438,54 @@ def main():
         if values and scale.get(cell):
             macros.update({name + "ProfileCorr": f"{np.mean([v['profile_correlation'] for v in values]):.2f}",
                            name + "ArcShare": f"{np.mean([v['equal_arc_share'] for v in values]):.2f}",
+                           name + "ArcShareThree": f"{np.mean([v['equal_arc_share'] for v in values]):.3f}",
                            name + "ClusterPhaseNmi": f"{np.mean(nmi[cell]):.2f}",
+                           name + "ClusterPhaseNmiThree": f"{np.mean(nmi[cell]):.3f}",
                            name + "ScaleRange": " to ".join(sorted({f"{min(scale[cell]):.2f}", f"{max(scale[cell]):.2f}"}))})
+            km_vals = [v["kmeans_share"] for v in values if "kmeans_share" in v]
+            rl_vals = [v["ranked_level_share"] for v in values if "ranked_level_share" in v]
+            if km_vals:
+                macros[name + "KmeansShare"] = f"{np.mean(km_vals):.3f}"
+            if rl_vals:
+                macros[name + "LevelRankShare"] = f"{np.mean(rl_vals):.3f}"
+        if cell in resid_nmi:
+            rn = float(np.mean(resid_nmi[cell]))
+            macros[name + "ClusterResidNmi"] = f"{rn:.3f}"
+            if cell in nmi and rn > 0:
+                macros[name + "PhaseOverResidRatio"] = f"{np.mean(nmi[cell]) / rn:.0f}"
+        if cell in gain_corr:
+            macros[name + "GainCorr"] = f"{np.mean(gain_corr[cell]):+.3f}"
+        # Multi-alpha (alpha=0.05) coverage-matched check macros when available.
+        at_05 = frame[(frame.dataset == cell[0]) & (frame.horizon == cell[1]) & (frame.model == cell[2])
+                      & np.isclose(frame.alpha, 0.05)].set_index("method")
+        if not at_05.empty:
+            for method in methods:
+                if method in at_05.index:
+                    r05 = at_05.loc[method]
+                    macros[name + camel(method) + "AlphaZeroFiveCov"] = f"{r05.coverage:.3f}"
+                    macros[name + camel(method) + "AlphaZeroFiveWidth"] = f"{r05.width:.3f}"
+                    macros[name + camel(method) + "AlphaZeroFiveWinkler"] = f"{r05.winkler:.3f}"
+        # Block-multiplier m=4 sensitivity for State minus Flat paired when present.
+        m4_fixed = uncertainty[(uncertainty.dataset == cell[0]) & (uncertainty.horizon == cell[1])
+                               & (uncertainty.model == cell[2]) & (uncertainty.baseline == "flat_paired")
+                               & (uncertainty.metric == "winkler") & np.isclose(uncertainty.alpha, 0.1)
+                               & (uncertainty.block_multiplier == 4) & uncertainty.kind.isna()]
+        if not m4_fixed.empty:
+            r4 = m4_fixed.iloc[0]
+            base_w = float(flat.winkler)
+            if np.isfinite(r4.ci_low) and np.isfinite(r4.ci_high):
+                macros[name + "MFourBlocks"] = f"{r4.effective_blocks:.1f}"
+                macros[name + "MFourLo"] = signed(100 * r4.ci_low / base_w)
+                macros[name + "MFourHi"] = signed(100 * r4.ci_high / base_w)
+        m4_ratio = uncertainty[(uncertainty.dataset == cell[0]) & (uncertainty.horizon == cell[1])
+                               & (uncertainty.model == cell[2]) & (uncertainty.baseline == "flat_paired")
+                               & (uncertainty.metric == "winkler") & np.isclose(uncertainty.alpha, 0.1)
+                               & (uncertainty.block_multiplier == 4) & (uncertainty.kind == "ratio_of_means")]
+        if not m4_ratio.empty:
+            r4r = m4_ratio.iloc[0]
+            if np.isfinite(r4r.ci_low) and np.isfinite(r4r.ci_high):
+                macros[name + "MFourRatioLo"] = signed(100 * r4r.ci_low)
+                macros[name + "MFourRatioHi"] = signed(100 * r4r.ci_high)
     all_scales = [c for values in scale.values() for c in values]
     macros["ScaleRuns"] = len(all_scales)
     macros["ScaleAtLimit"] = int(sum(np.isclose(c, 0.8) or np.isclose(c, 1.2) for c in all_scales))

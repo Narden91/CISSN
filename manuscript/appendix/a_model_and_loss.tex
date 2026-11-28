@@ -1,5 +1,8 @@
-\section{Model and loss}
+\section{Full model specification, loss, and proof of Proposition~1}
 \label{app:model}
+
+\subsection{CISSN architecture, disentanglement loss, and hybrid variant}
+\label{app:model_arch}
 CISSN maps each input step through a linear projection to dimension 64, LayerNorm, GELU, and
 dropout ($0.05$), producing $u_k\in\mathbb{R}^{64}$. Starting from $s_0=0$, an innovation
 linear layer with bias drives the five-dimensional state $s_k\in\mathbb{R}^5$ via
@@ -15,6 +18,7 @@ respect to $\tilde s_k$ is bounded by $1+L_G\kappa$). The transition matrix is b
 \begin{equation}
 A=\operatorname{diag}\bigl(a_L,\;a_T,\;\gamma R(-\omega),\;a_R\bigr),
 \qquad R(\omega)=\begin{pmatrix}\cos\omega & -\sin\omega\\ \sin\omega & \cos\omega\end{pmatrix},
+\label{eq:transition}
 \end{equation}
 with $a_L\in[0.85,1]$, $a_T\in[0.70,0.95]$, $\gamma\in[0.80,1]$, and $a_R\in[0,0.40]$
 parameterised through scaled sigmoids; we refer to the four blocks informally as level-like,
@@ -42,13 +46,100 @@ $0.1$), and the squared normalised lag-one autocorrelation of the centred residu
 coordinate.
 
 To test whether the state improves point accuracy atop a strong baseline, the hybrid model
-forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage 1 trains and freezes DLinear. Stage 2 trains
+forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains and freezes DLinear. Stage~2 trains
 a linear correction head with zero-initialised weights $V$ and bias $b_V$ alongside an anchored
-state encoder that makes three changes
-relative to the base encoder: $\omega$ is fixed at the dataset period, $A_{0,1}=a_T$ couples
-trend into level, and residual decay tightens to $a_R\in[0,0.20]$; stage 2 also disables the
-disentanglement penalties ($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any
-stage-2 update, epoch 0 reproduces DLinear exactly and is saved as a fallback checkpoint if
-validation loss does not improve (all three ECL seeds improved validation loss, so the fallback
-was never triggered). All three saved ECL hybrid configurations disable both full-model RevIN
-and state RevIN, so their DLinear bases and correction encoders use no instance normalisation.
+state encoder that makes three changes relative to the base encoder: $\omega$ is fixed at the
+dataset period, $A_{0,1}=a_T$ couples trend into level, and residual decay tightens to
+$a_R\in[0,0.20]$; stage~2 also disables the disentanglement penalties
+($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any stage-2 update, epoch~0
+reproduces DLinear exactly and is saved as a fallback checkpoint if validation loss does not
+improve (all three ECL seeds improved validation loss, so the fallback was never triggered). All
+three saved ECL hybrid configurations disable both full-model RevIN and state RevIN, so their
+DLinear bases and correction encoders use no instance normalisation.
+
+\subsection{Proof of Proposition~1 and analytical remarks}
+\label{app:proof_prop1}
+We prove \mainprop{1} (\mainsec{3.3}) without continuity or density assumptions on the absolute
+residual $R = |Y - \hat Y| \ge 0$, covering discrete point masses such as Solar's zero-irradiance
+atom at $R=0$.
+
+\begin{proof}[Proof of \mainprop{1}]
+For symmetric intervals $\hat Y \pm q$ with $q \ge 0$, the Winkler score is
+$S_\alpha(q, r) = 2q + \frac{2}{\alpha}(r - q)_+$. First, observe that for every $r \ge 0$ and
+all $a, b \ge 0$, the function $u \mapsto (r - u)_+$ is absolutely continuous with almost-everywhere
+derivative $-\mathbf{1}\{r > u\} = \mathbf{1}\{r \le u\} - 1$, so
+\begin{align}
+S_\alpha(b, r) - S_\alpha(a, r)
+&= 2(b - a) + \frac{2}{\alpha}\bigl[(r - b)_+ - (r - a)_+\bigr] \nonumber\\
+&= \frac{2}{\alpha}\int_a^b \bigl(\alpha + \mathbf{1}\{r \le u\} - 1\bigr)\,du
+= \frac{2}{\alpha}\int_a^b \bigl(\mathbf{1}\{r \le u\} - (1-\alpha)\bigr)\,du.
+\label{eq:fubini_pointwise}
+\end{align}
+Since $|\mathbf{1}\{R \le u\} - (1-\alpha)| \le 1$, we have
+$\mathbb{E}\!\left[\int_{\min(a,b)}^{\max(a,b)} |\mathbf{1}\{R \le u\} - (1-\alpha)|\,du\right]
+\le \mathbb{E}[|b - a|] < \infty$ whenever $\mathbb{E}[a] < \infty$ and $\mathbb{E}[b] < \infty$.
+For the lower $(1-\alpha)$-quantile $q^\star(\mathcal{G}) := \inf\{u \ge 0 :
+F_{R\mid\mathcal{G}}(u) \ge 1-\alpha\}$, every $u \in [0, q^\star(\mathcal{G}))$ satisfies
+$F_{R\mid\mathcal{G}}(u) < 1-\alpha$, so $\Pr(R > u \mid \mathcal{G}) > \alpha$; integrating over
+$u\in[0, q^\star(\mathcal{G}))$ yields
+$\alpha\, q^\star(\mathcal{G}) \le \int_0^{q^\star(\mathcal{G})} \Pr(R > u \mid \mathcal{G})\,du
+\le \mathbb{E}[R \mid \mathcal{G}]$ a.s., hence $\mathbb{E}[q^\star(\mathcal{G})] \le
+\alpha^{-1}\mathbb{E}[R] < \infty$.
+
+Applying Fubini's theorem conditional on $\mathcal{G}$ with $a = q^\star(\mathcal{G})$ and any
+$\mathcal{G}$-measurable $b = q \ge 0$ satisfying $\mathbb{E}[q] < \infty$ gives
+\begin{equation}
+\mathbb{E}\bigl[S_\alpha(q, R) - S_\alpha(q^\star(\mathcal{G}), R) \mid \mathcal{G}\bigr]
+= \frac{2}{\alpha}\int_{q^\star(\mathcal{G})}^{q}
+\bigl(F_{R\mid\mathcal{G}}(u) - (1-\alpha)\bigr)\,du.
+\label{eq:cond_regret}
+\end{equation}
+If $q \ge q^\star(\mathcal{G})$, right-continuity and monotonicity of $F_{R\mid\mathcal{G}}$ imply
+$F_{R\mid\mathcal{G}}(u) \ge F_{R\mid\mathcal{G}}(q^\star(\mathcal{G})) \ge 1-\alpha$ for all
+$u \in [q^\star(\mathcal{G}), q]$, so the integral is non-negative. If $q < q^\star(\mathcal{G})$,
+minimality of $q^\star(\mathcal{G})$ implies $F_{R\mid\mathcal{G}}(u) < 1-\alpha$ for every
+$u \in [q, q^\star(\mathcal{G}))$, and reversing the integration limits makes the integral
+non-negative again. Taking unconditional expectations proves the first claim.
+
+Finally, because $q^{\mathrm{flat}} = q^\star(\{\emptyset,\Omega\})$ is measurable with respect
+to $\sigma(P)$ and both $q^\star(P)$ and $q^\star(C)$ are measurable with respect to
+$\sigma(P, C)$, applying \cref{eq:cond_regret} three times guarantees $\Delta_{\mathrm{cal}} \ge 0$,
+$\Delta_{C\mid P} \ge 0$, and $\Delta_{P\mid C} \ge 0$. Adding and subtracting
+$\mathbb{E}[S_\alpha(q^\star(P), R)]$ and $\mathbb{E}[S_\alpha(q^\star(P, C), R)]$ yields the two
+exact decompositions in \mainsec{3.3}.
+\end{proof}
+
+\paragraph{Convex subdifferential coverage slope under arbitrary shift and atoms.}
+For any test distribution $P_{\mathrm{test}}$ with $\mathbb{E}_{\mathrm{test}}[R] < \infty$, the
+map $q \mapsto S_\alpha(q, r)$ is convex for every $r \ge 0$, so
+$g(q) := \mathbb{E}_{\mathrm{test}}[S_\alpha(q, R)]$ is finite and convex on $[0,\infty)$. By
+\cref{eq:fubini_pointwise} and dominated convergence as $h \downarrow 0$,
+\[
+\frac{g(q+h)-g(q)}{h}
+= \frac{2}{\alpha}\int_0^1 \bigl(F_{\mathrm{test}}(q + s h) - (1-\alpha)\bigr)\,ds
+\xrightarrow[h\downarrow 0]{} \frac{2}{\alpha}\bigl(F_{\mathrm{test}}(q) - (1-\alpha)\bigr),
+\]
+using right-continuity of $F_{\mathrm{test}}$, which yields the exact right derivative
+$\partial_+ g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R \le q) - (1-\alpha))$. Taking
+$h \uparrow 0$ similarly uses left-limits to yield
+$\partial_- g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R < q) - (1-\alpha))$. For Flat scaled,
+which multiplies fixed cell half-widths $q_{h,j} \ge 0$ by a single scalar $c > 0$, summing the
+chain rule across all $H C$ cells gives
+\[
+\partial_+ \bar S_\alpha(c)
+= \frac{2}{\alpha H C}\sum_{h=1}^H \sum_{j=1}^C q_{h,j}
+\bigl(\Pr_{\mathrm{test}}(R_{h,j} \le c\,q_{h,j}) - (1-\alpha)\bigr).
+\]
+Consequently, when a dataset globally under-covers ($\Pr_{\mathrm{test}}(R_{h,j} \le q_{h,j}) <
+1-\alpha$ across most cells, as on Solar at $0.856$ vs.\ $0.90$), $\partial_+\bar S_\alpha(1) < 0$,
+so uniform narrowing ($c < 1$) increases the test Winkler score rather than reducing it.
+
+\paragraph{Finite-sample granularity tax in split CP.}
+In a group of $n_g$ calibration windows at nominal level $\alpha$, split CP selects order
+statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$ (capped at $n_g$). At $\alpha = 0.1$ and
+$n_g = 24$ (matching Weather's 144-bin Phase partition, which holds 24--25 windows per slot in
+$\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$, selecting the
+$23/24 = 95.8\%$ empirical quantile rather than $90\%$. When the calibration and test laws are
+well-aligned or mildly over-covered (as on Weather, where Flat paired already covers $0.942$--$0.927$),
+this discrete upward jump inflates interval width and raises the Winkler score; coarse five-group
+partitions ($n_g \approx 700$) reduce the order-statistic overshoot to $<0.15$ percentage points.

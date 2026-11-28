@@ -1,12 +1,12 @@
-# Supplementary Material: Learned Forecast States and Calendar Phase in Cellwise Marginal Conformal Intervals
+# Supplementary Material: Beating Flat Conformal Prediction Is Not Enough: Matched Calendar Controls for State-Conditional Conformal Intervals
 
-This anonymised archive accompanies the manuscript submitted to Transactions on Machine Learning Research (TMLR). It contains the full source code, dated prespecifications, stored experiment configurations and summary outputs, the standalone supplementary results document (`supplementary_results.pdf`), and the scripts required to regenerate every reported number, table, and figure offline.
+This anonymised archive accompanies the regular-length manuscript submitted to Transactions on Machine Learning Research (TMLR). Main content (Sections 1--7 and References) and supplementary materials are strictly separated: this archive contains the unified standalone supplementary PDF (`supplementary_material.pdf`, Sections S1--S10), full source code, dated prespecifications, stored experiment configurations and summary outputs, and the scripts required to regenerate every reported number, table, and figure offline.
 
 ## 1. Archive Structure
 
 | Path | Contents |
 | --- | --- |
-| `supplementary_results.pdf` | Compiled standalone supplementary results document (exhaustive per-$\alpha$ tables, absolute-unit paired-difference tables, per-horizon coverage quantiles, and supplementary diagnostic figure sheets complementing Appendices A to F of the main paper). |
+| `supplementary_material.pdf` | Unified standalone supplementary document (Sections S1--S10: full model specification and proof of Proposition 1, point-accuracy and Solar baseline supplement, secondary interval tables and Phase 6 bootstrap sensitivity, follow-up calendar/NMI/gain-correlation diagnostics and ACI grid, no-RevIN ablations and DeepState-lite, protocol deviations and run provenance, complete multi-$\alpha$ grids, absolute-unit paired CIs, per-horizon coverage quantiles, and supplementary diagnostic figure sheets). |
 | `cissn/` | Core package: structured state-space encoder (`models/encoder.py`, `models/anchored.py`), forecast head, reversible instance normalisation (`revin.py`), disentanglement loss, state-conditional / phase / ACI conformal calibrators, data loaders, and moving-block bootstrap inference. |
 | `experiments/` | Benchmark runner (`run_benchmark.py`), frozen-checkpoint follow-up suite (`run_paper_suite.py`), and YAML protocol files. |
 | `scripts/` | Paired inference (`paired_interval_inference.py`), ACI comparison, dataset verification/download utilities, and diagnostic scripts. |
@@ -51,6 +51,7 @@ python manuscript/analysis/build_strengthening.py \
 python manuscript/analysis/build_solar_baselines.py \
     --scores results/solar_saved_scoring_20261128T074429817010Z/scores.json
 python manuscript/analysis/plot_origin_difference.py
+python manuscript/analysis/build_main_assets.py
 ```
 
 If running without installing the package into the active environment, prefix each command with `PYTHONPATH=.` (or `$env:PYTHONPATH = "."` in PowerShell).
@@ -74,7 +75,7 @@ for m in 1 2 4; do
 done
 ```
 
-## 4. Compiling the Manuscript and Supplementary Results PDFs
+## 4. Compiling the Manuscript and Supplementary Material PDFs
 
 With TeX Live (`latexmk` and `pdflatex`), build both PDFs from the `manuscript/` directory:
 
@@ -92,21 +93,25 @@ Compiled outputs are written to `manuscript/build/main.pdf` and `manuscript/buil
 pytest -q
 ```
 
-## 6. Contents of `supplementary_results.pdf`
+## 6. Contents of `supplementary_material.pdf`
 
-To keep the main submission concise and readable, Appendices A to F of the main paper contain the model and loss specification, hybrid and point-accuracy tables (including the descriptive Solar baseline supplement), secondary interval tables and Phase 6 bootstrap sensitivity, summary calendar diagnostics and ACI results, ablations without RevIN and DeepState-lite, and protocol deviations with run provenance. The standalone `supplementary_results.pdf` at the root of this archive holds the exhaustive tables and figure sheets:
-
-- **Section S1:** Complete follow-up metrics across all calibrators at $\alpha = 0.1$ and across $\alpha \in \{0.05, 0.10, 0.20\}$ on ECL, Solar, and the three exposed datasets.
-- **Section S2:** Paired differences in absolute units (coverage, width, Winkler score, miss cost) and additional nested and ratio-of-means confidence intervals.
-- **Section S3:** Per-horizon-step empirical coverage quantiles (minimum, 5th percentile, median).
-- **Section S4:** Full diagnostic figure sheets (coverage-versus-width curves across $\alpha$, Winkler difference by first-target phase, cluster-phase composition heatmaps on the exposed datasets, and paired moving-block confidence interval plots).
+- **Section S1:** Full CISSN architecture, disentanglement loss, hybrid specification, and distribution-free proof of Proposition 1 (including the convex subdifferential coverage-slope and finite-sample granularity derivations).
+- **Section S2:** Point-forecast accuracy under RevIN (`Table S1`), prespecified ECL hybrid test (`Table S2`), and descriptive Solar baseline supplement (`Table S3`).
+- **Section S3:** Complete exposed-dataset and per-cell secondary interval tables (`Tables S4--S6`), Phase 6 block-length and ratio-of-means sensitivity (`Table S7`), and historical diagnostic figures (`Figures S1--S3`).
+- **Section S4:** Calibration-only calendar/NMI/gain-correlation diagnostics (`Table S8`), calibration counts (`Table S9`), additional paired differences (`Table S10`), strong-forecaster ECL summary (`Table S11`), full ACI grid (`Table S12`), and test cluster-phase composition (`Figure S4`).
+- **Section S5:** Component ablations without RevIN (`Table S13`) and DeepState-lite (`Table S14`).
+- **Section S6:** Protocol deviations, validation selection thresholds, reproducibility checks, and run provenance (`Table S15`).
+- **Section S7:** Complete follow-up metrics across all nine calibrators at $\alpha \in \{0.05, 0.10, 0.20\}$.
+- **Section S8:** Paired differences in absolute units and additional nested/ratio-of-means CIs.
+- **Section S9:** Per-horizon-step empirical coverage quantiles (minimum, 5th percentile, median).
+- **Section S10:** Seven full-page diagnostic figure sheets (`Figures S5--S11`).
 
 ## 7. Omitted Heavy Artifacts and Public Datasets
 
-To stay well below the 100 MB supplementary archive limit while preserving full verification of all reported statistics, the following large binary files are omitted from this archive:
+To stay well below the 100 MB supplementary archive limit while preserving full offline regeneration of every reported number, table, and figure, the following large binary files are omitted from this archive:
 
 1. **Trained model checkpoints (`checkpoints/`, ~7.1 GB):** PyTorch `.pth` weight files and cached arrays for the historical publication grid and Solar baseline runs. Every run's exact configuration, random seed, training history, hardware device, and metrics remain archived in `results/publication/*/`.
 2. **Dense forecast tensors (`results/publication/*/{pred,true,lower,upper,residuals,states}.npy`, ~39.5 GB; `results/validation/*.npy`, ~575 MB):** Elementwise `(origins, horizon, channels)` prediction, target, and interval arrays. All lightweight per-origin summary arrays (`CISSN_*/per_origin_*.npy`, `*/test_origin_indices.npy`) and per-horizon coverage arrays (`*_horizon.npy`) required to recompute bootstrap intervals and tables are retained.
-3. **Follow-up intermediate array caches (`results/paper_strengthening_v2/cache/`, ~4.7 GB) and per-origin raw score dumps (`results/paper_strengthening_v2/scores/*/*_alpha*.npy`, ~56 MB):** Omitted because the aggregated `summary.csv`, `uncertainty.csv`, `phase_effects.csv`, `runs.csv`, calibration/diagnostic JSONs, and `*_horizon.npy` arrays suffice to regenerate every follow-up number, table, and figure.
-4. **Public benchmark datasets (`data/`, ~445 MB):** The six public long-horizon forecasting datasets (ECL, Solar, ETTh1, ETTh2, Weather, and Exchange) are standard public benchmarks (Zhou et al., 2021; Wu et al., 2021; Lai et al., 2018). See `docs/datasets.md` and `scripts/download_datasets.py` for dataset acquisition and SHA-256 verification (`scripts/verify_datasets.py`) if rerunning training from scratch. Offline regeneration of manuscript tables does not require `data/`.
+3. **Follow-up intermediate array caches (`results/paper_strengthening_v2/cache/`, ~4.7 GB) and redundant non-diagnostic raw score dumps:** Omitted because the aggregated `summary.csv`, `uncertainty.csv`, `phase_effects.csv`, `runs.csv`, calibration/diagnostic JSONs, `*_horizon.npy` arrays, and `{state,flat_paired,phase}_alpha0.1.npy` arrays suffice to regenerate every follow-up number, table, and figure offline.
+4. **Public benchmark datasets (`data/`, ~445 MB):** The six public long-horizon forecasting datasets (ECL, Solar, ETTh1, ETTh2, Weather, and Exchange) are standard public benchmarks (Zhou et al., 2021; Wu et al., 2021; Lai et al., 2018). See `docs/datasets.md` and `scripts/download_datasets.py` for dataset acquisition and SHA-256 verification (`scripts/verify_datasets.py`) if rerunning training from scratch. Offline regeneration of manuscript outputs does not require `data/`.
 5. **Cluster-specific batch launchers (`slurm/`):** Omitted to preserve double-blind anonymity; all experiment invocations are standard Python commands documented in `experiments/run_benchmark.py` and `experiments/run_paper_suite.py`.

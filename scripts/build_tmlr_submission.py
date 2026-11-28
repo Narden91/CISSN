@@ -247,7 +247,7 @@ def stage_supplementary_archive(
             f"Missing compiled supplementary PDF: {supp_pdf}. "
             "Compile manuscript/supplementary.tex first."
         )
-    _copy_file(supp_pdf, stage / "supplementary_results.pdf")
+    _copy_file(supp_pdf, stage / "supplementary_material.pdf")
 
     if (root / "LICENSE").is_file():
         _copy_file(root / "LICENSE", stage / "LICENSE")
@@ -373,12 +373,13 @@ def stage_supplementary_archive(
             cluster_count += 1
     counts["results_cluster"] = cluster_count
 
-    # 9. Exposed follow-up results (JSON/CSV/YAML + *_horizon.npy; no cache/, no heavy non-horizon .npy)
+    # 9. Exposed follow-up results (JSON/CSV/YAML + *_horizon.npy + alpha=0.1 gain-corr .npy; no cache/)
     if not strengthening_results.is_dir():
         raise FileNotFoundError(f"Missing strengthening follow-up results dir: {strengthening_results}")
     stren_rel = strengthening_results.relative_to(root)
     stren_dst = stage / stren_rel
     stren_count = 0
+    keep_stren_npy = {"state_alpha0.1.npy", "flat_paired_alpha0.1.npy", "phase_alpha0.1.npy"}
     for p in sorted(strengthening_results.rglob("*")):
         if not p.is_file():
             continue
@@ -386,8 +387,9 @@ def stage_supplementary_archive(
         if _should_skip_parts(rel.parts) or "cache" in rel.parts:
             continue
         suf = p.suffix.lower()
-        include = suf in {".json", ".csv", ".yaml", ".yml"} or (
-            suf == ".npy" and p.name.endswith("_horizon.npy")
+        include = (
+            suf in {".json", ".csv", ".yaml", ".yml"}
+            or (suf == ".npy" and (p.name.endswith("_horizon.npy") or p.name in keep_stren_npy))
         )
         if include:
             dst_file = stren_dst / rel
@@ -527,7 +529,103 @@ def verify_main_page_budget(pdf_path: Path, max_main_pages: int = 12) -> tuple[i
             f"Main-content page budget exceeded: References start on page {ref_page} "
             f"(at_top={ref_at_top}), exceeding limit of {max_main_pages} pages."
         )
+
+    # Strict two-file separation: verify no Appendix section exists after References in main PDF.
+    for idx in range(ref_page - 1, len(pages)):
+        for ln in pages[idx].splitlines():
+            if re.match(r"^\s*(?:Appendix\b|[A-Z]\s+[A-Z])", ln):
+                if re.match(r"^\s*Appendix\b", ln):
+                    raise AssertionError(
+                        f"Main PDF violates strict two-file separation: found '{ln.strip()}' on page {idx + 1}."
+                    )
     return ref_page, len(pages), status
+
+
+def _parse_aux_numbers(aux_path: Path) -> dict[str, set[str]]:
+    """Extract compiled section, table, figure, equation, and proposition numbers from a LaTeX .aux file."""
+    text = aux_path.read_text(encoding="utf-8", errors="replace")
+    label_num: dict[str, str] = {}
+    label_type: dict[str, str] = {}
+    for m in re.finditer(r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{[^}]*\}", text):
+        key, val = m.group(1), m.group(2)
+        if key.endswith("@cref"):
+            base = key[:-5]
+            tm = re.match(r"\[([a-zA-Z]+)\]", val)
+            if tm:
+                label_type[base] = tm.group(1)
+        else:
+            label_num[key] = val
+    by_type: dict[str, set[str]] = {
+        "section": set(),
+        "table": set(),
+        "figure": set(),
+        "equation": set(),
+        "proposition": set(),
+    }
+    for key, num_str in label_num.items():
+        typ = label_type.get(key, "")
+        if typ in ("section", "subsection", "subsubsection", "appendix"):
+            by_type["section"].add(num_str)
+        elif typ in by_type:
+            by_type[typ].add(num_str)
+    return by_type
+
+
+def verify_cross_doc_parity(root: Path) -> list[str]:
+    """Verify every cross-document semantic macro matches compiled .aux numbering in the partner PDF."""
+    errors: list[str] = []
+    main_aux = root / "manuscript" / "build" / "main.aux"
+    supp_aux = root / "manuscript" / "build" / "supplementary.aux"
+    if not main_aux.is_file() or not supp_aux.is_file():
+        return [f"Missing .aux file(s) for cross-document parity check: {main_aux}, {supp_aux}"]
+
+    main_nums = _parse_aux_numbers(main_aux)
+    supp_nums = _parse_aux_numbers(supp_aux)
+
+    main_sources = [root / "manuscript" / "main.tex", *sorted((root / "manuscript" / "sections").glob("*.tex"))]
+    supp_sources = [root / "manuscript" / "supplementary.tex", *sorted((root / "manuscript" / "appendix").glob("*.tex"))]
+
+    main_macros = (
+        (r"\\suppsec\{([^}]+)\}", "section", supp_nums),
+        (r"\\supptab\{([^}]+)\}", "table", supp_nums),
+        (r"\\suppfig\{([^}]+)\}", "figure", supp_nums),
+        (r"\\suppeq\{([^}]+)\}", "equation", supp_nums),
+    )
+    supp_macros = (
+        (r"\\mainsec\{([^}]+)\}", "section", main_nums),
+        (r"\\maintab\{([^}]+)\}", "table", main_nums),
+        (r"\\mainfig\{([^}]+)\}", "figure", main_nums),
+        (r"\\mainprop\{([^}]+)\}", "proposition", main_nums),
+    )
+
+    checked = 0
+    for src in main_sources:
+        body = src.read_text(encoding="utf-8")
+        # Strip macro definition lines in main.tex preamble
+        body_clean = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith(r"\newcommand"))
+        for pattern, typ, target_map in main_macros:
+            for m in re.finditer(pattern, body_clean):
+                ref = m.group(1).strip()
+                checked += 1
+                if ref not in target_map[typ]:
+                    errors.append(
+                        f"Broken cross-ref in {src.name}: {m.group(0)} not in compiled supplementary {typ}s {sorted(target_map[typ])}"
+                    )
+    for src in supp_sources:
+        body = src.read_text(encoding="utf-8")
+        body_clean = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith(r"\newcommand"))
+        for pattern, typ, target_map in supp_macros:
+            for m in re.finditer(pattern, body_clean):
+                ref = m.group(1).strip()
+                checked += 1
+                if ref not in target_map[typ]:
+                    errors.append(
+                        f"Broken cross-ref in {src.name}: {m.group(0)} not in compiled main {typ}s {sorted(target_map[typ])}"
+                    )
+
+    if not errors:
+        print(f"[verify] cross-document .aux parity: PASS ({checked} semantic cross-references verified)")
+    return errors
 
 
 def verify_zip_archive(zip_path: Path, max_zip_mb: float) -> list[str]:
@@ -542,8 +640,8 @@ def verify_zip_archive(zip_path: Path, max_zip_mb: float) -> list[str]:
         names = zf.namelist()
         if "README.md" not in names:
             errors.append("ZIP missing root README.md")
-        if "supplementary_results.pdf" not in names:
-            errors.append("ZIP missing root supplementary_results.pdf")
+        if "supplementary_material.pdf" not in names:
+            errors.append("ZIP missing root supplementary_material.pdf")
 
         for arcname in names:
             p = Path(arcname)
@@ -563,15 +661,15 @@ def verify_zip_archive(zip_path: Path, max_zip_mb: float) -> list[str]:
                 if hits:
                     errors.append(f"PII match in ZIP entry {arcname}: {hits}")
 
-        if "supplementary_results.pdf" in names:
+        if "supplementary_material.pdf" in names:
             with tempfile.TemporaryDirectory() as tmp:
-                extracted_supp = Path(tmp) / "supplementary_results.pdf"
-                extracted_supp.write_bytes(zf.read("supplementary_results.pdf"))
+                extracted_supp = Path(tmp) / "supplementary_material.pdf"
+                extracted_supp.write_bytes(zf.read("supplementary_material.pdf"))
                 supp_pages, pdf_errs = verify_pdf_anonymity(
-                    extracted_supp, "supplementary_results.pdf"
+                    extracted_supp, "supplementary_material.pdf"
                 )
                 errors.extend(pdf_errs)
-                print(f"[verify] supplementary_results.pdf: {supp_pages} pages, metadata/text scanned")
+                print(f"[verify] supplementary_material.pdf: {supp_pages} pages, metadata/text scanned")
 
     return errors
 
@@ -583,7 +681,7 @@ def smoke_test_repro(
     strengthening_rel: str,
     solar_scores_rel: str,
 ) -> None:
-    """Extract ZIP into a fresh temp directory and run all 7 regeneration scripts."""
+    """Extract ZIP into a fresh temp directory and run all 8 regeneration scripts."""
     commands: list[list[str]] = [
         [sys.executable, "manuscript/analysis/build_numbers.py"],
         [sys.executable, "manuscript/analysis/build_phase6.py"],
@@ -609,6 +707,7 @@ def smoke_test_repro(
             solar_scores_rel,
         ],
         [sys.executable, "manuscript/analysis/plot_origin_difference.py"],
+        [sys.executable, "manuscript/analysis/build_main_assets.py"],
     ]
     with tempfile.TemporaryDirectory(prefix="tmlr_repro_") as tmp:
         tmp_root = Path(tmp)
@@ -640,7 +739,13 @@ def smoke_test_repro(
             "manuscript/generated/strengthening_numbers.tex",
             "manuscript/generated/solar_baseline_numbers.tex",
             "manuscript/generated/origin_numbers.tex",
+            "manuscript/generated/main_assets_numbers.tex",
+            "manuscript/tables/tab_confirmatory_merged.tex",
+            "manuscript/tables/tab_cluster_scores_wide.tex",
+            "manuscript/tables/tab_controls_merged.tex",
             "manuscript/tables/tab_phase6_sensitivity.tex",
+            "manuscript/figures/fig_protocol_dag.pdf",
+            "manuscript/figures/fig_stability_and_decomp.pdf",
             "manuscript/figures/forest_winkler.pdf",
             "manuscript/figures/coverage_width_trade.pdf",
             "manuscript/figures/origin_difference.pdf",
@@ -648,7 +753,7 @@ def smoke_test_repro(
         missing = [rel for rel in expected_outputs if not (tmp_root / rel).is_file()]
         if missing:
             raise RuntimeError(f"Offline regeneration missing expected outputs: {missing}")
-    print("[smoke-test] PASS: all 7 regeneration scripts succeeded offline inside extracted ZIP.")
+    print("[smoke-test] PASS: all 8 regeneration scripts succeeded offline inside extracted ZIP.")
 
 
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
@@ -778,6 +883,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             errors.append(str(exc))
             print(f"[verify] tmlr_manuscript.pdf ({main_pages} pages): FAIL - {exc}")
 
+        errors.extend(verify_cross_doc_parity(root))
         zip_errs = verify_zip_archive(out_zip, max_zip_mb=args.max_zip_mb)
         errors.extend(zip_errs)
         if errors:
@@ -785,7 +891,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             for err in errors:
                 print(f"  - {err}", file=sys.stderr)
             return 1
-        print("[verify] PASS: zero PII matches, clean metadata, valid ZIP contents, <=100 MB, <=12 main pages.")
+        print("[verify] PASS: zero PII, strict 2-file split, .aux parity verified, valid ZIP <=100 MB, <=12 main pages.")
 
     if args.smoke_test_repro:
         smoke_test_repro(

@@ -24,7 +24,7 @@ by \PrimaryOrigins{} origins, reflecting sample size as much as intrinsic dimens
 between CISSN and the hybrid is consistent with a bottleneck in the trajectories a
 five-dimensional state can express.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{Historical test MSE, mean (standard deviation) over three seeds under RevIN. Bold:
 lowest mean in each row. $^\dagger$Shares the CISSN backbone. $^\S$Development dataset, no
@@ -43,7 +43,7 @@ selected it on ETTh1 (\rel{\SelHybridAnchored}) did not transfer to ECL. Compone
 CISSN ran in the earlier regime without RevIN (\cref{app:ablation}) and support no claim about
 the RevIN results.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{Hybrid model against its frozen DLinear base on ECL ($H=336$, no RevIN). Change is
 relative MSE change (positive means hybrid is worse); Drift is maximum absolute reload
@@ -54,14 +54,13 @@ difference.}
 \end{table}
 
 \Cref{tab:solar_baselines} collects the descriptive Solar baseline supplement summarised in
-\cref{sec:strong_forecaster}. Intervals come from each forecaster's saved full-calibration
-arrays at $\alpha=0.1$ without CISSN state conditioning and cannot be compared directly with
-paired flat CP.
+\mainsec{5.6}. Intervals come from each forecaster's saved full-calibration arrays at $\alpha=0.1$
+without CISSN state conditioning and cannot be compared directly with paired flat CP.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{Descriptive Solar baseline supplement: means over \SolarBaselineSeeds{} seeds (sample
-SD in parentheses for MSE), trained on an RTX 5080 Laptop GPU under RevIN. Intervals use each
+SD in parentheses for MSE), trained on an RTX~5080 Laptop GPU under RevIN. Intervals use each
 forecaster's saved full-calibration split at $\alpha=0.1$ (nominal cellwise coverage
 \SolarBaselineNominalCoverage). Errors, width, and Winkler score use per-channel
 training-standardised units; seed SD is not a confidence interval.}

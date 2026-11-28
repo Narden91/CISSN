@@ -5,7 +5,7 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
 \usepackage{url}
-\usepackage{amsmath,amssymb,booktabs,graphicx,csquotes}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,csquotes}
 \usepackage[capitalise,noabbrev]{cleveref}
 \graphicspath{{figures/}}
 \input{generated/numbers}
@@ -14,31 +14,39 @@
 \input{generated/origin_numbers}
 \input{generated/solar_baseline_numbers}
 \input{generated/phase6_numbers}
+\input{generated/main_assets_numbers}
+\newtheorem{proposition}{Proposition}
 \newcommand{\rel}[1]{$#1\%$}
-\title{Learned Forecast States and Calendar Phase in Cellwise Marginal Conformal Intervals}
+\newcommand{\suppsec}[1]{Supplementary Section~#1}
+\newcommand{\supptab}[1]{Supplementary Table~#1}
+\newcommand{\suppfig}[1]{Supplementary Figure~#1}
+\newcommand{\suppeq}[1]{Supplementary Eq.~(#1)}
+\title{Beating Flat Conformal Prediction Is Not Enough: Matched Calendar Controls for State-Conditional Conformal Intervals}
 \author{Anonymous authors}
 \begin{document}
 \maketitle
 \begin{abstract}
-Split conformal intervals for multi-step multivariate forecasts assign the same width to every
-forecast origin, regardless of input regime. Conditioning intervals on a learned forecast state
-can make widths adaptive, yet on periodic time series a learned state may merely track the
-calendar. Here we show that on two periodic forecasting benchmarks, state-free calendar
-partitions match or outperform a learned five-dimensional state-space representation for
-cellwise marginal intervals. Within each comparison, all calibrators share the residuals of one
-frozen forecaster trained with reversible instance normalisation (RevIN) across three seeds. In
-two prespecified tests, cluster state-conditional conformal prediction (cluster SCCP), a
-Mondrian calibrator on K-means clusters of the learned state, changed the Winkler score
-relative to flat CP by \rel{\PrimaryRel} on ECL and by \rel{\SolarOneRel} on Solar, with
-narrower intervals and lower coverage. In a dated follow-up on the same residuals, partitioning
-by time of day (Phase) changed the Solar score by \rel{\ClusterSolarLongPhaseRelFlat} and
-partitioning into five time-of-day groups (Coarse phase) by
-\rel{\ClusterSolarLongPhaseCoarseRelFlat}; both scored lower than cluster SCCP. On ECL, Coarse
-phase scored lower than cluster SCCP, Phase was not separated from it, and the same ordering
-held on DLinear and PatchTST-lite residuals. The data do not separate the learned state from a
-calendar partition or show interval information beyond time of day. Because both test splits
-were scored before the follow-up, those comparisons are descriptive, and overlapping windows
-preclude an exchangeability-based coverage guarantee.
+Split conformal prediction (CP) assigns a constant cellwise interval width across forecast
+origins, so adaptive conformal methods for time series are routinely validated via Winkler score
+gains over flat CP. On periodic series, however, a learned state can beat flat CP merely by
+acting as a noisy proxy for time of day. We formalise this confound with an exact,
+distribution-free Winkler regret decomposition and test it in a two-stage matched-control study
+comparing a five-dimensional state-space forecaster (CISSN) trained with reversible instance
+normalisation (RevIN) against state-free calendar partitions on identical frozen residuals across
+three seeds. In two prespecified confirmatory tests at $H=336$, cluster state-conditional CP
+(cluster SCCP) changed flat CP's Winkler score by \rel{\PrimaryRel} on electricity load (ECL) and
+by \rel{\SolarOneRel} on Solar, with narrower intervals and lower coverage. In a dated follow-up
+on the same residuals, time-of-day partitioning (Phase) changed Solar's score by
+\rel{\ClusterSolarLongPhaseRelFlat} and five equal-arc groups (Coarse phase) by
+\rel{\ClusterSolarLongPhaseCoarseRelFlat}, both beating cluster SCCP. On phase-complete ECL
+origins, Coarse phase beat cluster SCCP, Phase was not separated from it, full-calibration flat CP
+beat every conditional calibrator, and the calendar-over-state order replicated on DLinear and
+PatchTST-lite residuals. Mechanistically, RevIN strips per-window scale up to its variance floor
+before encoding, leaving learned clusters \ClusterEclLongPhaseOverResidRatio{} to
+\FollowupWeatherLongPhaseOverResidRatio$\times$ more aligned with phase than with residual
+magnitude. Because follow-up splits were scored previously, those comparisons are descriptive, and
+overlapping windows preclude exchangeability-based coverage guarantees; the data do not separate
+the learned state from a calendar partition or show interval information beyond time of day.
 \end{abstract}
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -51,19 +59,4 @@ preclude an exchangeability-based coverage guarantee.
 \input{sections/09_conclusion}
 \bibliography{refs}
 \bibliographystyle{tmlr}
-\clearpage
-\appendix
-\crefalias{section}{appendix}
-\crefalias{subsection}{appendix}
-\input{appendix/a_model_and_loss}
-\clearpage
-\input{appendix/b_hybrid_and_point_accuracy}
-\clearpage
-\input{appendix/f_secondary_and_phase6}
-\clearpage
-\input{appendix/d_per_cell_tables}
-\clearpage
-\input{appendix/c_ablations_deepstate}
-\clearpage
-\input{appendix/e_deviations_provenance}
 \end{document}

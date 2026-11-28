@@ -1,10 +1,10 @@
-\section{Secondary interval results and bootstrap sensitivity}
+\section{Secondary interval results, bootstrap sensitivity, and historical figures}
 \label{app:secondary}
 
-This appendix provides the complete per-cell tables underlying \cref{sec:secondary}
-(\cref{tab:exposed,tab:trade,tab:mechanisms}) and the block-length and ratio-of-means
-sensitivity analysis for the confirmatory endpoints of \cref{sec:confirmatory}
-(\cref{tab:phase6_sensitivity,fig:origin_difference}).
+This section provides the complete per-cell tables and historical diagnostic figures underlying
+\mainsec{5.2} (\cref{tab:exposed,tab:trade,tab:mechanisms,fig:forest,fig:trade}) together with the
+block-length and ratio-of-means sensitivity analysis for the confirmatory endpoints of
+\mainsec{5.1} (\cref{tab:phase6_sensitivity,fig:origin_difference}).
 
 \begin{table}[!htbp]
 \centering
@@ -32,16 +32,34 @@ nominal $0.90$. $^\S$Development dataset, no claim.}
 \caption{Winkler score, marginal coverage (Cov., with 95\% block-bootstrap CI for cluster SCCP),
 worst state-norm bin coverage, and forecast-to-target variance ratio (VR) of the three split
 calibrators per cell (mean over three seeds; scalar geometry for state-scaled CP). Solar is
-reported separately in \cref{tab:solar}. $^\ast$Fewer than ten bootstrap blocks.
-$^\S$Development dataset, no claim.}
+reported in \maintab{2}. $^\ast$Fewer than ten bootstrap blocks. $^\S$Development dataset, no
+claim.}
 \label{tab:mechanisms}
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_mechanisms}}
 \end{table}
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/forest_winkler.pdf}
+\caption{Relative Winkler change of cluster SCCP against flat CP (95\% moving-block CIs) across
+ECL (shaded, confirmatory) and exposed datasets. Hollow markers indicate fewer than ten bootstrap
+blocks; dashed line marks the $-1\%$ margin. Solar (\rel{\SolarOneRel}) is omitted to preserve
+axis legibility.}
+\label{fig:forest}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=3.2in]{figures/coverage_width_trade.pdf}
+\caption{Mean width change versus marginal coverage change for cluster SCCP against flat CP
+across the \AllCells{} historical graded cells (excluding ETTh1 and Solar).}
+\label{fig:trade}
+\end{figure}
+
 \subsection{Block-length and ratio-of-means bootstrap sensitivity}
 \label{app:phase6}
-The prespecified confirmatory estimator (\cref{sec:analysis}) divides each bootstrap mean paired
+The prespecified confirmatory estimator (\mainsec{4.3}) divides each bootstrap mean paired
 difference by the fixed observed flat CP mean score at block multiplier $m=1$. To check
 sensitivity to temporal block length and denominator uncertainty, \cref{tab:phase6_sensitivity}
 reports 95\% moving-block intervals across multipliers $m\in\{1,2,4\}$ for both the
@@ -61,7 +79,7 @@ gain concentrates in the final third of the test split (\rel{\OriginEclThirdOne}
 \rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}), whereas Solar's reduction stays roughly
 level (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{Bootstrap sensitivity for the confirmatory endpoints at $H=336$ across block
 multipliers $m\in\{1,2,4\}$ (5000 moving-block resamples, seed 0). Fixed-denom holds the mean
@@ -72,7 +90,7 @@ denominator jointly. $^\ast$Fewer than ten bootstrap blocks.}
 \resizebox{\linewidth}{!}{\input{tables/tab_phase6_sensitivity}}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/origin_difference.pdf}
 \caption{Per-origin Winkler difference (cluster SCCP minus flat CP as a percentage of the flat

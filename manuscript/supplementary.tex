@@ -5,28 +5,76 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
 \usepackage{url}
-\usepackage{amsmath,amssymb,booktabs,graphicx,csquotes}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,csquotes}
 \usepackage[capitalise,noabbrev]{cleveref}
 \graphicspath{{figures/}}
+\raggedbottom
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
 \input{generated/numbers}
 \input{generated/strengthening_numbers}
 \input{generated/cluster_numbers}
 \input{generated/origin_numbers}
 \input{generated/solar_baseline_numbers}
 \input{generated/phase6_numbers}
+\input{generated/main_assets_numbers}
 \newcommand{\rel}[1]{$#1\%$}
-\title{Supplementary Material:\\Learned Forecast States and Calendar Phase in Cellwise Marginal Conformal Intervals}
+\newcommand{\mainsec}[1]{Main Section~#1}
+\newcommand{\maintab}[1]{Main Table~#1}
+\newcommand{\mainfig}[1]{Main Figure~#1}
+\newcommand{\mainprop}[1]{Main Proposition~#1}
+\title{Supplementary Material:\\Beating Flat Conformal Prediction Is Not Enough:\\Matched Calendar Controls for State-Conditional Conformal Intervals}
 \author{Anonymous authors}
 \begin{document}
 \maketitle
 
-This standalone document supplements the main manuscript by providing complete per-calibrator
-tables across $\alpha\in\{0.05,0.10,0.20\}$, paired differences in absolute units,
-per-horizon-step coverage quantiles, and seven full-page diagnostic figure sheets. Every test
-split reported here was scored previously, so all follow-up comparisons are descriptive.
+This standalone supplementary document accompanies the main TMLR manuscript and consolidates all
+extended architectural specifications, full mathematical proofs, point-accuracy and secondary
+per-cell tables, bootstrap sensitivity analyses, follow-up diagnostics, protocol deviations,
+multi-$\alpha$ evaluation grids ($\alpha\in\{0.05,0.10,0.20\}$), absolute-unit paired confidence
+intervals, per-horizon coverage quantiles, and full-page diagnostic figure sheets. Every follow-up
+test split reported here was scored previously, so all follow-up comparisons are descriptive.
 Coverage error denotes absolute deviation from $1-\alpha$, and ACI denotes the capped,
 delayed-feedback implementation ($\gamma=0.005$).
 
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{llp{3.45in}}
+\toprule
+Section & Main link & Contents \\
+\midrule
+\cref{app:model} & \mainsec{3} & Full CISSN encoder, loss, hybrid specification, and proof of \mainprop{1} \\
+\cref{sec:point} & \mainsec{5.6} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), Solar supplement (\cref{tab:solar_baselines}) \\
+\cref{app:secondary} & \mainsec{5.1}--\mainsec{5.2} & Secondary tables (\cref{tab:exposed}--\cref{tab:mechanisms}), Phase 6 (\cref{tab:phase6_sensitivity}), \cref{fig:forest}--\cref{fig:origin_difference} \\
+\cref{app:followup} & \mainsec{5.3}--\mainsec{5.6} & Calendar/NMI diagnostics, counts, strong-forecaster ECL, ACI (\cref{tab:supp_calendar}--\cref{tab:aci}), \cref{fig:cluster_phase} \\
+\cref{app:ablations_root} & \mainsec{4.2}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
+\cref{app:provenance} & \mainsec{4.2}--\mainsec{4.5} & Protocol deviations, validation rules, reproducibility checks, and provenance (\cref{tab:provenance}) \\
+\cref{sec:supp_alpha} & \mainsec{5.3}--\mainsec{5.4} & Complete follow-up metrics across $\alpha\in\{0.05,0.10,0.20\}$ (ECL, Solar, exposed) \\
+\cref{sec:supp_ci} & \mainsec{5.3}--\mainsec{5.4} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested/ratio CIs \\
+\cref{sec:supp_horizon} & \mainsec{5.3}--\mainsec{5.4} & Per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
+\cref{sec:supp_figures} & \mainsec{5.3}--\mainsec{5.4} & Seven full-page diagnostic figure sheets (\cref{fig:supp_cluster_trade}--\cref{fig:supp_followup_ci}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\input{appendix/a_model_and_loss}
+\clearpage
+\input{appendix/b_hybrid_and_point_accuracy}
+\clearpage
+\input{appendix/f_secondary_and_phase6}
+\clearpage
+\input{appendix/d_per_cell_tables}
+\clearpage
+\input{appendix/c_ablations_deepstate}
+\clearpage
+\input{appendix/e_deviations_provenance}
+
+\clearpage
 \section{Complete follow-up metrics across \texorpdfstring{$\alpha\in\{0.05,0.10,0.20\}$}{alpha in \{0.05, 0.10, 0.20\}}}
 \label{sec:supp_alpha}
 Tables below report cellwise marginal coverage, coverage error, mean width, Winkler score, and

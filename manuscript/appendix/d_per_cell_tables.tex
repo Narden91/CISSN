@@ -1,55 +1,66 @@
-\section{Additional follow-up diagnostics and ACI}
+\section{Additional follow-up diagnostics, strong-forecaster summaries, and ACI}
 \label{app:followup}
 
-This appendix provides calibration diagnostics, group counts, additional paired comparisons,
-strong-forecaster summaries on ECL, the full ACI grid, and test-origin cluster--phase
-distributions supporting \cref{sec:followup,sec:followup_exposed,sec:aci}; every follow-up test
-split was scored previously, so all entries are descriptive. Exhaustive multi-$\alpha$ tables
+This section provides calibration-only calendar diagnostics, group counts, additional paired
+comparisons, strong-forecaster summaries on ECL, the full ACI grid, and test-origin
+cluster--phase distributions supporting \mainsec{5.3}--\mainsec{5.6}; every follow-up test split
+was scored previously, so all entries are descriptive. Exhaustive multi-$\alpha$ tables
 ($\alpha\in\{0.05,0.10,0.20\}$), absolute-unit paired intervals, per-horizon-step coverage
-quantiles, and seven additional diagnostic figure sheets appear in
-\texttt{supplementary\_results.pdf} inside the anonymised supplementary material.
+quantiles, and seven additional diagnostic figure sheets appear in \cref{sec:supp_alpha}--\cref{sec:supp_figures}.
 
-\paragraph{Calendar diagnostic and calibration counts.}
-The calendar diagnostic uses calibration residuals only: Profile corr.\ is the correlation
-between the two calibration halves of mean residuals per phase and horizon step (after centring
-each step across phases), Equal-arc share is the fraction of second-half between-phase variance
-explained by five equal-arc bins fitted on the first half (with random-group Chance alongside),
-Cluster--phase NMI is evaluated on test origins, and Flat scale $c$ gives the seed range of the
-Flat scaled multiplier at $\alpha=0.1$. Count tables report paired ($\mathcal{D}_{\mathrm{q}}$)
-and full ($N_{\mathrm{cal}}$) calibration sizes, per-bin window counts for Phase, and seed
-ranges of crossed Phase+State groups triggering fallbacks at $\alpha=0.1$.
-\begin{center}\scriptsize
+\begin{table}[!htbp]
+\centering
+\caption{Calibration-only calendar diagnostics, cluster--phase and cluster--residual NMI,
+per-origin gain correlation $\operatorname{corr}(\text{State}-\text{Flat},\text{Phase}-\text{Flat})$,
+and Flat scaled multiplier range $c$ ($\alpha=0.1$, 3-seed mean). Top: ECL and Solar; bottom:
+exposed datasets. Eq.-arc, K-means, and Level-rank report second-half between-phase variance
+explained by five groups fitted on the first calibration half (against random-group Chance).}
+\label{tab:supp_calendar}
+\scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_calendar}}
 
 \medskip
 \resizebox{\linewidth}{!}{\input{tables/tab_strengthening_calendar}}
+\end{table}
 
-\medskip
+\begin{table}[!htbp]
+\centering
+\caption{Calibration window counts (Paired $\mathcal{D}_{\mathrm{q}}$ and Full $N_{\mathrm{cal}}$),
+Phase bin counts, and seed range of crossed Phase+State groups triggering fallbacks at $\alpha=0.1$.
+Top: ECL and Solar; bottom: exposed datasets.}
+\label{tab:supp_counts}
+\scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_counts}}
 
 \medskip
 \resizebox{\linewidth}{!}{\input{tables/tab_strengthening_counts}}
-\end{center}
+\end{table}
 
-\paragraph{Further paired differences ($\alpha=0.1$).}
-Cluster SCCP (State) minus full-calibration flat CP (Flat full) and minus capped ACI, together
-with the nested difference Coarse phase+State minus Coarse phase, expressed as percentages of
-each comparator's mean Winkler score (95\% moving-block CIs).
-\begin{center}\scriptsize
+\begin{table}[!htbp]
+\centering
+\caption{Further paired differences at $\alpha=0.1$ (cluster SCCP minus Flat full, minus capped
+ACI, and nested Coarse phase+State minus Coarse phase), expressed as percentages of each
+comparator's mean Winkler score (95\% moving-block CIs; descriptive). Top: ECL and Solar; bottom:
+exposed datasets.}
+\label{tab:supp_rel_other}
+\scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_relative_other}}
 
 \medskip
 \resizebox{\linewidth}{!}{\input{tables/tab_strengthening_relative_other}}
-\end{center}
+\end{table}
 
-\paragraph{Strong-forecaster residuals on ECL ($\alpha=0.1$).}
-Point accuracy and interval metrics across all nine calibrators on frozen DLinear and
-PatchTST-lite residuals on ECL stride-23 origins (paired with same-seed CISSN states).
-\begin{center}\scriptsize
+\begin{table}[!htbp]
+\centering
+\caption{Strong-forecaster residuals on ECL stride-23 origins ($\alpha=0.1$, 3-seed mean;
+descriptive). Frozen DLinear and PatchTST-lite residuals are paired with same-seed CISSN cluster
+labels.}
+\label{tab:supp_strong}
+\scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_strong}}
-\end{center}
+\end{table}
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \caption{Capped, delayed-feedback ACI ($\gamma=0.005$) against flat CP on identical CISSN
 residuals (descriptive; test splits scored previously). Capped is the percentage of origin--cell
@@ -60,7 +71,7 @@ than ten bootstrap blocks.}
 \resizebox{\linewidth}{!}{\input{tables/tab_aci}}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{figures/cluster_cluster_phase.pdf}
 \caption{Phase fractions within state clusters across ECL (stride 23) and Solar (stride 25)
