@@ -68,6 +68,15 @@ EXCLUDED_MANUSCRIPT_ROOT_FILES = {
     "supplementary.log",
     "supplementary.out",
     "supplementary.synctex.gz",
+    "tmlr_all_in_one.pdf",
+    "tmlr_all_in_one.aux",
+    "tmlr_all_in_one.bbl",
+    "tmlr_all_in_one.blg",
+    "tmlr_all_in_one.fdb_latexmk",
+    "tmlr_all_in_one.fls",
+    "tmlr_all_in_one.log",
+    "tmlr_all_in_one.out",
+    "tmlr_all_in_one.synctex.gz",
 }
 
 TEXT_EXTENSIONS = {
@@ -80,8 +89,8 @@ TEXT_EXTENSIONS = {
 # Note: this script itself is explicitly excluded from the ZIP archive.
 PII_PATTERNS: dict[str, re.Pattern[str]] = {
     "author_name": re.compile(r"\b(?:emanuele|nardone|enardone)\b", re.IGNORECASE),
-    "email_domain": re.compile(r"unicas\.it|\bunicas\b", re.IGNORECASE),
-    "affiliation": re.compile(r"\bcassino\b|southern\s+lazio", re.IGNORECASE),
+    "email_domain": re.compile(r"unicas\.it|\bunicas\b|uef\.fi", re.IGNORECASE),
+    "affiliation": re.compile(r"\bcassino\b|southern\s+lazio|eastern\s+finland|\buef\b", re.IGNORECASE),
     "windows_user_path": re.compile(
         r"\bemanu\b|C:[\\/]+Users[\\/]+|\\\\Users\\\\|/Users/|/home/[\w.-]+|progetti_python",
         re.IGNORECASE,
@@ -172,7 +181,28 @@ def _sanitize_path_string(value: str) -> str:
     m_exp = re.search(r"(?:[A-Za-z]:[\\/]+|/)[^\"'\s]*?[\\/](experiments[\\/].+)$", value)
     if m_exp:
         return m_exp.group(1).replace("\\", "/")
+    m_usr = re.search(
+        r"(?:[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s\"']+|/(?:Users|home)/[^/\s\"']+)[\\/](.+)$",
+        value,
+        flags=re.IGNORECASE,
+    )
+    if m_usr:
+        return f"<redacted_path>/{Path(m_usr.group(1).replace(chr(92), '/')).name}"
     return value
+
+
+def _write_sanitized_text(src: Path, dst: Path) -> None:
+    lines = src.read_text(encoding="utf-8").splitlines()
+    out_lines = [
+        re.sub(
+            r"(?:[A-Za-z]:[\\/]+|/(?:Users|home)/)[^\s\"']+",
+            lambda m: _sanitize_path_string(m.group(0)),
+            ln,
+        )
+        for ln in lines
+    ]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
 
 
 def _sanitize_json_obj(obj):
@@ -331,7 +361,10 @@ def stage_supplementary_archive(
         ):
             include = True
         if include:
-            _copy_file(p, pub_dst / rel)
+            if p.name.startswith("aci_vs_flat_") and p.name.endswith("_clipped.json"):
+                _write_sanitized_json(p, pub_dst / rel)
+            else:
+                _copy_file(p, pub_dst / rel)
             pub_count += 1
     counts["results_publication"] = pub_count
 
@@ -368,6 +401,8 @@ def stage_supplementary_archive(
             dst_file = cluster_dst / rel
             if p.name == "analysis_manifest.json":
                 _write_sanitized_json(p, dst_file)
+            elif p.name == "protocol.yaml":
+                _write_sanitized_text(p, dst_file)
             else:
                 _copy_file(p, dst_file)
             cluster_count += 1
@@ -395,6 +430,8 @@ def stage_supplementary_archive(
             dst_file = stren_dst / rel
             if p.name == "analysis_manifest.json":
                 _write_sanitized_json(p, dst_file)
+            elif p.name == "protocol.yaml":
+                _write_sanitized_text(p, dst_file)
             else:
                 _copy_file(p, dst_file)
             stren_count += 1

@@ -103,14 +103,37 @@ def build_scores_wide(cluster_summary: pd.DataFrame, out_table: Path) -> None:
     out_table.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _grid_limit_cells(summary_df: pd.DataFrame) -> set[tuple[str, int, str]]:
+    """Detect (dataset, horizon, model) cells where Flat scaled hit a grid limit (0.80 or 1.20)."""
+    at_limit: set[tuple[str, int, str]] = set()
+    if summary_df is None or summary_df.empty:
+        return at_limit
+    sub = summary_df[np.isclose(summary_df["alpha"], 0.1)]
+    for (ds, h, mdl), grp in sub.groupby(["dataset", "horizon", "model"]):
+        by_m = grp.set_index("method")
+        if "flat_paired" not in by_m.index or "flat_scaled" not in by_m.index:
+            continue
+        fp_w = float(by_m.loc["flat_paired", "width"])
+        fs_w = float(by_m.loc["flat_scaled", "width"])
+        if fp_w <= 0.0:
+            continue
+        ratio = fs_w / fp_w
+        if np.isclose(ratio, 0.80, atol=1e-3) or np.isclose(ratio, 1.20, atol=1e-3):
+            at_limit.add((str(ds), int(h), str(mdl)))
+    return at_limit
+
+
 def build_controls_merged(
     cluster_diag: pd.DataFrame,
     stren_diag: pd.DataFrame,
     out_table: Path,
     mac: Macros,
+    *,
+    scale_limit_cells: set[tuple[str, int, str]] | None = None,
 ) -> pd.DataFrame:
-    """Merged 14-row (or 18-row with Path B Solar) matched-control table with Profile corr."""
+    """Merged 18-row matched-control table with Profile corr. and masked grid-limit Flat scaled cells."""
     combined = pd.concat([cluster_diag, stren_diag], ignore_index=True)
+    limit_set = scale_limit_cells or set()
 
     # Clear separation: all stable periodic cells sit at >= 0.848 (0.85 rounded), whereas
     # all unstable/placebo cells sit at <= 0.39. Threshold 0.80 cleanly separates the two regimes.
@@ -130,6 +153,11 @@ def build_controls_merged(
         mdl = NAME.get(r.model, tex(r.model))
         blk = f"{r.blocks:.1f}" + (r"$^\ast$" if r.blocks < 10 else "")
         pcorr = f"${r.profile_corr:+.2f}$" if r.profile_corr < 0 else f"{r.profile_corr:.2f}"
+        fs_cell = (
+            r"--$^\dagger$"
+            if (str(r.dataset), int(r.horizon), str(r.model)) in limit_set
+            else str(r.flat_scaled_tex)
+        )
         return " & ".join(
             [
                 ds,
@@ -138,7 +166,7 @@ def build_controls_merged(
                 blk,
                 pcorr,
                 str(r.flat_paired_tex),
-                str(r.flat_scaled_tex),
+                fs_cell,
                 str(r.phase_tex),
                 str(r.phase_coarse_tex),
             ]
@@ -213,13 +241,13 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
             combined_diag["dataset"].isin(["solar", "weather"]) & combined_diag["cond_coarse_resid_ami"].notna()
         ]["cond_coarse_resid_ami"]
         cond_text = (
-            f"5D state $s_L$ & K-means $C$\n(phase NMI up to {max_phase_nmi:.2f};\n"
-            f"within-arc AMI $\\leq$ {float(periodic_cond.max()):.2f})"
+            f"5D state $s_L$ & K-means $C$\n(phase NMI $\\leq$ {max_phase_nmi:.2f};\n"
+            f"within-arc AMI $\\leq$ {float(periodic_cond.max()):.2f}*)"
             if not periodic_cond.empty
-            else f"5D state $s_L$ & K-means $C$\n(phase NMI up to {max_phase_nmi:.2f};\nnoisy calendar proxy)"
+            else f"5D state $s_L$ & K-means $C$\n(phase NMI $\\leq$ {max_phase_nmi:.2f};\nnoisy calendar proxy)"
         )
     else:
-        cond_text = f"5D state $s_L$ & K-means $C$\n(phase NMI up to {max_phase_nmi:.2f};\nnoisy calendar proxy)"
+        cond_text = f"5D state $s_L$ & K-means $C$\n(phase NMI $\\leq$ {max_phase_nmi:.2f};\nnoisy calendar proxy)"
     plt.rcParams.update(
         {
             "font.size": 8.5,
@@ -301,44 +329,48 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         color=INK,
     )
 
-    # Top chronological split strip
-    box(axL, 0.15, 3.68, 2.60, 0.86, "Train split\nFreeze forecaster", fc="#eef2f6", ec="#5a6a7e", fs=7.5)
-    box(axL, 3.15, 3.68, 2.45, 0.86, r"Cal. $\mathcal{D}_{\mathrm{fit}}$" + "\nFit K-means / $c$", fc="#e8f4fb", ec="#0072b2", fs=7.5)
-    box(axL, 6.00, 3.68, 2.55, 0.86, r"Cal. $\mathcal{D}_{\mathrm{q}}$" + "\nQuantiles $q_{h,c}$", fc="#e8f4fb", ec="#0072b2", fs=7.5)
-    box(axL, 8.95, 3.68, 2.85, 0.86, "Held-out test split\nShared residuals $r_t$", fc="#fdf2e9", ec="#d55e00", fs=7.5, weight="bold")
-    arrow(axL, 2.81, 4.11, 3.09, 4.11)
-    arrow(axL, 5.66, 4.11, 5.94, 4.11)
-    arrow(axL, 8.61, 4.11, 8.89, 4.11)
+    # Top chronological split strip (including Validation between Cal. and Test)
+    box(axL, 0.12, 3.68, 2.02, 0.86, "Train split\nFit forecaster", fc="#eef2f6", ec="#5a6a7e", fs=7.3)
+    box(axL, 2.46, 3.68, 2.02, 0.86, r"Cal. $\mathcal{D}_{\mathrm{fit}}$" + "\nFit K-means / $\\rho$", fc="#e8f4fb", ec="#0072b2", fs=7.2)
+    box(axL, 4.80, 3.68, 2.02, 0.86, r"Cal. $\mathcal{D}_{\mathrm{q}}$" + "\nQuantiles $q_{h,d}$", fc="#e8f4fb", ec="#0072b2", fs=7.2)
+    box(axL, 7.14, 3.68, 2.02, 0.86, "Val. split\nSelect model", fc="#f3f4f6", ec="#6b7280", fs=7.3)
+    box(axL, 9.48, 3.68, 2.34, 0.86, "Held-out test\nShared $r_t$", fc="#fdf2e9", ec="#d55e00", fs=7.3, weight="bold")
+    arrow(axL, 2.20, 4.11, 2.40, 4.11)
+    arrow(axL, 4.54, 4.11, 4.74, 4.11)
+    arrow(axL, 6.88, 4.11, 7.08, 4.11)
+    arrow(axL, 9.22, 4.11, 9.42, 4.11)
 
     # Shared frozen hub -> 3 parallel calibrator rows -> paired bootstrap
     box(
         axL,
-        0.15,
-        1.25,
+        0.12,
+        1.18,
         2.95,
-        1.55,
+        1.58,
         "One frozen model\n$r_t = |y_t - \\hat{y}_t|$\n(CISSN, DLinear,\nPatchTST-lite)",
         fc="#ffffff",
         ec="#2b2b2b",
         lw=1.15,
         fs=7.3,
     )
-    # Downward feed from Cal D_q into shared calibration
-    arrow(axL, 7.28, 3.62, 1.62, 2.88, color="#5a6a7e", rad=0.10)
+    # Forward data flow: Train freezes the model; D_fit/D_q supply calibration residuals; Test is scored
+    arrow(axL, 1.13, 3.62, 1.13, 2.82, color="#5a6a7e")
+    arrow(axL, 5.81, 3.62, 5.81, 3.22, color="#0072b2", lw=1.05)
+    arrow(axL, 10.65, 3.62, 10.65, 3.10, color="#d55e00", lw=1.05)
 
-    box(axL, 3.78, 2.52, 4.22, 0.64, "Flat paired / Flat full / Flat scaled", fc="#f3f3f1", ec="#666666", fs=7.0)
-    box(axL, 3.78, 1.65, 4.22, 0.66, "Cluster SCCP (Learned state $C$)", fc="#fdece4", ec="#d55e00", lw=1.2, fs=7.0, weight="bold")
-    box(axL, 3.78, 0.76, 4.22, 0.68, "Calendar: Phase $P$, Coarse phase", fc="#e6f5ef", ec="#009e73", lw=1.2, fs=6.9, weight="bold")
+    box(axL, 3.74, 2.50, 4.24, 0.64, "Flat paired / Flat full / Flat scaled", fc="#f3f3f1", ec="#666666", fs=7.0)
+    box(axL, 3.74, 1.63, 4.24, 0.66, "Cluster SCCP (Learned state $C$)", fc="#fdece4", ec="#d55e00", lw=1.2, fs=7.0, weight="bold")
+    box(axL, 3.74, 0.74, 4.24, 0.68, "Calendar: Phase $P$, Coarse phase", fc="#e6f5ef", ec="#009e73", lw=1.2, fs=6.9, weight="bold")
 
-    arrow(axL, 3.16, 2.38, 3.72, 2.82)
-    arrow(axL, 3.16, 2.02, 3.72, 1.98)
-    arrow(axL, 3.16, 1.66, 3.72, 1.10)
+    arrow(axL, 3.13, 2.36, 3.68, 2.80)
+    arrow(axL, 3.13, 1.98, 3.68, 1.96)
+    arrow(axL, 3.13, 1.60, 3.68, 1.08)
 
     box(
         axL,
-        8.68,
-        0.86,
-        3.15,
+        8.66,
+        0.84,
+        3.16,
         2.18,
         "Paired block-bootstrap\nWinkler difference\n\nStage 1: State vs. Flat\nStage 2: State vs. $P$, Coarse",
         fc="#fffdf7",
@@ -346,24 +378,24 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         lw=1.1,
         fs=7.1,
     )
-    arrow(axL, 8.06, 2.84, 8.62, 2.40)
-    arrow(axL, 8.06, 1.98, 8.62, 1.98)
-    arrow(axL, 8.06, 1.10, 8.62, 1.52)
+    arrow(axL, 8.04, 2.82, 8.60, 2.38)
+    arrow(axL, 8.04, 1.96, 8.60, 1.96)
+    arrow(axL, 8.04, 1.08, 8.60, 1.50)
 
     axL.text(
-        0.15,
+        0.12,
         0.18,
-        "Stage 1 (ECL, Solar) prespecified; Stage 2 calendar controls dated post-hoc (descriptive).",
+        "Stage 1 (ECL, Solar) prespecified; Stage 2 calendar controls dated post hoc (descriptive).",
         fontsize=7.0,
         color=MUTED,
     )
 
-    # ---- Panel (b): RevIN scale-stripping & calendar confounding DAG ----
+    # ---- Panel (b): Dual-cause hypothesis (RevIN scale removal + 2pi/T rotation) ----
     axR.text(
         0.1,
         4.92,
-        "(b) RevIN scale-stripping and calendar confounding",
-        fontsize=9.5,
+        "(b) Hypothesised dual-cause calendar confounding",
+        fontsize=9.3,
         fontweight="bold",
         color=INK,
     )
@@ -387,7 +419,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         0.82,
         3.15,
         1.12,
-        "Window level & scale\n$(\\mu_{t,c}, \\sigma_{t,c})$\nLocal volatility",
+        "Window level & scale\n$(\\mu_{t,d}, \\sigma_{t,d})$\nLocal volatility",
         fc="#f4eef8",
         ec="#7b52ab",
         lw=1.15,
@@ -400,11 +432,11 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         3.02,
         3.25,
         1.12,
-        "RevIN encoder\nNormalised shape\n$\\tilde{x}_t = (x_t - \\mu_t)/\\sigma_t$",
+        "RevIN + $2\\pi/T$ rotation\nNormalised shape $\\tilde{x}_t$\n& block $\\gamma_{\\mathrm{rot}} R(-\\omega)$",
         fc="#eef4fc",
         ec="#0072b2",
         lw=1.1,
-        fs=7.4,
+        fs=7.3,
     )
     box(
         axR,
@@ -425,7 +457,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         1.65,
         3.10,
         1.85,
-        "Test residual\n$R_{t,h,c} = |Y - \\hat{Y}|$\n\nScaled by $\\sigma_{t,c}$\nat denormalisation",
+        "Test residual\n$R_{t,h,d} = |Y - \\hat{Y}|$\n\nScaled by $\\sigma_{t,d}$\nat denormalisation",
         fc="#fff8eb",
         ec="#b45309",
         lw=1.2,
@@ -468,7 +500,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
     axR.text(
         6.85,
         0.52,
-        "Denormalisation re-applies $\\sigma_{t,c}$ directly to $R$",
+        "Denormalisation re-applies $\\sigma_{t,d}$ directly to $R$",
         fontsize=7.2,
         color="#5b3b84",
         ha="center",
@@ -479,7 +511,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
     axR.text(
         8.12,
         2.44,
-        "$\\Delta_{C|P}\\approx 0$",
+        "$\\Delta_{C|P}\\approx 0$?",
         fontsize=6.8,
         color="#b84c00",
         ha="center",
@@ -489,8 +521,8 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
     axR.text(
         0.15,
         0.14,
-        "Result: $C$ acts as a noisy proxy for $P$ ($\\Delta_{P|C}>0$), beating flat CP yet trailing $P$.",
-        fontsize=7.1,
+        "Hypothesis (unablated): $C$ acts as a noisy proxy for $P$ ($\\Delta_{P|C}>0$). *Solar & Weather only.",
+        fontsize=6.85,
         color=MUTED,
     )
 
@@ -524,25 +556,27 @@ def make_fig_stability_and_decomp(
     )
 
     # ---- Panel (a): State minus Coarse phase (%) vs Calibration Profile corr. ----
-    axA.axvspan(0.80, 1.08, color="#eaf7f2", zorder=0)
+    axA.axvspan(0.80, 1.00, color="#eaf7f2", zorder=0)
     axA.axvline(0.80, color="#009e73", lw=0.85, ls="--", zorder=1)
+    axA.axvline(1.00, color=MUTED, lw=0.6, ls=":", zorder=1)
     axA.axhline(0.0, color=INK, lw=0.8, zorder=1)
 
+    # Small horizontal offsets separate coincident markers while keeping every plotted r <= 1.00.
     jitter_map = {
-        ("ECL", 96, "cissn"): 0.0,
-        ("ECL", 336, "cissn"): -0.008,
-        ("ECL", 96, "dlinear"): 0.006,
-        ("ECL", 336, "dlinear"): -0.006,
-        ("ECL", 96, "patchtst"): 0.012,
-        ("ECL", 336, "patchtst"): 0.004,
-        ("solar", 96, "cissn"): -0.014,
-        ("solar", 336, "cissn"): 0.000,
-        ("solar", 96, "dlinear"): -0.004,
-        ("solar", 336, "dlinear"): 0.014,
-        ("solar", 96, "patchtst"): 0.024,
-        ("solar", 336, "patchtst"): 0.036,
-        ("weather", 96, "cissn"): -0.006,
-        ("weather", 336, "cissn"): 0.008,
+        ("ECL", 96, "cissn"): -0.008,
+        ("ECL", 336, "cissn"): 0.000,
+        ("ECL", 96, "dlinear"): -0.006,
+        ("ECL", 336, "dlinear"): -0.015,
+        ("ECL", 96, "patchtst"): -0.004,
+        ("ECL", 336, "patchtst"): -0.020,
+        ("solar", 96, "cissn"): -0.026,
+        ("solar", 336, "cissn"): -0.018,
+        ("solar", 96, "dlinear"): -0.014,
+        ("solar", 336, "dlinear"): -0.009,
+        ("solar", 96, "patchtst"): -0.001,
+        ("solar", 336, "patchtst"): +0.005,
+        ("weather", 96, "cissn"): +0.004,
+        ("weather", 336, "cissn"): +0.016,
         ("ETTh2", 96, "cissn"): 0.0,
         ("ETTh2", 336, "cissn"): 0.0,
         ("exchange_rate", 96, "cissn"): 0.0,
@@ -552,7 +586,7 @@ def make_fig_stability_and_decomp(
     plotted_coords: dict[tuple[str, int, str], tuple[float, float]] = {}
     for r in combined_diag.itertuples():
         color, marker, lbl = DS_STYLE[(r.dataset, r.model)]
-        x = r.profile_corr + jitter_map.get((r.dataset, int(r.horizon), r.model), 0.0)
+        x = min(0.999, r.profile_corr + jitter_map.get((r.dataset, int(r.horizon), r.model), 0.0))
         y = r.phase_coarse_rel
         lo, hi = r.phase_coarse_lo, r.phase_coarse_hi
         thin = r.blocks < 10.0
@@ -605,9 +639,10 @@ def make_fig_stability_and_decomp(
     axA.text(-0.46, 2.2, "Exchange\nplacebo", fontsize=5.8, color=MUTED, ha="left")
     axA.text(0.42, -6.4, "ETTh2\n(unstable)", fontsize=5.8, color="#8c510a", ha="left")
 
-    axA.set_xlim(-0.56, 1.09)
+    axA.set_xlim(-0.56, 1.03)
+    axA.set_xticks([-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     axA.set_ylim(y_min, y_max)
-    axA.set_xlabel("Calibration calendar stability (Profile corr. $r$)")
+    axA.set_xlabel("Calibration calendar stability (Prof. $r$)")
     axA.set_ylabel("State minus Coarse phase\nWinkler (% of control)")
     axA.set_title(f"(a) Calendar stability and ordering ({n_total} cells)", fontsize=7.8, fontweight="bold", loc="left", pad=5)
     axA.grid(color=GRID, lw=0.55)
@@ -660,7 +695,7 @@ def make_fig_stability_and_decomp(
     axB.set_yticks(y_arr, labels)
     axB.tick_params(axis="y", labelsize=6.5, length=0)
     axB.set_xlim(0, 3.85)
-    axB.set_xlabel("Winkler score = Width + Miss cost (SD units)")
+    axB.set_xlabel("Winkler score = Width + Miss cost (standardised units)")
     axB.set_title("(b) Winkler decomposition (CISSN, $H=336$)", fontsize=7.8, fontweight="bold", loc="left", pad=5)
     axB.grid(axis="x", color=GRID, lw=0.55)
     axB.legend(
@@ -691,8 +726,13 @@ def main() -> None:
     args.figure_dir.mkdir(parents=True, exist_ok=True)
 
     cluster_summary = pd.read_csv(args.generated_dir / "cluster_summary.csv")
+    stren_summary_path = args.generated_dir / "strengthening_summary.csv"
+    stren_summary = pd.read_csv(stren_summary_path) if stren_summary_path.is_file() else pd.DataFrame()
     cluster_diag = pd.read_csv(args.generated_dir / "cluster_diagnostics.csv")
     stren_diag = pd.read_csv(args.generated_dir / "strengthening_diagnostics.csv")
+
+    all_summary = pd.concat([cluster_summary, stren_summary], ignore_index=True)
+    limit_cells = _grid_limit_cells(all_summary)
 
     mac = Macros()
     mac.lines[0] = "% Generated by manuscript/analysis/build_main_assets.py. Do not edit."
@@ -700,8 +740,31 @@ def main() -> None:
     build_scores_wide(cluster_summary, args.table_dir / "tab_cluster_scores_wide.tex")
     build_strong_paired_table(cluster_summary, args.table_dir / "tab_strong_paired.tex")
     combined = build_controls_merged(
-        cluster_diag, stren_diag, args.table_dir / "tab_controls_merged.tex", mac
+        cluster_diag,
+        stren_diag,
+        args.table_dir / "tab_controls_merged.tex",
+        mac,
+        scale_limit_cells=limit_cells,
     )
+    stable_keys = set(
+        zip(
+            combined.loc[combined["profile_corr"] >= 0.80, "dataset"],
+            combined.loc[combined["profile_corr"] >= 0.80, "horizon"].astype(int),
+            combined.loc[combined["profile_corr"] >= 0.80, "model"],
+        )
+    )
+    all_alpha_total = 0
+    all_alpha_coarse_wins = 0
+    for (ds, h, mdl, _a), grp in all_summary.groupby(["dataset", "horizon", "model", "alpha"]):
+        if (str(ds), int(h), str(mdl)) not in stable_keys:
+            continue
+        by_m = grp.set_index("method")
+        if "state" in by_m.index and "phase_coarse" in by_m.index:
+            all_alpha_total += 1
+            if float(by_m.loc["phase_coarse", "winkler"]) < float(by_m.loc["state", "winkler"]):
+                all_alpha_coarse_wins += 1
+    mac.add("StableAllAlphaTotal", all_alpha_total)
+    mac.add("StableAllAlphaCoarseWins", all_alpha_coarse_wins)
     if "cond_coarse_resid_ami" in combined.columns:
         valid_ami = combined[combined["dataset"].isin(["solar", "weather"]) & combined["cond_coarse_resid_ami"].notna()]
         if not valid_ami.empty:

@@ -1,67 +1,67 @@
 \section{Related work}
 \label{sec:related}
 
-Split, or inductive, conformal prediction calibrates a frozen predictor on held-out residuals
-\citep{vovk2005algorithmic,lei2018distribution,angelopoulos2023gentle}. Normalised scores divide
-residuals by a local scale estimate \citep{papadopoulos2002inductive,lei2018distribution},
-conformalised quantile regression learns interval endpoints directly \citep{romano2019conformalized},
-and Mondrian CP calibrates separate quantiles per input group to target groupwise coverage under
-exchangeability \citep{vovk2005algorithmic}. Cluster SCCP is a Mondrian calibrator grouped by a
-learned forecast state, whereas state-scaled CP uses normalised scores driven by that state. Because
-distribution-free conditional coverage is impossible in general \citep{barber2021limits}, we treat
-state-norm bin coverage strictly as a diagnostic.
+Split conformal prediction calibrates a fixed predictor on held-out nonconformity scores
+\citep{vovk2005algorithmic,lei2018distribution,angelopoulos2023gentle}. Three classic extensions vary
+interval width with the input: normalised scores divide residuals by a local scale estimate
+\citep{papadopoulos2002inductive,lei2018distribution}; conformalised quantile regression (CQR) adjusts
+estimated lower and upper quantiles with a conformal margin \citep{romano2019conformalized}; and
+Mondrian CP fits separate quantiles per discrete group \citep{vovk2005algorithmic}. Here cluster SCCP
+is a Mondrian calibrator over learned state clusters, while state-scaled CP normalises by state scale.
+Because distribution-free conditional coverage is impossible without extra assumptions
+\citep{barber2021limits}, we report state-norm bin coverage only as a diagnostic.
 
-Local and state-based conformal conditioning has attracted steady work. \citet{guan2023localized}
-weights calibration residuals by input proximity, and HopCPT \citep{auer2023conformal} retrieves past
-regime errors via modern Hopfield networks fitted on calibration data. Four recent time-series
-methods sit closest to our setting and differ along three axes: online feedback and horizon,
-conditioning representation, and calendar controls.
-\begin{description}
-\item[ResCP] \citet{neglia2026rescp} drive an untrained Echo State Network reservoir with observed
-residuals (adding exogenous inputs only in a linear-readout quantile variant, ResCQR). Softmax cosine
-weights with linear time decay over a rolling first-in-first-out (FIFO) buffer then produce
-asymmetric, width-minimised intervals on scalar targets (NSRDB Solar, Beijing Air Quality, Exchange,
-and ACEA electricity).
-\item[KOWCPI] \citet{lee2025kowcpi} work strictly in residual space rather than on a forecaster's
-latent state. Using Reweighted Nadaraya--Watson kernel quantile regression on $w$ lagged signed
-residuals, the method updates sequentially one step ahead (evaluated with random forests on ELEC2
-electricity, Atlanta hourly Solar, and MISO Wind).
-\item[CT-SSF] \citet{chen2024ctssf} split a neural forecaster into feature map and head, defining the
-nonconformity score in latent space as the minimal latent perturbation matching the target via
-weighted gradient descent. Error-similarity attention weights that score, and linear relaxation-based
-perturbation analysis (LiPRA) maps the latent quantile to output bounds one step ahead on ELEC2,
-Amazon stock, Weather, and MISO Wind.
-\item[RareCP] \citet{heurich2026rarecp} pass flattened input windows into a mixture of
-cosine-attention top-$k$ retrieval experts whose affine maps come from a compact hypernetwork trained
-on a smooth Winkler surrogate with teacher anchoring. FIFO rolling calibration combines with test-time
-adaptive conformal inference for asymmetric single-step intervals on GIFT-Eval.
-\end{description}
-In contrast, our study isolates \emph{frozen split} symmetric multi-horizon ($H\in\{96,336\}$)
-calibration with zero test-time feedback. We test whether Euclidean K-means partitioning of an
-MSE-trained, RevIN-normalised forecasting state adds interval information beyond exact and
-budget-matched calendar partitions on identical residuals. We do not propose a new local calibrator
-and do not evaluate these online single-step architectures empirically; our calendar controls instead
-supply an evaluation check absent from those periodic benchmarks.
+Recent adaptive time-series methods condition calibration weights on learned features or past errors
+(\cref{tab:related}). \citet{guan2023localized} weights residuals by input proximity, and HopCPT
+\citep{auer2023conformal} retrieves past-window errors via modern Hopfield attention. Four recent methods
+sit closest to our setting. \textbf{ResCP} \citep{neglia2026rescp} drives an Echo State Network
+(randomised recurrent reservoir) with observed residuals (adding exogenous inputs in ResCQR) and applies
+time-decayed cosine weights over a rolling first-in, first-out (FIFO) buffer. \textbf{KOWCPI}
+\citep{lee2025kowcpi} runs reweighted Nadaraya--Watson kernel quantile regression on $w$ lagged signed
+residuals. \textbf{CT-SSF} \citep{chen2024ctssf} combines minimal latent perturbations with
+error-similarity attention and Linear Relaxation-based Perturbation Analysis (LiRPA) output bounds.
+\textbf{RareCP} \citep{heurich2026rarecp} pairs flattened windows with top-$k$ cosine-attention experts
+and hypernetwork affine maps trained on a smooth Winkler surrogate over an online FIFO buffer, evaluated
+across solar, electricity, wind, weather, finance, and GIFT-Eval (a general time-series benchmark). By
+contrast, we study \emph{fixed split} symmetric multi-horizon calibration ($H\in\{96,336\}$) with no
+test-time feedback. We do not run those online calibrators; our matched calendar controls test a baseline omitted on their
+periodic datasets.
 
-Serial dependence and overlapping targets violate exchangeability in time-series residuals.
-\citet{barber2023beyond} bound coverage loss under non-exchangeability, whereas online calibrators
-adapt as errors arrive: adaptive conformal inference (ACI) adjusts the miscoverage level online
-\citep{gibbs2021adaptive}, EnbPI updates sequential bootstrap ensemble residuals
-\citep{xu2021conformal}, and SPCI predicts conditional residual quantiles from past errors
-\citep{xu2023sequential}. Because sequential updates differ from frozen split calibration, we leave
-HopCPT, EnbPI, and SPCI outside our main comparison and retain only clipped, delayed-feedback ACI as
-a descriptive comparator with access to realised test errors. For split calibrators, we apply no
-dependence correction, note that exchangeability-based coverage bounds fail under overlapping
-windows, and quantify uncertainty with the moving-block bootstrap \citep{kunsch1989jackknife}.
+\begin{table}[t]
+\centering
+\caption{Comparison of closest adaptive time-series conformal methods and this study. Matched calendar
+controls test exact and group-matched time-of-day partitions on identical fixed residuals.}
+\label{tab:related}
+\scriptsize
+\renewcommand{\arraystretch}{0.77}
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lllll}
+\toprule
+Method & Conditioning signal & Feedback & Horizon & Matched clock? \\
+\midrule
+HopCPT \citep{auer2023conformal} & Hopfield memory of encoded windows & Online buffer & Multi-step & No \\
+CT-SSF \citep{chen2024ctssf} & Latent perturbation + error attention & Online & 1-step & No \\
+KOWCPI \citep{lee2025kowcpi} & $w$ lagged signed residuals (kernel) & Online & 1-step & No \\
+ResCP \citep{neglia2026rescp} & Residual-driven Echo State reservoir & Online FIFO & 1-step & No \\
+RareCP \citep{heurich2026rarecp} & Top-$k$ attention experts + hypernet & Online FIFO & Multi-step & No \\
+\textbf{This study} & Fixed 5D RevIN state clusters ($K=5$) & None (split CP) & $H\in\{96,336\}$ & \textbf{Yes} \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
-Multi-horizon trajectory methods such as \citet{stankeviciute2021conformal} and CopulaCPTS
-\citep{sun2024copula} target joint regions; we target cellwise marginal coverage. Benchmarks and
-chronological splits follow long-horizon forecasting practice
-\citep{zhou2021informer,wu2021autoformer,lai2018modeling}, using DLinear \citep{zeng2023transformers},
-PatchTST \citep{nie2023time}, and RevIN \citep{kim2022reversible}. DeepState
-\citep{rangapuram2018deep} pairs a recurrent network with a linear state-space likelihood, whereas
-CISSN borrows a structured latent state without a probabilistic observation model. Intervals are
-evaluated by the strictly proper Winkler score \citep{winkler1972decision,gneiting2007strictly}, and
-cross-cell summaries use the Wilcoxon signed-rank test \citep{wilcoxon1945individual}.
+Serial dependence and overlapping forecast targets break exchangeability. \citet{barber2023beyond}
+bound coverage loss under non-exchangeability via weighted quantiles. Online calibrators instead adapt
+as true targets arrive: adaptive conformal inference (ACI) adjusts the running miscoverage level
+\citep{gibbs2021adaptive}, EnbPI updates bootstrap ensemble residuals \citep{xu2021conformal}, and SPCI
+forecasts conditional residual quantiles from lagged errors \citep{xu2023sequential}. We include
+delayed-feedback ACI solely as a descriptive online comparator and quantify split-CP uncertainty with
+the moving-block bootstrap \citep{kunsch1989jackknife}. Multi-horizon trajectory methods
+\citep{stankeviciute2021conformal,sun2024copula} target joint sequence coverage rather than cellwise
+marginal coverage. Datasets and chronological splits follow long-horizon forecasting benchmarks
+\citep{zhou2021informer,wu2021autoformer,lai2018modeling} with DLinear \citep{zeng2023transformers},
+PatchTST \citep{nie2023time}, RevIN \citep{kim2022reversible}, and DeepState
+\citep{rangapuram2018deep}. Intervals are evaluated with the proper Winkler score
+\citep{winkler1972decision,gneiting2007strictly,ehm2016quantiles} and paired Wilcoxon signed-rank tests
+\citep{wilcoxon1945individual}.
 
 % ---------------------------------------------------------------------------

@@ -17,12 +17,11 @@ $d_{\mathrm{model}}=64$, 8 heads, feedforward width 256, patch length 16, stride
 0.05, no positional embeddings, and a flattened linear head). DeepState-lite has no RevIN
 variant and appears without RevIN in \cref{app:deepstate}.
 
-Across the \PrimaryOrigins{} ECL test origins, centred CISSN forecasts needed rank
-\RankCissnCentered{} to retain 99\% of their energy, whereas hybrid forecasts needed rank
-\RankHybridCentered{}. The targets required rank \RankTrueCentered{}, near the ceiling imposed
-by \PrimaryOrigins{} origins, reflecting sample size as much as intrinsic dimension; the gap
-between CISSN and the hybrid is consistent with a bottleneck in the trajectories a
-five-dimensional state can express.
+Across the \PrimaryOrigins{} ECL test origins, centred RevIN CISSN forecasts needed rank
+\RankCissnCentered{} to retain 99\% of their energy, whereas no-RevIN hybrid forecasts needed rank
+\RankHybridCentered{} (the two numbers come from different normalisation regimes and are compared
+descriptively). The targets required rank \RankTrueCentered{}, near the ceiling imposed by
+\PrimaryOrigins{} origins, reflecting sample size as much as intrinsic dimension.
 
 \begin{table}[!htbp]
 \centering
@@ -54,7 +53,7 @@ difference.}
 \end{table}
 
 \Cref{tab:solar_baselines} collects the descriptive Solar baseline supplement summarised in
-\mainsec{5.6}. Intervals come from each forecaster's stored full-calibration arrays at $\alpha=0.1$
+\mainsec{5.4}. Intervals come from each forecaster's stored full-calibration arrays at $\alpha=0.1$
 without CISSN state conditioning and cannot be compared directly with paired flat CP.
 
 \begin{table}[!htbp]

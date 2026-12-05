@@ -7,32 +7,34 @@ CISSN maps each input step through a linear projection to dimension 64, LayerNor
 dropout ($0.05$), producing $u_k\in\mathbb{R}^{64}$. Starting from $s_0=0$, an innovation
 linear layer with bias drives the five-dimensional state $s_k\in\mathbb{R}^5$ via
 \begin{equation}
-\tilde s_k = A s_{k-1} + B u_k,\qquad
-s_k = \tilde s_k + \kappa \tanh\bigl(g([\tilde s_k; u_k])\bigr),
+\tilde s_k = A s_{k-1} + B u_k + b_{\mathrm{in}},\qquad
+s_k = \tilde s_k + \kappa \tanh\bigl(f([\tilde s_k; u_k])\bigr),
 \label{eq:recurrence}
 \end{equation}
-where $g$ is a two-layer width-64 GELU perceptron with spectral normalisation and no dropout,
+where $b_{\mathrm{in}}\in\mathbb{R}^5$ is the innovation bias, $f$ is a two-layer width-64 GELU
+perceptron with spectral normalisation and no dropout,
 and $\kappa$ is a learned positive scale initialised at $\operatorname{softplus}(-4.6)\approx 0.01$
 (as GELU has Lipschitz constant $L_G\approx 1.13$, the nonlinear update's Lipschitz factor with
 respect to $\tilde s_k$ is bounded by $1+L_G\kappa$). The transition matrix is block-diagonal,
 \begin{equation}
-A=\operatorname{diag}\bigl(a_L,\;a_T,\;\gamma R(-\omega),\;a_R\bigr),
+A=\operatorname{blkdiag}\bigl(a_L,\;a_T,\;\gamma_{\mathrm{rot}} R(-\omega),\;a_R\bigr),
 \qquad R(\omega)=\begin{pmatrix}\cos\omega & -\sin\omega\\ \sin\omega & \cos\omega\end{pmatrix},
 \label{eq:transition}
 \end{equation}
-with $a_L\in[0.85,1]$, $a_T\in[0.70,0.95]$, $\gamma\in[0.80,1]$, and $a_R\in[0,0.40]$
+with $a_L\in(0.85,1)$, $a_T\in(0.70,0.95)$, $\gamma_{\mathrm{rot}}\in(0.80,1)$, and $a_R\in(0,0.40)$
 parameterised through scaled sigmoids; we refer to the four blocks informally as level-like,
 trend-like, seasonal-like, and residual-like without claiming formal identifiability. The
-frequency $\omega$ is initialised at $2\pi$ divided by the dataset's seasonal period and
+frequency $\omega$ is initialised at $2\pi/T$ for the dataset's seasonal period $T$ and
 remains learnable. The final state $s=s_L$ summarises the lookback window.
 
 The forecast head combines a linear projection of $s$ with a learned refinement,
-$\hat y=Ws+b+\beta\,m(s)$, where $m$ is a two-layer perceptron with 32 hidden units, GELU, and
-dropout ($0.05$), and $\beta$ is initialised at $0.1$. With reversible instance normalisation
-(RevIN), each channel of the input window is centred and scaled by its own window mean and
+$\hat y=Ws+b+\beta_{\mathrm{ref}}\,m(s)$, where $m$ is a two-layer perceptron with 32 hidden units, GELU, and
+dropout ($0.05$), and $\beta_{\mathrm{ref}}$ is initialised at $0.1$. With reversible instance normalisation
+(RevIN), each channel $d\in\{1,\dots,D\}$ of the input window is centred and scaled by its own window mean and
 population standard deviation $\sqrt{\operatorname{var}+\varepsilon}$ ($\varepsilon=10^{-5}$)
-with learned per-channel affine weights and biases; the forecast is mapped back with the same
-statistics, and targets never enter them. All main interval results use RevIN. Without RevIN,
+with learned per-channel affine weights $\gamma_d$ and biases $\beta_d$; denormalisation reverses the
+affine map via $(x-\beta_d)/(\gamma_d+\varepsilon^2)$ (guarding near-zero weights) before restoring
+the input window statistics, and targets never enter them. All main interval results use RevIN. Without RevIN,
 the centred forecast matrix factors through the 5 state coordinates and 32 hidden activations,
 bounding its rank by $5+32=37$; RevIN's origin-dependent channel scales break this bound.
 
@@ -41,27 +43,30 @@ covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of
 off-diagonal entries of the state correlation matrix, computed by centring each window and
 pooling steps across windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) sums four
 terms: the mean squared first difference of the level-like coordinate, the mean squared second
-difference of the trend-like coordinate, changes in the seasonal pair's radius (internal weight
-$0.1$), and the squared normalised lag-one autocorrelation of the centred residual-like
-coordinate.
+difference of the trend-like coordinate, the mean squared first difference of the seasonal pair's
+Euclidean radius (internal weight $0.1$), and the batch-averaged squared lag-one autocorrelation of the
+window-centred residual-like coordinate normalised by the Burg arithmetic-mean denominator
+$\frac{1}{2}\overline{r_k^2+r_{k-1}^2}$ (clamped at $10^{-8}$).
 
 To test whether the state improves point accuracy atop a strong baseline, the hybrid model
 forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains and freezes DLinear. Stage~2 trains
 a linear correction head with zero-initialised weights $V$ and bias $b_V$ alongside an anchored
 state encoder that makes three changes relative to the base encoder: $\omega$ is fixed at the
-dataset period, $A_{0,1}=a_T$ couples trend into level, and residual decay tightens to
-$a_R\in[0,0.20]$; stage~2 also disables the disentanglement penalties
-($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any stage-2 update, epoch~0
-reproduces DLinear exactly and serves as a fallback checkpoint if validation loss does not
+dataset period, $A_{1,2}=a_T$ couples trend into level (1-indexed), and residual decay tightens to
+$a_R\in(0,0.20)$; Stage~2 also disables the disentanglement penalties
+($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any Stage~2 update, epoch~0
+reproduces DLinear exactly and acts as a fallback checkpoint if validation loss does not
 improve (all three ECL seeds improved validation loss, so the fallback was never triggered). All
 three ECL hybrid checkpoints disable both full-model RevIN and state RevIN, so their
 DLinear bases and correction encoders use no instance normalisation.
 
 \subsection{Proof of Proposition~1 and analytical remarks}
 \label{app:proof_prop1}
-We prove \mainprop{1} (\mainsec{3.3}) without continuity or density assumptions on the absolute
-residual $R = |Y - \hat Y| \ge 0$, covering discrete point masses such as Solar's zero-irradiance
-atom at $R=0$.
+We give a self-contained proof of \mainprop{1} (\mainsec{3.3}), recalling the standard integral regret
+identity for quantile scoring functions (Gneiting and Raftery, 2007; Ehm et al., 2016) without
+continuity or density assumptions on the absolute residual $R = |Y - \hat Y| \ge 0$ with $\mathbb{E}[R]<\infty$. Because $R$ takes
+values in $\mathbb{R}$, a regular conditional distribution $F_{R\mid\mathcal{G}}$ exists, covering
+discrete point masses such as Solar's zero-irradiance atom at $R=0$.
 
 \begin{proof}[Proof of \mainprop{1}]
 For symmetric intervals $\hat Y \pm q$ with $q \ge 0$, the Winkler score is
@@ -113,34 +118,39 @@ exact decompositions in \mainsec{3.3}.
 For any test distribution $P_{\mathrm{test}}$ with $\mathbb{E}_{\mathrm{test}}[R] < \infty$, the
 map $q \mapsto S_\alpha(q, r)$ is convex for every $r \ge 0$, so
 $g(q) := \mathbb{E}_{\mathrm{test}}[S_\alpha(q, R)]$ is finite and convex on $[0,\infty)$. By
-\cref{eq:fubini_pointwise} and dominated convergence as $h \downarrow 0$,
+\cref{eq:fubini_pointwise} and dominated convergence as $\delta \downarrow 0$,
 \[
-\frac{g(q+h)-g(q)}{h}
-= \frac{2}{\alpha}\int_0^1 \bigl(F_{\mathrm{test}}(q + s h) - (1-\alpha)\bigr)\,ds
-\xrightarrow[h\downarrow 0]{} \frac{2}{\alpha}\bigl(F_{\mathrm{test}}(q) - (1-\alpha)\bigr),
+\frac{g(q+\delta)-g(q)}{\delta}
+= \frac{2}{\alpha}\int_0^1 \bigl(F_{\mathrm{test}}(q + s \delta) - (1-\alpha)\bigr)\,ds
+\xrightarrow[\delta\downarrow 0]{} \frac{2}{\alpha}\bigl(F_{\mathrm{test}}(q) - (1-\alpha)\bigr),
 \]
 using right-continuity of $F_{\mathrm{test}}$, which yields the exact right derivative
-$\partial_+ g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R \le q) - (1-\alpha))$. Taking
-$h \uparrow 0$ similarly uses left-limits to yield
+$\partial_+ g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R \le q) - (1-\alpha))$ for all $q \ge 0$. For
+$q > 0$, taking $\delta \uparrow 0$ similarly uses left-limits to yield
 $\partial_- g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R < q) - (1-\alpha))$. For Flat scaled,
-which multiplies fixed cell half-widths $q_{h,j} \ge 0$ by a single scalar $c > 0$, summing the
-chain rule across all $H C$ cells gives
+which multiplies fixed cell half-widths $q_{h,d} \ge 0$ by one scalar $\rho > 0$, summing the
+chain rule across all $H D$ cells gives
 \[
-\partial_+ \bar S_\alpha(c)
-= \frac{2}{\alpha H C}\sum_{h=1}^H \sum_{j=1}^C q_{h,j}
-\bigl(\Pr_{\mathrm{test}}(R_{h,j} \le c\,q_{h,j}) - (1-\alpha)\bigr).
+\partial_+ \bar S_\alpha(\rho)
+= \frac{2}{\alpha H D}\sum_{h=1}^H \sum_{d=1}^D q_{h,d}
+\bigl(\Pr_{\mathrm{test}}(R_{h,d} \le \rho\,q_{h,d}) - (1-\alpha)\bigr).
 \]
-Consequently, when a dataset globally under-covers ($\Pr_{\mathrm{test}}(R_{h,j} \le q_{h,j}) <
-1-\alpha$ across most cells, as on Solar at \SolarCovFlat{} vs.\ $0.90$), $\partial_+\bar S_\alpha(1) < 0$,
-so uniform narrowing ($c < 1$) increases the test Winkler score rather than reducing it.
+Notice that each cell enters weighted by its own half-width $q_{h,d}$ (so zero-width nighttime cells
+drop out). Whenever this width-weighted sum is negative at $\rho=1$ (as expected under widespread
+under-coverage across active cells, consistent with Solar's unweighted marginal coverage
+\SolarCovFlat{} vs.\ $0.90$), convexity implies $\partial_-\bar S_\alpha(1)\le\partial_+\bar S_\alpha(1)<0$,
+so uniform narrowing ($\rho < 1$) raises the test Winkler score rather than lowering it.
 
-\paragraph{Finite-sample granularity tax in split CP.}
+\paragraph{Finite-sample cost of fine bins in split CP.}
 In a group of $n_g$ calibration windows at nominal level $\alpha$, split CP selects order
 statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$ (capped at $n_g$). At $\alpha = 0.1$ and
 $n_g = 24$ (matching Weather's 144-bin Phase partition, which holds 24--25 windows per slot in
-$\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$, selecting the
-$23/24 = 95.8\%$ empirical quantile rather than $90\%$. When the calibration and test laws are
-well-aligned or mildly over-covered (as on Weather, where Flat paired already covers
-\FollowupWeatherShortFlatPairedCov{}--\FollowupWeatherLongFlatPairedCov{}),
-this discrete upward jump inflates interval width and raises the Winkler score; coarse five-group
-partitions ($n_g \approx 700$) reduce the order-statistic overshoot to $<0.15$ percentage points.
+$\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$. This picks the
+$23/24 = 95.8\%$ in-sample empirical rank and gives a $23/25 = 92.0\%$ expected coverage bound under
+exchangeability. When calibration and test distributions align or already over-cover (on Weather, Flat
+paired covers \FollowupWeatherLongFlatPairedCov{}--\FollowupWeatherShortFlatPairedCov{}), this upward
+step widens intervals and raises the Winkler score. Five-group coarse partitions ($n_g \approx 700$)
+shrink the overshoot to $100(631/700 - 0.90) = 0.14\,$pp in empirical rank ($100(631/701 - 0.90) =
+0.014\,$pp exchangeable). Solar also has $n_g = 24$--$25$ per slot, yet 144-bin Phase
+still changes Winkler by \rel{\ClusterSolarLongPhaseRelFlat} because its diurnal contrast $\Delta_{\mathrm{cal}}$
+dwarfs the discrete rank step.

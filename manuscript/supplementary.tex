@@ -4,7 +4,7 @@
 \usepackage{tmlr}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,csquotes}
 \usepackage[capitalise,noabbrev]{cleveref}
 \graphicspath{{figures/}}
@@ -38,8 +38,9 @@ multi-$\alpha$ evaluation grids ($\alpha\in\{0.05,0.10,0.20\}$), absolute-unit p
 intervals, per-horizon coverage quantiles, and full-page diagnostic figure sheets. Every follow-up
 test split in this supplement was already evaluated in Stage~1 or the no-RevIN grid, so all follow-up
 comparisons are descriptive.
-Coverage error denotes absolute deviation from $1-\alpha$, and ACI denotes the capped,
-delayed-feedback implementation ($\gamma=0.005$).
+Coverage error denotes absolute deviation from $1-\alpha$. Delayed-feedback ACI ($\eta=0.005$) uses
+max-residual capping on all datasets, clipped $\alpha_t\in[0,1]$ on Solar and exposed datasets, and
+historical unclipped $\alpha_t$ on ECL (\mainsec{5.4}).
 
 \begin{center}
 \footnotesize
@@ -49,15 +50,15 @@ delayed-feedback implementation ($\gamma=0.005$).
 Section & Main link & Contents \\
 \midrule
 \cref{app:model} & \mainsec{3} & Full CISSN encoder, loss, hybrid specification, and proof of \mainprop{1} \\
-\cref{sec:point} & \mainsec{5.6} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), Solar supplement (\cref{tab:solar_baselines}) \\
-\cref{app:secondary} & \mainsec{5.1}--\mainsec{5.2} & Secondary tables (\cref{tab:exposed}--\cref{tab:mechanisms}), Phase 6 (\cref{tab:phase6_sensitivity}), \cref{fig:forest}--\cref{fig:origin_difference} \\
-\cref{app:followup} & \mainsec{5.3}--\mainsec{5.6} & Calendar/NMI diagnostics, counts, strong-forecaster ECL and Solar, ACI (\cref{tab:supp_calendar}--\cref{tab:aci}), \cref{fig:cluster_phase} \\
-\cref{app:ablations_root} & \mainsec{4.2}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
-\cref{app:provenance} & \mainsec{4.2}--\mainsec{4.5} & Protocol deviations, validation rules, reproducibility checks, and provenance (\cref{tab:provenance}) \\
-\cref{sec:supp_alpha} & \mainsec{5.3}--\mainsec{5.4} & Complete follow-up metrics across $\alpha\in\{0.05,0.10,0.20\}$ (ECL, Solar, exposed) \\
-\cref{sec:supp_ci} & \mainsec{5.3}--\mainsec{5.4} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested/ratio CIs \\
-\cref{sec:supp_horizon} & \mainsec{5.3}--\mainsec{5.4} & Per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
-\cref{sec:supp_figures} & \mainsec{5.3}--\mainsec{5.4} & Seven full-page diagnostic figure sheets (\cref{fig:supp_cluster_trade}--\cref{fig:supp_followup_ci}) \\
+\cref{sec:point} & \mainsec{5.4} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), Solar supplement (\cref{tab:solar_baselines}) \\
+\cref{app:secondary} & \mainsec{5.1} & Secondary tables (\cref{tab:exposed}--\cref{tab:mechanisms}), Phase 6 (\cref{tab:phase6_sensitivity}), \cref{fig:forest}--\cref{fig:origin_difference} \\
+\cref{app:followup} & \mainsec{5.2}--\mainsec{5.4} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (\cref{tab:supp_calendar}--\cref{tab:aci}), \cref{fig:cluster_phase} \\
+\cref{app:ablations_root} & \mainsec{4.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
+\cref{app:provenance} & \mainsec{4.1}--\mainsec{4.3} & Protocol deviations, validation rules, reproducibility checks, and provenance (\cref{tab:provenance}) \\
+\cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Complete follow-up metrics across $\alpha\in\{0.05,0.10,0.20\}$ (ECL, Solar, exposed) \\
+\cref{sec:supp_ci} & \mainsec{5.2}--\mainsec{5.3} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested or ratio CIs \\
+\cref{sec:supp_horizon} & \mainsec{5.2}--\mainsec{5.3} & Per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
+\cref{sec:supp_figures} & \mainsec{5.2}--\mainsec{5.3} & Seven full-page diagnostic figure sheets (\cref{fig:supp_cluster_trade}--\cref{fig:supp_followup_ci}) \\
 \bottomrule
 \end{tabular}
 \end{center}

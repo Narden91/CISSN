@@ -8,9 +8,12 @@ unnormalised no-RevIN grid. Three variants modify the encoder by replacing the b
 transition $A$ with a dense matrix, removing the nonlinear correction of \cref{eq:recurrence},
 or replacing the seasonal rotation pair with a single scalar coordinate (giving a
 four-dimensional state). Two further variants zero out the disentanglement penalties or replace
-cluster SCCP with flat CP (leaving no separate flat comparator). Two side effects apply: the
-four-dimensional variant also omits the five-coordinate disentanglement penalties, and the
-three encoder variants omit spectral normalisation in $g$. Because the full model collapsed
+cluster SCCP with flat CP (leaving no separate flat comparator). Four implementation differences apply
+in the standalone ablation script (\texttt{experiments/run\_ablation.py}): the four-dimensional variant
+omits the five-coordinate disentanglement penalties; the three encoder variants omit spectral
+normalisation in $f$; the correction scale $\kappa$ is an unconstrained signed parameter rather than
+positive via $\operatorname{softplus}$; and the structured seasonal block uses $R(+\omega)$ rather
+than $R(-\omega)$ (identical up to reversing the sign of $\omega$). Because the full model collapsed
 toward the training mean in this regime (forecast-to-target variance ratio VR of
 \AblationVarRatio) and ETTh1 is the development dataset, \cref{tab:ablation} describes that
 regime only and supports no claim about the RevIN results.

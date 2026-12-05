@@ -12,8 +12,8 @@ This anonymised archive accompanies the regular-length manuscript submitted to T
 | `scripts/` | Paired inference (`paired_interval_inference.py`), ACI comparison, dataset verification/download utilities, and diagnostic scripts. |
 | `config_examples/` | Command-line parameter reference for benchmark experiments. |
 | `docs/` | Dated prespecifications (`prespecification.md`, `prespecification_solar.md`) and technical documentation (`architecture.md`, `datasets.md`, `flow.md`, `methodology.md`). |
-| `manuscript/` | Anonymised LaTeX sources (`main.tex`, `supplementary.tex`, `sections/`, `appendix/`, `refs.bib`, TMLR styles), generated macros (`generated/`), table bodies (`tables/`), vector figures (`figures/*.pdf`), forecast-rank diagnostic (`hpc/ecl_forecast_rank.json`), and regeneration scripts (`analysis/*.py`). |
-| `results/` | Stored run configurations, environments, metrics, selection records, Phase 6 bootstrap sensitivity JSONs, saved-array Solar baseline audit JSON, lightweight per-origin and per-horizon `.npy` score arrays, and follow-up summaries needed to regenerate all manuscript outputs offline. |
+| `manuscript/` | Anonymised LaTeX sources (`main.tex`, `supplementary.tex`, single self-contained `tmlr_all_in_one.tex`, `sections/`, `appendix/`, `refs.bib`, TMLR styles), generated macros (`generated/`), table bodies (`tables/`), vector figures (`figures/*.pdf`), forecast-rank diagnostic (`hpc/ecl_forecast_rank.json`), and regeneration scripts (`analysis/*.py`). |
+| `results/` | Stored run configurations, environments, metrics, selection records, Phase 6 bootstrap sensitivity JSONs, saved-array Solar baseline verification JSON, lightweight per-origin and per-horizon `.npy` score arrays, and follow-up summaries needed to regenerate all manuscript outputs offline. (The Solar manifest records `<redacted_path>/rescore_solar_fast.py`, a thin driver that called the archived `experiments/run_paper_suite.py` scorers with clipped ACI on transferred H100 prediction caches; all reload checks passed.) |
 | `tests/` | Automated unit tests covering models, losses, conformal calibrators, inference, and follow-up scoring logic. |
 | `pyproject.toml`, `LICENSE` | Package specification and public-domain licence. |
 
@@ -37,17 +37,17 @@ pip install -e ".[dev]"
 
 ## 3. Regenerating Every Number, Table, and Figure Offline
 
-All manuscript macros, LaTeX tables, and PDF figures can be regenerated directly from the stored artifacts in `results/` without retraining models or downloading raw datasets. From the archive root:
+All manuscript macros, LaTeX tables, and PDF figures can be regenerated directly from the stored artefacts in `results/` without retraining models or downloading raw datasets. From the archive root:
 
 ```bash
 python manuscript/analysis/build_numbers.py
 python manuscript/analysis/build_phase6.py
 python manuscript/analysis/make_figures.py
 python manuscript/analysis/build_strengthening.py \
-    --results results/cluster_complete_20261116_161806/paper_cluster \
+    --results results/paper_cluster_20261128_fixed \
     --prefix cluster
 python manuscript/analysis/build_strengthening.py \
-    --results results/paper_strengthening_v2
+    --results results/paper_strengthening_v3
 python manuscript/analysis/build_solar_baselines.py \
     --scores results/solar_saved_scoring_20261128T074429817010Z/scores.json
 python manuscript/analysis/plot_origin_difference.py
@@ -85,7 +85,13 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error supplementary.tex
 ```
 
-Compiled outputs are written to `manuscript/build/main.pdf` and `manuscript/build/supplementary.pdf` (configured via `manuscript/.latexmkrc`).
+Compiled outputs are written to `manuscript/build/main.pdf` and `manuscript/build/supplementary.pdf` (configured via `manuscript/.latexmkrc`). To compile the single all-in-one PDF (main text, references, and Appendices S1--S10 with zero `\input{}` calls and inlined bibliography):
+
+```bash
+cd manuscript
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build tmlr_all_in_one.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build tmlr_all_in_one.tex
+```
 
 ## 5. Running the Unit Test Suite
 
@@ -98,7 +104,7 @@ pytest -q
 - **Section S1:** Full CISSN architecture, disentanglement loss, hybrid specification, and distribution-free proof of Proposition 1 (including the convex subdifferential coverage-slope and finite-sample granularity derivations).
 - **Section S2:** Point-forecast accuracy under RevIN (`Table S1`), prespecified ECL hybrid test (`Table S2`), and descriptive Solar baseline supplement (`Table S3`).
 - **Section S3:** Complete exposed-dataset and per-cell secondary interval tables (`Tables S4--S6`), Phase 6 block-length and ratio-of-means sensitivity (`Table S7`), and historical diagnostic figures (`Figures S1--S3`).
-- **Section S4:** Calibration-only calendar/NMI/gain-correlation diagnostics (`Table S8`), calibration counts (`Table S9`), additional paired differences (`Table S10`), strong-forecaster ECL summary (`Table S11`), full ACI grid (`Table S12`), and test cluster-phase composition (`Figure S4`).
+- **Section S4:** Calibration-only calendar, NMI, and gain-correlation diagnostics (`Table S8`), calibration counts (`Table S9`), additional paired differences (`Table S10`), strong-forecaster ECL and Solar summary (`Table S11`), full clipped-vs-unclipped ACI grid (`Table S12`), and test cluster-phase composition (`Figure S4`).
 - **Section S5:** Component ablations without RevIN (`Table S13`) and DeepState-lite (`Table S14`).
 - **Section S6:** Protocol deviations, validation selection thresholds, reproducibility checks, and run provenance (`Table S15`).
 - **Section S7:** Complete follow-up metrics across all nine calibrators at $\alpha \in \{0.05, 0.10, 0.20\}$.
@@ -106,12 +112,12 @@ pytest -q
 - **Section S9:** Per-horizon-step empirical coverage quantiles (minimum, 5th percentile, median).
 - **Section S10:** Seven full-page diagnostic figure sheets (`Figures S5--S11`).
 
-## 7. Omitted Heavy Artifacts and Public Datasets
+## 7. Omitted Heavy Artefacts and Public Datasets
 
 To stay well below the 100 MB supplementary archive limit while preserving full offline regeneration of every reported number, table, and figure, the following large binary files are omitted from this archive:
 
 1. **Trained model checkpoints (`checkpoints/`, ~7.1 GB):** PyTorch `.pth` weight files and cached arrays for the historical publication grid and Solar baseline runs. Every run's exact configuration, random seed, training history, hardware device, and metrics remain archived in `results/publication/*/`.
 2. **Dense forecast tensors (`results/publication/*/{pred,true,lower,upper,residuals,states}.npy`, ~39.5 GB; `results/validation/*.npy`, ~575 MB):** Elementwise `(origins, horizon, channels)` prediction, target, and interval arrays. All lightweight per-origin summary arrays (`CISSN_*/per_origin_*.npy`, `*/test_origin_indices.npy`) and per-horizon coverage arrays (`*_horizon.npy`) required to recompute bootstrap intervals and tables are retained.
-3. **Follow-up intermediate array caches (`results/paper_strengthening_v2/cache/`, ~4.7 GB) and redundant non-diagnostic raw score dumps:** Omitted because the aggregated `summary.csv`, `uncertainty.csv`, `phase_effects.csv`, `runs.csv`, calibration/diagnostic JSONs, `*_horizon.npy` arrays, and `{state,flat_paired,phase}_alpha0.1.npy` arrays suffice to regenerate every follow-up number, table, and figure offline.
+3. **Follow-up intermediate array caches (`results/paper_strengthening_v3/cache/` and remote ECL caches):** Omitted because the aggregated `summary.csv`, `uncertainty.csv`, `phase_effects.csv`, `runs.csv`, calibration/diagnostic JSONs, `*_horizon.npy` arrays, and `{state,flat_paired,phase}_alpha0.1.npy` arrays suffice to regenerate every follow-up number, table, and figure offline.
 4. **Public benchmark datasets (`data/`, ~445 MB):** The six public long-horizon forecasting datasets (ECL, Solar, ETTh1, ETTh2, Weather, and Exchange) are standard public benchmarks (Zhou et al., 2021; Wu et al., 2021; Lai et al., 2018). See `docs/datasets.md` and `scripts/download_datasets.py` for dataset acquisition and SHA-256 verification (`scripts/verify_datasets.py`) if rerunning training from scratch. Offline regeneration of manuscript outputs does not require `data/`.
 5. **Cluster-specific batch launchers (`slurm/`):** Omitted to preserve double-blind anonymity; all experiment invocations are standard Python commands documented in `experiments/run_benchmark.py` and `experiments/run_paper_suite.py`.

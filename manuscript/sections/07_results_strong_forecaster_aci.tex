@@ -1,89 +1,61 @@
-\subsection{Adaptive conformal inference}
+\subsection{Adaptive conformal inference and strong-forecaster pairing}
 \label{sec:aci}
-
-Clipped, exact-index delayed-feedback ACI ($\gamma=0.005$, $\alpha_t\in[0,1]$) lowered flat CP's
-Winkler score in \AciCellsBetter{} of \AciCells{} historical cells (\supptab{S12}). On ECL $H=336$,
-the cluster ACI evaluation changed flat CP by \rel{\AciEclRel} (CI \rel{\AciEclLo} to \rel{\AciEclHi};
-coverage \AciEclCovFlat{} to \AciEclCovAci{}) and by \rel{\ClusterEclLongAciRelFlat} on stride-23
-origins, leaving cluster SCCP \rel{\ClusterEclLongVsAciRel} higher (CI \rel{\ClusterEclLongVsAciLo} to
-\rel{\ClusterEclLongVsAciHi}). Raw ECL caches reside on the HPC cluster and were not evaluated locally,
-yet 211 test origins bound $\alpha_t\le 0.21$, so $\alpha_t>0.5$ never occurred on ECL. On Solar
-$H=336$, clipped ACI changed flat CP by \rel{\AciSolarRel} (CI \rel{\AciSolarLo} to \rel{\AciSolarHi}),
-matching the unclipped variant because $\alpha_t$ stayed $\le\AciClippedSolarLongLevelMax{}$ with
-$\AciClippedSolarLongLowPct{}\%$ lower-boundary clipping. Clipped exposed changes spanned
-\rel{\AciExchangeMin} to \rel{\AciExchangeMax} on Exchange and \rel{\AciEttTwoMin} to
-\rel{\AciEttTwoMax} on ETTh2.
-
-Preventing integral wind-up altered long-stream behaviour substantially on Weather and ETTh2
-(\supptab{S12}). Without clipping $\alpha_t$ to $[0,1]$ (and using NumPy's \texttt{higher} rule, which
-introduces a $+1$ rank bias whenever $\alpha_t>0.5$), persistent misses drove $\alpha_{t,h,c}$ far
-below zero. Once bounded, lower-boundary clipping activated on $\AciClippedWeatherLongLowPct{}\%$ of
-Weather $H=336$ pairs and $\AciClippedEttTwoLongLowPct{}\%$ of ETTh2 $H=336$ pairs; without it, cells
-stayed pinned at the calibration maximum for thousands of covered steps, inflating Weather Winkler
-scores by \rel{\AciUnclippedWeatherShortRel} to \rel{\AciUnclippedWeatherSevenRel} (width up to
-\rel{\AciUnclippedWeatherWidthMax}) and ETTh2 $H=336$ by \rel{\AciUnclippedEttTwoLongRel}. Clipping
-$\alpha_t$ to $[0,1]$ with direct order-statistic indexing removed this runaway inflation: ETTh2
-$H=336$ flipped to \rel{\AciClippedEttTwoLongRel}, Weather $H=96$ flipped from
-\rel{\AciUnclippedWeatherShortRel} to \rel{\AciClippedWeatherShortRel}, and Weather $H=336$ dropped
-from \rel{\AciUnclippedWeatherLongRel} to \rel{\AciClippedWeatherLongRel}. Across all four Weather
-horizons, clipped ACI ranged from \rel{\AciWeatherMin} to \rel{\AciWeatherMax} (mean coverage
-\AciWeatherCovFlat{} to \AciWeatherCovAci{}, max width change \rel{\AciWeatherWidthMax}, capped on up
-to \AciWeatherCappedMax\% of pairs), with residual $H=720$ under-coverage (\AciClippedWeatherSevenCov{})
-reflecting $720$-step feedback delay rather than wind-up. Because ACI uses untuned $\gamma$, receives
-fewer updates under striding, and accesses realised test errors, this comparison stays descriptive.
-
-\subsection{Strong-forecaster residuals and point accuracy}
 \label{sec:strong_forecaster}
+\textbf{Clipped delayed-feedback ACI (\supptab{S12}).} Across all \AciCells{} graded cells (13 exposed,
+2 ECL, and 2 Solar), delayed-feedback ACI ($\eta=0.005$, exact order-statistic indexing) beat flat CP in
+\AciCellsBetter/\AciCells{} cells. Solar and exposed runs clipped $\alpha_t\in[0,1]$, whereas ECL used
+the historical unclipped cluster run because raw ECL caches sit remotely. On ECL $H=336$, unclipped ACI
+changed flat CP by \rel{\AciEclRel} at stride 24 (coverage \AciEclCovFlat{} to \AciEclCovAci{}) and
+\rel{\ClusterEclLongAciRelFlat} at stride 23 (State \rel{\ClusterEclLongVsAciRel} higher; the stride gap
+remains unexamined without raw caches). With $\le 220$ delayed updates (origins minus delay;
+\SecOneOrigins{} origins at stride 24, \ClusterEclShortOrigins{} at stride 23 for $H=96$), $\alpha_t$ cannot exceed $0.21$,
+avoiding $\alpha_t>0.5$ rank bias. Lower-end drift can still occur: reaching $\alpha_t\le 0$ requires
+only 23 consecutive misses (or 20 excess misses above the 10\% nominal rate). On stride-23 ECL $H=336$,
+$1.80\%$--$1.88\%$ of origin--cell pairs across the three forecasters ($1.84\%$--$1.88\%$ for CISSN;
+$2\%$ rounded at stride 24) reached the max-residual cap.
 
-CISSN is not a competitive point forecaster (\suppsec{S2}, \supptab{S1}). Across \PointCells{} graded
-cells with comparators, it achieved lowest MSE in \CissnBestCells{} and trailed DLinear in
-\CissnTrailsDlinearCells/\CissnDlinearCells{} (ECL $H=336$ MSE \EclCissnOverDlinearLong$\times$
-DLinear and \EclCissnOverPatchtstLong$\times$ PatchTST-lite). In the prespecified ECL ($H=336$, no
-RevIN) hybrid test (\supptab{S2}), the validation-selected anchored hybrid beat frozen DLinear on
-\HybridSeedsBetter/3 seeds, raising mean MSE by \rel{\HybridMeanRatio} (worst channel
-\rel{\HybridWorstFeature}, reload drift within \HybridMaxDrift{}). We therefore evaluate CISSN's state
-strictly for interval calibration.
+On Solar $H=336$, clipped ACI matched unclipped ACI (both \rel{\AciSolarRel} vs.\ flat,
+$\alpha_t\le\AciClippedSolarLongLevelMax{}$, $\AciClippedSolarLongLowPct{}\%$ clipped low). On long
+stride-1 streams, clipping removed severe width inflation from negative drift. Across Weather horizons
+($H=96$ to $720$), relative Winkler changes dropped from
+\rel{\AciUnclippedWeatherShortRel}--\rel{\AciUnclippedWeatherSevenRel} (width up to
+\rel{\AciUnclippedWeatherWidthMax}) to \rel{\AciWeatherMin}--\rel{\AciWeatherMax}; the lower clip acted
+on $\AciClippedWeatherLongLowPct{}\%$ of $H=336$ updates, and the remaining $H=720$ under-coverage
+(\AciClippedWeatherSevenCov{}) suggests feedback delay. On ETTh2 $H=336$, ACI moved from
+\rel{\AciUnclippedEttTwoLongRel} to \rel{\AciClippedEttTwoLongRel} (clipped Exchange:
+\rel{\AciExchangeMin} to \rel{\AciExchangeMax}; clipped ETTh2: \rel{\AciEttTwoMin} to
+\rel{\AciEttTwoMax}). Because ACI uses an untuned step size $\eta$ and observes test errors sequentially,
+it remains strictly descriptive.
 
-To test whether stronger point forecasters alter the interval ordering, we paired frozen H100 DLinear
-and PatchTST-lite residuals with same-seed H100 CISSN states on \emph{both} ECL (stride 23) and Solar
-(stride 25) across $H\in\{96,336\}$ (\cref{tab:controls,tab:strong_paired}, \supptab{S11}). On ECL at
-$H=336$, test MSE kept its expected ordering: \ClusterEclLongPatchtstMse{} for PatchTST-lite,
-\ClusterEclLongDlinearMse{} for DLinear, and \ClusterEclLongMse{} for CISSN. Both calendar controls
-still beat cluster SCCP with all four CIs $>0$, leaving State higher than Coarse phase by
-\rel{\ClusterEclLongDlinearVsPhaseCoarseRel} on DLinear and
-\rel{\ClusterEclLongPatchtstVsPhaseCoarseRel} on PatchTST-lite (Prof.\ $r$ rising from
-\ClusterEclLongProfileCorr{} to \ClusterEclLongDlinearProfileCorr{} and
-\ClusterEclLongPatchtstProfileCorr{}).
+\textbf{Strong-forecaster residuals (\cref{tab:controls,tab:strong_paired}, \supptab{S11}).} In the
+\PointCells{} historical graded cells (excluding Solar), CISSN trailed DLinear in MSE on
+\CissnTrailsDlinearCells/\CissnDlinearCells{} cells (\CissnBestCells/\PointCells{} best;
+\EclCissnOverDlinearLong$\times$ DLinear and \EclCissnOverPatchtstLong$\times$ PatchTST-lite on
+historical ECL $H=336$). On Solar (\cref{tab:strong_paired}), CISSN had lower MSE than DLinear at both
+horizons while still trailing PatchTST-lite. An auxiliary no-RevIN hybrid atop frozen DLinear beat its
+base on \HybridSeedsBetter/3 ECL seeds (\rel{\HybridMeanRatio} MSE; \suppsec{S2}).
 
-On Solar, all four paired strong-forecaster cells replicated Outcome~\ClusterSolarLongPatchtstOutcome{}
-with strictly positive 95\% CIs for both Phase and Coarse phase (Prof.\
-$r=\ClusterSolarShortDlinearProfileCorr{}$--\ClusterSolarLongPatchtstProfileCorr{}). At $H=336$,
-PatchTST-lite cut MSE to \ClusterSolarLongPatchtstMse{} (against \ClusterSolarLongMse{} for CISSN and
-\ClusterSolarLongDlinearMse{} for DLinear), yet State trailed Coarse phase by
-\rel{\ClusterSolarLongDlinearVsPhaseCoarseRel} on DLinear and
-\rel{\ClusterSolarLongPatchtstVsPhaseCoarseRel} on PatchTST-lite, and trailed Phase by
-\rel{\ClusterSolarLongDlinearVsPhaseRel} and \rel{\ClusterSolarLongPatchtstVsPhaseRel}. The same
-strictly positive ordering held at $H=96$ (\rel{\ClusterSolarShortDlinearVsPhaseCoarseRel} and
-\rel{\ClusterSolarShortPatchtstVsPhaseCoarseRel} vs.\ Coarse phase). On Solar PatchTST-lite, Phase
-strictly dominated Flat paired in coverage, width, and Winkler score at $\alpha=0.1$. At $H=96$, Phase
-raised coverage from \ClusterSolarShortPatchtstFlatPairedCov{} to \ClusterSolarShortPatchtstPhaseCov{}
-while cutting width by \rel{\ClusterSolarShortPatchtstPhaseWidthRelFlat} and Winkler score by
-\rel{\ClusterSolarShortPatchtstPhaseRelFlat}; at $H=336$, Phase raised coverage from
-\ClusterSolarLongPatchtstFlatPairedCov{} to \ClusterSolarLongPatchtstPhaseCov{} while cutting width by
-\rel{\ClusterSolarLongPatchtstPhaseWidthRelFlat} and Winkler score by
-\rel{\ClusterSolarLongPatchtstPhaseRelFlat}. A separate RTX~5080 Solar supplement
-(\SolarBaselineRuns{} runs, full-calibration unpaired arrays; \supptab{S3}) retains independent
-workstation hardware provenance and stays strictly separate from the 36 homogeneous H100 runs.
+Pairing frozen H100-GPU DLinear and PatchTST-lite residuals with same-seed CISSN states (36 same-GPU runs
+including CISSN) preserved the calendar-over-state ordering across ECL and Solar for $H\in\{96,336\}$.
+Across all eight strong-forecaster cells, all 16 Phase and Coarse-phase 95\% CIs lay strictly above zero
+(Outcome~\ClusterSolarLongPatchtstOutcome{}). On Solar PatchTST-lite ($\alpha=0.1$), Phase improved all
+three interval metrics over Flat paired: coverage rose from
+\ClusterSolarShortPatchtstFlatPairedCov{} to \ClusterSolarShortPatchtstPhaseCov{} ($H=96$) and from
+\ClusterSolarLongPatchtstFlatPairedCov{} to \ClusterSolarLongPatchtstPhaseCov{} ($H=336$), mean width
+changed by \rel{\ClusterSolarShortPatchtstPhaseWidthRelFlat} and
+\rel{\ClusterSolarLongPatchtstPhaseWidthRelFlat}, and Winkler changed by
+\rel{\ClusterSolarShortPatchtstPhaseRelFlat} and \rel{\ClusterSolarLongPatchtstPhaseRelFlat}. These runs
+reuse CISSN's fixed state rather than native PatchTST or DLinear representations. A separate RTX~5080
+Solar supplement (\SolarBaselineRuns{} unpaired runs; \supptab{S3}) stays unpooled.
 
 \begin{table}[t]
 \centering
-\caption{Paired strong-forecaster and CISSN comparison on homogeneous NVIDIA~H100 ECL (stride 23)
-and Solar (stride 25) runs ($\alpha=0.1$, 3-seed mean; descriptive). Entries give Winkler score
-(cellwise coverage in parentheses; Phase also shows width) and Phase $\Delta\%$ vs.\ Flat paired.
-On Solar PatchTST-lite, Phase strictly dominates Flat paired in coverage, width, and Winkler score
-at both horizons.}
+\caption{Paired strong-forecaster and CISSN comparison on same-GPU H100 ECL (stride 23) and Solar
+(stride 25) runs ($\alpha=0.1$, 3-seed mean; descriptive). Columns report Winkler score (coverage in
+parentheses; Phase also shows mean width) and Phase $\Delta\%$ vs.\ Flat paired.}
 \label{tab:strong_paired}
 \footnotesize
+\renewcommand{\arraystretch}{0.79}
 \setlength{\tabcolsep}{3.0pt}
 \resizebox{\linewidth}{!}{\input{tables/tab_strong_paired}}
 \end{table}

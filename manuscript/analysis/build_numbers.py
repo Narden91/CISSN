@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import wilcoxon
 
 from cissn.evaluation.inference import moving_block_bootstrap_ci_batch
 
@@ -225,6 +226,9 @@ def main() -> None:
     mac.add("ExpCellsBetter", s["cells_with_primary_better"])
     mac.add("ExpMeanDelta", num(s["mean_of_cell_means"], 4))
     mac.add("ExpWilcoxonP", num(s["wilcoxon_two_sided_p"], 2))
+    rel_means = [float(c["relative_mean"]) for c in exposed["cells"]]
+    mac.add("ExpMeanRel", pct(float(np.mean(rel_means)), 2))
+    mac.add("ExpWilcoxonRelP", num(float(wilcoxon(rel_means).pvalue), 2))
     for d, v in s["dataset_mean_delta"].items():
         mac.add("ExpDelta" + DATASET_MACRO[d], num(v, 4))
     rows, cells = [], []
@@ -586,20 +590,21 @@ def main() -> None:
             ("primary", "E1: Cluster SCCP (conf.)" if h == 336 else "E1: Cluster SCCP (desc.)", "cluster"),
             ("state_scaled", "E2: Per-cell scaled (conf.)" if h == 336 else "E2: Per-cell scaled (desc.)", "scaled"),
         ):
-            sc = solar_cell(meth, "0.95", h)
+            sc = solar_cell(meth, "0.975" if h == 336 else "0.95", h)
+            ci_tag = "$^\\dagger$" if h == 336 else ""
             wins = int((sol_h[f"{col}_winkler"] < sol_h.flat_winkler).sum())
             blocks = sc["n_origins"] / sc["block_len"]
             srel = (sol_h[f"{col}_winkler"] - sol_h.flat_winkler) / sol_h.flat_winkler
             merged_rows.append([
                 "Solar", ep_label, str(h), f"{sc['n_origins']} ({num(blocks, 1)})",
                 num(sc["flat_winkler_mean"]), f"${pct(sc['relative_mean'], 1)}\\%$",
-                f"[${pct(sc['relative_ci_low'], 1)}$, ${pct(sc['relative_ci_high'], 1)}]$",
+                f"[${pct(sc['relative_ci_low'], 1)}$, ${pct(sc['relative_ci_high'], 1)}$]{ci_tag}",
                 f"{num(sol_h.flat_coverage.mean())} $\\to$ {num(sol_h[f'{col}_coverage'].mean())}",
                 f"{wins}/{len(sol_h)} ([${pct(float(srel.min()), 1)}$, ${pct(float(srel.max()), 1)}$])",
             ])
     (TABLES / "tab_confirmatory_merged.tex").write_text(tabular(
-        ["Dataset", "Endpoint", "$H$", "Origins (Blocks)", "Flat CP", "Rel.",
-         "95\\% CI (\\%)", "Cov. (Flat $\\to$ Eval.)", "Seeds (range \\%)"],
+        ["Dataset", "Outcome", "$H$", "Origins (Blocks)", "Flat CP", "Rel.",
+         "CI (\\%)", "Cov. (Flat $\\to$ Eval.)", "Seeds (range \\%)"],
         merged_rows, "llrrrllcl"), encoding="utf-8")
 
     # Adaptive conformal inference against flat CP (descriptive; ACI uses test errors as they arrive).
