@@ -169,6 +169,9 @@ def collect_ablation_outputs(results_root: Path) -> pd.DataFrame:
                     {
                         "artifact": str(path),
                         "ablation": ablation,
+                        "data": res.get("data"),
+                        "pred_len": res.get("pred_len"),
+                        "seed": res.get("seed"),
                         "mse": point.get("mse"),
                         "mae": point.get("mae"),
                         "coverage_primary": interval.get("coverage_primary"),
@@ -180,11 +183,11 @@ def collect_ablation_outputs(results_root: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def summarize(df: pd.DataFrame, metrics: list[str]) -> pd.DataFrame:
+def summarize(df: pd.DataFrame, metrics: list[str], extra_group_cols: tuple[str, ...] = ()) -> pd.DataFrame:
     available = [m for m in metrics if m in df.columns]
     if df.empty or not available:
         return pd.DataFrame()
-    group_cols = ["family", "model", "dataset", "pred_len", "design_hash"]
+    group_cols = ["family", "model", "dataset", "pred_len", "design_hash", *extra_group_cols]
     present = [c for c in group_cols if c in df.columns]
     out = df.groupby(present, dropna=False)[available].agg(["mean", "std"]).reset_index()
     out.columns = [
@@ -227,7 +230,11 @@ def main() -> None:
         eligible["coverage_primary"].notna()
         & ~eligible["interval_origin"].fillna("").str.startswith("raw_")
     ] if not eligible.empty else eligible
-    interval_tbl = summarize(interval_eligible, ["coverage_primary", "mpiw", "winkler", "msis", "calibration_error"])
+    # Paired-half and full-calibration flat CP are different estimators; keep them in separate rows.
+    interval_tbl = summarize(
+        interval_eligible, ["coverage_primary", "mpiw", "winkler", "msis", "calibration_error"],
+        extra_group_cols=("interval_origin",),
+    )
 
     point_tbl.to_csv(args.output_dir / "table_point_metrics.csv", index=False)
     interval_tbl.to_csv(args.output_dir / "table_interval_metrics.csv", index=False)
@@ -258,7 +265,7 @@ def main() -> None:
 
     if not ablation_df.empty:
         ablation_summary = (
-            ablation_df.groupby("ablation", dropna=False)[["mse", "mae", "coverage_primary", "mpiw", "calibration_error"]]
+            ablation_df.groupby(["data", "pred_len", "ablation"], dropna=False)[["mse", "mae", "coverage_primary", "mpiw", "calibration_error"]]
             .agg(["mean", "std"])
             .reset_index()
         )

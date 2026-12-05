@@ -1,4 +1,5 @@
 import logging
+import warnings
 
 import torch
 import numpy as np
@@ -13,9 +14,19 @@ def split_conformal_q_level(n: int, alpha: float) -> float:
     """Compute exact finite-sample split-conformal quantile level: ceil((n+1)(1-alpha)) / (n+1)."""
     if n <= 0:
         raise ValueError(f"n must be a positive integer; got {n}.")
-    if not 0 < alpha < 1:
-        raise ValueError(f"alpha must lie strictly between 0 and 1; got {alpha}.")
-    return min(np.ceil((n + 1) * (1 - alpha)) / (n + 1), 1.0)
+    if not 0 < alpha <= 0.5:
+        # Callers read this level with np.quantile(method="higher"), which returns the exact
+        # ceil((n+1)(1-alpha))-th order statistic only for alpha <= 0.5; above that it is one rank high.
+        raise ValueError(f"alpha must lie in (0, 0.5]; got {alpha}.")
+    rank = np.ceil((n + 1) * (1 - alpha))
+    if rank > n:
+        warnings.warn(
+            f"n={n} calibration scores are too few for alpha={alpha}: the sample maximum is used "
+            "and the finite-sample coverage guarantee does not hold.",
+            UserWarning,
+            stacklevel=2,
+        )
+    return min(rank / (n + 1), 1.0)
 
 
 def _to_numpy(value: Union[torch.Tensor, np.ndarray], name: str) -> np.ndarray:
@@ -87,7 +98,7 @@ class _StateConformalBase:
     ) -> np.ndarray:
         """Validate a predict() call and return the states as a 2-D array."""
         if not self.calibrated:
-            raise RuntimeError("Conformal predictor not calibrated. Call fit() first.")
+            raise RuntimeError("Conformal predictor not calibrated. Call calibrate() first.")
         if not isinstance(point_forecasts, torch.Tensor):
             raise TypeError("point_forecasts must be a torch.Tensor.")
         if point_forecasts.ndim == 0:
@@ -333,7 +344,7 @@ class StateConditionalConformal(_StateConformalBase):
     def get_cluster_stats(self) -> dict:
         """Return JSON-serializable fitted cluster diagnostics."""
         if not self.calibrated:
-            raise RuntimeError("Conformal predictor not calibrated. Call fit() first.")
+            raise RuntimeError("Conformal predictor not calibrated. Call calibrate() first.")
         stats = {}
         for k, n_k in self.cluster_sizes_.items():
             q = self.quantiles.get(k)
@@ -394,7 +405,7 @@ class StateConditionalConformal(_StateConformalBase):
         n_samples = states.shape[0]
         residuals, _ = self._prepare_residuals(residuals, n_samples)
         if not self.calibrated:
-            raise RuntimeError("Conformal predictor not calibrated. Call fit() first.")
+            raise RuntimeError("Conformal predictor not calibrated. Call calibrate() first.")
         cluster_labels = self.assign_clusters(states)
         if origin_indices is None:
             origin_indices = np.arange(n_samples, dtype=np.int64)
@@ -455,16 +466,16 @@ class StateScaledConformal(_StateConformalBase):
     - ``'scalar'`` (default, original behaviour): one sigma per sample. Only
       ~1% of residual variance lives on the per-sample axis, and an oracle
       using the *true* per-sample test scale gains under 1% Winkler, so this
-      geometry has almost no headroom under `per_feature`. Measured over three
-      ETTh1-h336 RevIN seeds x four chronological cuts it is +0.011 Winkler
-      against flat CP (better on 5/12), i.e. no improvement.
+      geometry has almost no headroom under `per_feature`. Over three
+      ETTh1-h336 RevIN seeds x four chronological cuts it does not improve on
+      flat CP (numbers: CLAUDE.md, scripts/diagnose_conditioning_headroom.py).
     - ``'per_cell'``: one sigma per horizon-feature cell, from an independent
       log-linear regression per cell. This lets the state reshape the whole
       quantile surface rather than only rescale its level, which is where the
       conditioning signal actually is: per-cluster quantile *shape* deviates by
       ~0.20-0.26 while its *level* varies by only ~0.03. Over the same three
-      seeds x four cuts it is -0.237 Winkler against flat CP (better on 12/12,
-      against -0.124 for cluster SCCP) at matched coverage.
+      seeds x four cuts it scores below flat CP and below cluster SCCP on that
+      test-reuse diagnostic (numbers: CLAUDE.md).
 
     Both results are ETTh1-h336 development measurements, not protocol runs.
     `'per_cell'` wins only in the RevIN regime; on a pre-RevIN run it loses to
@@ -544,7 +555,7 @@ class StateScaledConformal(_StateConformalBase):
         reference_states: Union[torch.Tensor, np.ndarray],
         reference_residuals: Union[torch.Tensor, np.ndarray],
     ) -> None:
-        """Fit sigma(s) = exp(beta . scale(s) + intercept) from training data.
+        """Fit sigma(s) = exp(beta . scale(s) + intercept) on the conditioning half of calibration.
 
         Under scale_geometry='scalar' the regression target is log(mean
         absolute residual + eps) per sample, averaged over every non-sample
@@ -633,11 +644,11 @@ class StateScaledConformal(_StateConformalBase):
         """One scalar difficulty per sample, whatever the scale geometry.
 
         This is the shared, method-agnostic score used for conditional-coverage
-        binning: the runner fits bin edges from it on train states and reuses
-        them for every conditioning mechanism, so flat CP, cluster SCCP, and
-        state-scaled CP are scored on the SAME slices of state-space (see
-        cissn/evaluation/metrics.py). Binning needs a 1-D score, so a per-cell
-        sigma is reduced to its per-sample mean.
+        binning in diagnostics such as scripts/diagnose_conditioning_headroom.py.
+        run_benchmark.py does not use it: it bins on ||state|| of the
+        conditioning half, so every interval method is scored on the same
+        slices (see cissn/evaluation/metrics.py). Binning needs a 1-D score,
+        so a per-cell sigma is reduced to its per-sample mean.
         """
         sigma = self.sigma(states)
         if sigma.ndim > 1:
@@ -695,7 +706,7 @@ class StateScaledConformal(_StateConformalBase):
     def get_scale_stats(self) -> dict:
         """Return JSON-serializable fitted scale diagnostics."""
         if not self.calibrated:
-            raise RuntimeError("Conformal predictor not calibrated. Call fit() first.")
+            raise RuntimeError("Conformal predictor not calibrated. Call calibrate() first.")
         beta = np.asarray(self.beta_)
         stats = {
             "alpha": float(self.alpha),

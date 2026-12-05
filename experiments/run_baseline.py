@@ -1127,6 +1127,12 @@ def main() -> None:
         result_dir = finalize_result_directory(args.results_dir, final_results_dir, setting)
 
     print(f"Saved artifacts to {result_dir}")
+    # Only structural invalidity is fatal, as in run_benchmark.main.
+    if args.strict_artifacts:
+        sanity_report = json.loads((Path(result_dir) / "sanity.json").read_text(encoding="utf-8"))
+        if not sanity_report["structural_passed"]:
+            print("Structural artifact validation failed; see sanity.json.", file=sys.stderr)
+            sys.exit(1)
 
 
 if __name__ == "__main__":

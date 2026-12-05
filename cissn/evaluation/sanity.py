@@ -298,6 +298,14 @@ def check_forecast_sanity(
             "warnings": [],
         }
 
+    if y_train is not None:
+        y_train = np.asarray(y_train)
+        n_targets = np.asarray(trues).shape[-1]
+        if y_train.ndim == 2 and y_train.shape[-1] > n_targets:
+            # Under --features MS the runners pass every input channel; the
+            # target is the last one, as in the MSIS slice in run_benchmark.test.
+            y_train = y_train[:, -n_targets:]
+
     quality = check_forecast_quality(
         preds,
         trues,

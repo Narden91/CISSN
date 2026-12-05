@@ -13,7 +13,7 @@ import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 
-from cissn.evaluation import calibration_curve, interval_width_plot, reliability_diagram
+from cissn.evaluation import calibration_curve, interval_width_plot
 
 
 def _safe_read_json(path: Path) -> dict[str, Any] | None:
@@ -32,11 +32,24 @@ def _load_array(path: Path) -> np.ndarray | None:
 
 
 def _collect_run_dirs(results_root: Path) -> list[Path]:
-    return sorted({p.parent for p in results_root.glob("**/metrics.json")})
+    """Structurally valid, conformalized runs only; skips pytest output and code snapshots."""
+    runs = []
+    for path in sorted(results_root.glob("**/metrics.json")):
+        parts = path.parent.parts
+        if any(part.startswith("_pytest") or part.startswith("pytest") or part == "code" for part in parts):
+            continue
+        payload = _safe_read_json(path)
+        if not payload or payload.get("structural_passed") is not True:
+            continue
+        origin = (payload.get("interval") or {}).get("interval_origin") or ""
+        if origin.startswith("raw_"):
+            continue
+        runs.append(path.parent)
+    return runs
 
 
 def _make_calibration_plots(run_dirs: list[Path], out_dir: Path) -> bool:
-    empirical, nominal, pincp = [], [], []
+    empirical, nominal = [], []
     for run in run_dirs:
         payload = _safe_read_json(run / "metrics.json")
         if not payload:
@@ -48,7 +61,6 @@ def _make_calibration_plots(run_dirs: list[Path], out_dir: Path) -> bool:
             continue
         empirical.append(float(cov))
         nominal.append(float(alpha))
-        pincp.append(float(cov))
     if not empirical:
         return False
 
@@ -58,11 +70,6 @@ def _make_calibration_plots(run_dirs: list[Path], out_dir: Path) -> bool:
     fig.savefig(out_dir / "calibration_curve.png", dpi=200)
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(6, 5))
-    reliability_diagram(pincp=pincp, bins=min(10, max(3, len(pincp) // 2)), ax=ax, color="tab:orange")
-    fig.tight_layout()
-    fig.savefig(out_dir / "reliability_diagram.png", dpi=200)
-    plt.close(fig)
     return True
 
 

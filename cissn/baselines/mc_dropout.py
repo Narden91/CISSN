@@ -24,6 +24,9 @@ class MCDropout:
             n_samples: Number of stochastic forward passes.
             alpha: Significance level (interval = mean ± z_{1-alpha/2} * std).
         """
+        if n_samples < 2:
+            # The sample std uses ddof=1, so one pass gives NaN.
+            raise ValueError(f"n_samples must be at least 2; got {n_samples}.")
         self.n_samples = n_samples
         self.alpha = alpha
         # z-score for Gaussian interval at coverage 1-alpha

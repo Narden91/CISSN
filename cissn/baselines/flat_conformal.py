@@ -91,7 +91,8 @@ class FlatConformal:
                 scales = torch.as_tensor(scales, device=point_forecasts.device, dtype=point_forecasts.dtype)
             if scales.shape != point_forecasts.shape:
                 raise ValueError("scales must have the same shape as point_forecasts.")
-            q = q * scales
+            # Same floor as fit(), so the scaled score is inverted with the scale it was built from.
+            q = q * torch.clamp(scales, min=1e-6)
         lower = point_forecasts - q
         upper = point_forecasts + q
         return lower, upper

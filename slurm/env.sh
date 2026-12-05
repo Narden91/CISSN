@@ -17,7 +17,7 @@ THROTTLE="${THROTTLE:-8}"                   # array tasks of one block that run 
 MIN_FREE_GB="${MIN_FREE_GB:-40}"            # R4 (ECL) + R5 (216 cells) write about 25 GB
 
 # Array tasks per block and time limit per task. A task runs its share of cells one after the
-# other, so the limit must cover the whole share. Per-cell times in experiments.md (RTX 5080) are
+# other, so the limit must cover the whole share. Per-cell times in experiments.md (removed 2026-11-17; old versions: plan.md Appendix C) (RTX 5080) are
 # 3-4 min (R5), 10 min (R1, R3), 18 min (R4), 5 min per ablation (R6); the limits keep a 2x margin.
 SHARDS_SMOKE=1; TIME_SMOKE=01:00:00
 SHARDS_R1=4;    TIME_R1=02:00:00

@@ -27,6 +27,14 @@ def test_order_statistic_index(alpha, n):
     np.testing.assert_array_equal(phase.half_widths([0])[0], flat.quantile_)
 
 
+def test_q_level_rejects_alpha_above_half_and_warns_on_small_n():
+    # np.quantile(method="higher") is one rank high above alpha=0.5, so that range is refused.
+    with pytest.raises(ValueError, match=r"\(0, 0.5\]"):
+        split_conformal_q_level(100, 0.6)
+    with pytest.warns(UserWarning, match="too few"):
+        split_conformal_q_level(3, 0.05)
+
+
 def test_too_small_quantile_is_capped_not_exact_finite_sample():
     assert split_conformal_q_level(3, 0.05) == 1
     flat = FlatConformal(0.05)

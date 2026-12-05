@@ -141,3 +141,12 @@ Each entry: the concrete failure, then the rule that prevents it.
   **Rule:** do not put a backup in a folder whose name matches a cleanup pattern
   (`results/_*`). Before you delete a folder or a document, grep the repository for its path,
   and correct every sentence that names it in the same change.
+
+## Line endings after Python rewrites on Windows
+
+- **Failure:** `Path.read_text()` then `Path.write_text()` patches turned eight LF files into
+  CRLF, because Windows Python writes `\n` as `\r\n`. A `grep -c $'\r$'` check in Git Bash
+  reported 0 and missed it. `git diff` hid it too, because `core.autocrlf=true`.
+  **Rule:** patch through `read_bytes()`/`write_bytes()` or the Edit tool. Check endings with
+  `git ls-files --eol <files>`. The index size in `git ls-files --debug` shows the original
+  ending: it equals the blob size for LF, and blob size plus line count for CRLF.

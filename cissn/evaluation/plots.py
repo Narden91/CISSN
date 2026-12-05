@@ -1,7 +1,7 @@
 """
 Publication-quality plotting utilities for CISSN experiments.
 
-Covers: calibration curves, reliability diagrams, forecast decomposition plots,
+Covers: calibration curves, forecast decomposition plots,
 refinement ratio visualization, and interval width analysis.
 """
 import numpy as np
@@ -26,44 +26,12 @@ def calibration_curve(
         _, ax = plt.subplots(figsize=(6, 5))
     nominal = [1.0 - a for a in nominal_alphas]
     ax.plot([0, 1], [0, 1], 'k--', alpha=0.4, label='Perfect calibration')
-    ax.plot(nominal, empirical_coverages, 'o-', markersize=6, **kwargs)
+    ax.plot(nominal, empirical_coverages, 'o', markersize=6, **kwargs)
     ax.set_xlabel('Nominal Coverage')
     ax.set_ylabel('Empirical Coverage')
     ax.set_title('Calibration (Reliability) Curve')
     ax.set_xlim(0.7, 1.0)
     ax.set_ylim(0.7, 1.0)
-    ax.legend()
-    ax.grid(True, alpha=0.3)
-    return ax
-
-
-def reliability_diagram(
-    pincp: list[float],
-    bins: int = 10,
-    ax: Optional[plt.Axes] = None,
-    label: str = 'CISSN',
-    **kwargs,
-) -> plt.Axes:
-    """
-    Reliability diagram: expected coverage vs observed coverage across bins.
-    """
-    if ax is None:
-        _, ax = plt.subplots(figsize=(6, 5))
-    bin_edges = np.linspace(0, 1, bins + 1)
-    bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
-    obs = np.zeros(bins)
-    for i in range(bins):
-        mask = (np.array(pincp) >= bin_edges[i]) & (np.array(pincp) < bin_edges[i + 1])
-        if mask.sum() > 0:
-            obs[i] = np.array(pincp)[mask].mean()
-        else:
-            obs[i] = np.nan
-    valid = ~np.isnan(obs)
-    ax.plot(bin_centers[valid], obs[valid], 's-', label=label, **kwargs)
-    ax.plot([0, 1], [0, 1], 'k--', alpha=0.4)
-    ax.set_xlabel('Expected Coverage (binned)')
-    ax.set_ylabel('Observed Coverage')
-    ax.set_title('Reliability Diagram')
     ax.legend()
     ax.grid(True, alpha=0.3)
     return ax

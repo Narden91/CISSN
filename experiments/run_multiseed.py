@@ -92,6 +92,10 @@ def run_single_experiment(benchmark_argv: list[str], seed: int, horizon: int):
         raise ExperimentFailedError(f"{setting}: run exited 0 but {metrics_json} was not written")
 
     metrics_payload = json.loads(metrics_json.read_text(encoding='utf-8'))
+    if not metrics_payload.get("structural_passed", False):
+        raise ExperimentFailedError(f"{setting}: structurally invalid artifacts in {rdir}; see sanity.json")
+    protocol_json = rdir / 'protocol.json'
+    protocol = json.loads(protocol_json.read_text(encoding='utf-8')) if protocol_json.exists() else {}
     point = metrics_payload.get("point", {})
     interval = metrics_payload.get("interval", {})
     # coverage_primary is the coverage the fitted conformal strategy actually
@@ -103,6 +107,7 @@ def run_single_experiment(benchmark_argv: list[str], seed: int, horizon: int):
         "horizon": horizon,
         "seed": seed,
         "setting": setting,
+        "git_commit": protocol.get("source", {}).get("git_commit"),
         "mae": _to_float(point.get("mae", np.nan)),
         "mse": _to_float(point.get("mse", np.nan)),
         "rmse": _to_float(point.get("rmse", np.nan)),
@@ -138,7 +143,10 @@ def aggregate_results(all_results, n_seeds_requested: int):
     seeds = [int(result["seed"]) for result in all_results]
     if len(seeds) != len(set(seeds)):
         raise ValueError("Duplicate seeds cannot be aggregated.")
-    """Aggregate results across seeds into mean ± std."""
+    # design_hash includes the seed, so seeds are matched on the source commit instead.
+    commits = {result.get("git_commit") for result in all_results} - {None}
+    if len(commits) > 1:
+        raise ValueError(f"Seeds come from different source commits and cannot be aggregated: {sorted(commits)}")
     aggregated = {}
     keys = [
         "mae", "mse", "rmse", "coverage", "mpiw", "winkler", "calibration_error", "msis",

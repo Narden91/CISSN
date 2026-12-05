@@ -58,6 +58,16 @@ def build_setting_name(args) -> str:
     conditioning = getattr(args, "conformal_conditioning", "cluster")
     if conditioning != "cluster":
         variant += f"_{conditioning}cond"
+    # Same rule for flags that change training data or calibration output: two
+    # runs that differ only here would otherwise share a checkpoint and metrics.json.
+    if getattr(args, "scale_geometry", "scalar") != "scalar":
+        variant += f"_{args.scale_geometry.replace('_', '')}"
+    if getattr(args, "n_clusters", 5) != 5:
+        variant += f"_k{args.n_clusters}"
+    if getattr(args, "calibration_stride", 1) != 1:
+        variant += f"_cs{args.calibration_stride}"
+    if getattr(args, "cal_fraction", 0.2) != 0.2:
+        variant += f"_cf{_format_float_token(args.cal_fraction)}"
     return (
         f"CISSN_{args.data}_{args.features}"
         f"_sl{args.seq_len}_pl{args.pred_len}_sd{args.state_dim}_dm{args.d_model}"
@@ -188,14 +198,18 @@ def validate_runtime_args(args) -> None:
             raise ValueError(f"--{key} must be positive.")
     if not 0.0 <= args.dropout < 1.0:
         raise ValueError("--dropout must be in [0, 1).")
-    if not 0.0 < args.conformal_alpha < 1.0:
-        raise ValueError("--conformal_alpha must be in (0, 1).")
+    if not 0.0 < args.conformal_alpha <= 0.5:
+        # split_conformal_q_level supports only this range; fail before training, not after.
+        raise ValueError("--conformal_alpha must be in (0, 0.5].")
     if not 0.0 < args.cal_fraction < 1.0:
         raise ValueError("--cal_fraction must be in (0, 1).")
     if args.learning_rate <= 0.0:
         raise ValueError("--learning_rate must be positive.")
     if args.num_workers < 0:
         raise ValueError("--num_workers cannot be negative.")
+    if getattr(args, "architecture", "legacy") == "hybrid" and getattr(args, "revin", False):
+        # HybridExperiment sets self.revin=None, so the flag would be recorded but not applied.
+        raise ValueError("--revin is not supported with --architecture hybrid; use --state_revin.")
 
 
 def apply_dataset_defaults(args, protected_keys: set[str]) -> None:

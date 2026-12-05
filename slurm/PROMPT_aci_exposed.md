@@ -8,7 +8,7 @@ if the check passes.
 One risk is built in. The exposed-grid checkpoints were trained on the workstation (Windows, RTX
 5080). A reload on Linux may not reproduce the saved flat CP. The ACI script stops itself if the
 relative drift exceeds `1e-4`; on the workstation the drift is about `1.5e-7`. If the trial in
-step 3 fails, run this pass on the workstation instead (`experiments.md`, section 5).
+step 3 fails, run this pass on the workstation instead (`experiments.md (removed 2026-11-17; old versions: plan.md Appendix C)`, section 5).
 
 ````text
 You run on the Cineca login node, inside the CISSN clone that the Slurm jobs used. Read CLAUDE.md,

@@ -78,7 +78,7 @@ def score_run(
     )
     flat = per_origin_interval_scores(pred - flat_q, pred + flat_q, true, alpha)
     drift = float(np.max(np.abs(flat[:, WINKLER_COLUMN] - flat_saved[:, WINKLER_COLUMN])
-                         / np.abs(flat_saved[:, WINKLER_COLUMN])))
+                         / np.maximum(np.abs(flat_saved[:, WINKLER_COLUMN]), 1e-8)))
     if drift > REPRODUCTION_TOLERANCE:
         raise ValueError(f"{run.name}: reload does not reproduce the saved flat CP (max relative drift {drift:.2e}).")
 

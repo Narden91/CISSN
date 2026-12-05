@@ -282,6 +282,20 @@ class TestForecastReview(unittest.TestCase):
             h24["quality"]["reference_mse"]["persistence"],
         )
 
+    def test_ms_training_reference_uses_the_target_channel_only(self):
+        # Under --features MS the runners pass all input channels; the target is the last.
+        rng = np.random.default_rng(0)
+        y_train = np.concatenate([rng.normal(50.0, 9.0, (2000, 6)), rng.normal(size=(2000, 1))], axis=1)
+        trues = rng.normal(size=(100, 24, 1))
+        preds = np.zeros_like(trues)
+
+        all_channels = check_forecast_sanity(preds, trues, y_train=y_train)
+        target_only = check_forecast_sanity(preds, trues, y_train=y_train[:, -1:])
+
+        self.assertEqual(
+            all_channels["quality"]["reference_mse"], target_only["quality"]["reference_mse"]
+        )
+
     def test_horizon_defaults_to_the_trues_horizon_axis(self):
         t = np.arange(2000, dtype=float).reshape(-1, 1)
         y_train = np.concatenate([t * 0.01, t * 0.02], axis=1)

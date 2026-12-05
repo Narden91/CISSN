@@ -18,7 +18,7 @@ cd "$ROOT"
 
 DRY_RUN=0
 SMOKE_ONLY=0
-# Default: only the blocks still open (experiments.md). The finished blocks r1-r4b and r6 stay
+# Default: only the blocks still open (experiments.md (removed 2026-11-17; old versions: plan.md Appendix C)). The finished blocks r1-r4b and r6 stay
 # launchable with --blocks; a bare call must not rerun finished work.
 BLOCKS=(r5 p1 p2 p3s p3 p3b p5)
 

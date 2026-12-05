@@ -51,6 +51,25 @@ class TestArchitectureSelection(unittest.TestCase):
 
         self.assertEqual(len(set(names)), len(names))
 
+    def test_flags_that_change_results_change_the_setting_name(self):
+        default = build_setting_name(parse_benchmark_args([]))
+        variants = [
+            ['--scale_geometry', 'per_cell'],
+            ['--n_clusters', '7'],
+            ['--calibration_stride', '3'],
+            ['--cal_fraction', '0.3'],
+        ]
+        names = {build_setting_name(parse_benchmark_args(v)) for v in variants}
+
+        self.assertNotIn(default, names)
+        self.assertEqual(len(names), len(variants))
+
+    def test_hybrid_rejects_full_model_revin(self):
+        from experiments.run_benchmark import validate_runtime_args
+
+        with self.assertRaisesRegex(ValueError, "--state_revin"):
+            validate_runtime_args(parse_benchmark_args(['--architecture', 'hybrid', '--revin']))
+
     def test_rejects_unknown_architecture(self):
         with self.assertRaises(SystemExit):
             parse_benchmark_args(['--architecture', 'nonexistent'])
@@ -287,6 +306,39 @@ class TestExperimentRunners(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate seeds"):
             aggregate_results(rows, n_seeds_requested=2)
 
+    def test_multiseed_aggregation_rejects_mixed_source_commits(self):
+        rows = [
+            {"seed": 1, "mse": 1.0, "git_commit": "aaa"},
+            {"seed": 2, "mse": 2.0, "git_commit": "bbb"},
+        ]
+
+        with self.assertRaisesRegex(ValueError, "different source commits"):
+            aggregate_results(rows, n_seeds_requested=2)
+
+    def test_run_single_experiment_rejects_structurally_invalid_run(self):
+        import json as json_module
+        from experiments.run_multiseed import ExperimentFailedError
+
+        with tempfile.TemporaryDirectory() as tmp:
+            benchmark_argv = ['--data', 'ETTh1', '--results_dir', str(Path(tmp))]
+            effective_args = parse_benchmark_args(build_benchmark_run_argv(benchmark_argv, seed=42, horizon=24))
+            run_dir = Path(tmp) / build_setting_name(effective_args)
+            run_dir.mkdir(parents=True)
+            (run_dir / "metrics.json").write_text(
+                json_module.dumps({"point": {}, "interval": {}, "structural_passed": False}), encoding='utf-8'
+            )
+
+            with patch('experiments.run_multiseed.subprocess.run') as mock_run:
+                mock_run.return_value = SimpleNamespace(returncode=0)
+                with self.assertRaisesRegex(ExperimentFailedError, "structurally invalid"):
+                    run_single_experiment(benchmark_argv, seed=42, horizon=24)
+
+    def test_selection_rejects_immutable_artifacts(self):
+        from experiments.run_selection import enforce_selection_contract
+
+        with self.assertRaisesRegex(ValueError, "immutable_artifacts"):
+            enforce_selection_contract(SimpleNamespace(evidence_role="selection", immutable_artifacts=True))
+
     def test_run_single_experiment_finds_immutable_hash_suffixed_directory(self):
         """run_benchmark.py's --immutable_artifacts finalizes results into
         '<setting>__<design_hash>', not '<setting>' (build_run_setting in
@@ -305,7 +357,9 @@ class TestExperimentRunners(unittest.TestCase):
             base_setting = build_setting_name(effective_args)
             hashed_dir = results_dir / f"{base_setting}__f9571bebac8b"
             hashed_dir.mkdir(parents=True)
-            (hashed_dir / "metrics.json").write_text(json_module.dumps({"point": {}, "interval": {}}), encoding='utf-8')
+            (hashed_dir / "metrics.json").write_text(
+                json_module.dumps({"point": {}, "interval": {}, "structural_passed": True}), encoding='utf-8'
+            )
 
             with patch('experiments.run_multiseed.subprocess.run') as mock_run:
                 mock_run.return_value = SimpleNamespace(returncode=0)

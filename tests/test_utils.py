@@ -12,6 +12,18 @@ from cissn.evaluation.inference import moving_block_bootstrap_ci
 
 
 class TestConformalContracts(unittest.TestCase):
+    def test_flat_scaled_predict_uses_the_same_scale_floor_as_fit(self):
+        from cissn.baselines import FlatConformal
+
+        # Scales below the 1e-6 floor: fit divides by 1e-6, so predict must multiply by 1e-6.
+        residuals = np.full((20, 3, 2), 1e-7)
+        scales = np.full_like(residuals, 1e-7)
+        conformal = FlatConformal(alpha=0.1)
+        conformal.fit(residuals, scales=scales)
+        lower, upper = conformal.predict(torch.zeros(4, 3, 2, dtype=torch.float64), scales=np.full((4, 3, 2), 1e-7))
+
+        np.testing.assert_allclose((upper - lower).numpy() / 2, 1e-7, rtol=1e-6)
+
     def test_scalar_quantiles_broadcast_over_horizon_and_output(self):
         conformal = StateConditionalConformal(alpha=0.1, n_clusters=1, multivariate_strategy='max')
         # 11 samples >= ceil(1/alpha)=10 to avoid spurious small-cluster warning

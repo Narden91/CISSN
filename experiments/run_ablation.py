@@ -11,7 +11,6 @@ architecture and conformal strategy vary per config.
 
 Usage:
     python experiments/run_ablation.py --data ETTh1 --pred_len 96 --train_epochs 20 --seed 42
-    python experiments/run_ablation.py --data ETTh1 --all_horizons --seeds 42,123,456
 """
 import json
 import math
@@ -299,6 +298,8 @@ def run_ablation(args, config_key: str, config: dict) -> dict:
     print(f"{'='*70}")
 
     ablation_args = argparse_namespace_with_overrides(args, config)
+    # Several variants share state_dim and lambdas; without the key they share a design_hash.
+    ablation_args.ablation_key = config_key
     ablation_args.protocol = build_protocol_manifest(ablation_args)
     set_random_seed(ablation_args.seed)
     exp = AblationExperiment(ablation_args, config)
@@ -309,6 +310,10 @@ def run_ablation(args, config_key: str, config: dict) -> dict:
     metrics_path = Path(ablation_args.results_dir) / setting / "metrics.json"
     payload = json.loads(metrics_path.read_text(encoding="utf-8"))
     payload["config"] = config_key
+    # The table script groups on these; without them it pools datasets and horizons.
+    payload["data"] = ablation_args.data
+    payload["pred_len"] = ablation_args.pred_len
+    payload["seed"] = ablation_args.seed
     payload["description"] = config["description"]
     return payload
 

@@ -18,6 +18,12 @@ Chronology is sound because calibration is a tail of train and strictly
 precedes validation (dataset.py): conditioning-fit -> quantile-calibration ->
 validation scoring has no lookahead.
 
+The validation windows that early stopping uses to pick the checkpoint are the
+same windows that score the interval methods, so validation scores are mildly
+optimistic. They rank methods on one checkpoint; they are not an unbiased
+estimate of test performance. selection.json records this as
+``validation_windows_reused``.
+
 Usage mirrors run_benchmark.py, with --evidence_role forced to "selection":
     uv run python experiments/run_selection.py --data ETTh1 --pred_len 336 \
         --seed 42 --revin --conformal_conditioning scale --scale_geometry per_cell
@@ -88,6 +94,9 @@ def enforce_selection_contract(args) -> None:
             f"run_selection.py only supports --evidence_role selection; got {role!r}. "
             "Use run_benchmark.py for development or confirmation runs."
         )
+    if getattr(args, "immutable_artifacts", False):
+        # This runner has no require_new_run or temporary result root, so the flag would not hold.
+        raise ValueError("run_selection.py does not support --immutable_artifacts.")
 
 
 class _NoTestDataMixin:
@@ -132,8 +141,8 @@ def evaluate_on_validation(exp, setting: str) -> dict:
     data, applied here to validation data instead. Deliberately does not
     write pred.npy/true.npy/states.npy or run check_forecast_sanity --
     those are publication artifacts for a sealed confirmation run, not a
-    selection probe. selection.json uses the same field names as
-    metrics.json so a downstream reader does not need a second schema.
+    selection probe. selection.json uses the same top-level interval keys as
+    metrics.json; the blocks inside them hold fewer fields (no msis, units).
     """
     vali_data, vali_loader = exp._get_data(flag="val")
 
@@ -189,6 +198,7 @@ def evaluate_on_validation(exp, setting: str) -> dict:
         "interval_cluster_cp": cluster_result,
         "interval_state_scaled": scaled_result,
         "conditioning_mode": conditioning_mode,
+        "validation_windows_reused": True,
         "eval_seconds": time.time() - eval_start,
         "config": {k: v for k, v in vars(exp.args).items() if k != "protocol"},
         "protocol_hash": exp.args.protocol.get("protocol_hash") if hasattr(exp.args, "protocol") else None,

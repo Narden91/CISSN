@@ -38,12 +38,16 @@ def main():
         rows.append([dataset, horizon, *[f"{cell.loc[m, 'winkler']:.6f}" for m in ("flat_paired", "flat_full", "phase", "state")],
                      f"{cell.loc['phase', 'coverage']:.6f}", f"{cell.loc['state', 'coverage']:.6f}"])
         completed_rows.append([dataset, horizon, model, int(group.n_seeds.iloc[0]), int(group.n_origins.iloc[0]),
-                               ", ".join(map(str, sorted(frame.alpha.unique()))), "6"])
+                               ", ".join(map(str, sorted(frame.alpha.unique()))), str(group.method.nunique())])
     ci = uncertainty[(uncertainty.alpha == 0.1) & (uncertainty.block_multiplier == 1) & uncertainty.kind.isna()
                      & (uncertainty.metric == "winkler") & uncertainty.baseline.isin(["phase", "flat_full"])]
     ci_rows = [[r.dataset, r.horizon, r.baseline, f"{r.mean:.6f}", f"[{r.ci_low:.6f}, {r.ci_high:.6f}]",
                 f"{r.n_origins / r.block_len:.2f}"] for r in ci.itertuples()]
-    reproductions = [json.loads(p.read_text()) for p in args.results.rglob("reproduction_*.json")]
+    reproductions = [json.loads(p.read_text(encoding="utf-8")) for p in args.results.rglob("reproduction_*.json")]
+    n_passed = sum(bool(r.get("passed")) for r in reproductions)
+    method_names = ", ".join(sorted(frame.method.unique()))
+    full_direction = ("Full Flat scores lower than State" if full_loss > 0
+                      else "State scores lower than Full Flat")
     diff_stat = subprocess.run(["git", "diff", "--stat", "--", "AGENT_LEARNINGS.md", "slurm/README.md"],
                                capture_output=True, text=True, check=True).stdout.strip()
     text = f"""# Paper strengthening: measured results and remaining work
@@ -61,8 +65,7 @@ this task. These results cannot supply new confirmatory evidence.
 
 {markdown_table(['Dataset', 'Horizon', 'Point model', 'Seeds', 'Origins', 'Alpha values', 'Methods'], completed_rows)}
 
-The methods are paired Flat, full Flat, Phase Mondrian, State SCCP, Phase+State,
-and capped delayed-feedback ACI. The point predictions and targets are identical
+The methods are {method_names}. ACI is capped and uses delayed feedback. The point predictions and targets are identical
 across methods. The State partition remains fixed across alpha.
 Full Flat uses every calibration origin. The other methods use the exact
 published second-half calibration selection.
@@ -90,9 +93,9 @@ Intervals from the block bootstrap are approximations under temporal dependence.
 - State has a lower mean Winkler score than Phase in {phase_wins} of {len(scores)} cells at alpha 0.10.
   The Phase-minus-State coverage difference ranges from {coverage_loss.min():.2f} to {coverage_loss.max():.2f} percentage points.
   These observations do not establish a benefit at comparable coverage.
-- Full Flat outperforms State on Exchange-rate at horizon 96. State's Winkler score
-  is {full_loss:.2f}% higher, with lower coverage. At horizon 336 their difference is uncertain
-  and only a few bootstrap blocks are available.
+- {full_direction} on Exchange-rate at horizon 96: State's Winkler score differs by
+  {full_loss:+.2f}% (State relative to Full Flat). Read the horizon-336 difference from
+  the block CI table; only a few bootstrap blocks are available there.
 - Full Flat is not uniformly better than paired Flat. The additional older
   calibration residuals can come from a different error distribution.
 - The existing ECL/Solar prespecified results remain unchanged in their original
@@ -105,10 +108,9 @@ Intervals from the block bootstrap are approximations under temporal dependence.
 
 ## Checks
 
-{len(reproductions)} original per-origin State/paired-Flat reproduction checks passed.
-The largest relative difference was {max(r['max_relative_drift'] for r in reproductions):.1f}.
-The full repository test run passed 205 tests; a later run passed eight additional
-checker/merge tests. The 29 new conformal/suite tests include quantile indexing,
+{n_passed} of {len(reproductions)} original per-origin State/paired-Flat reproduction checks passed.
+The largest relative difference was {max((r['max_relative_drift'] for r in reproductions), default=float('nan')):.1e}.
+The conformal/suite tests include quantile indexing,
 target-independent state extraction, no future ACI feedback, fallback, counts,
 phase mapping, exact metric values, pairing, deterministic partitions, and full
 versus paired calibration selection.
@@ -134,7 +136,7 @@ It is a code check, not experimental evidence about forecasting datasets.
 
 - `cissn/conformal/phase.py`: native calendar phase and a recorded hierarchical fallback.
 - `experiments/run_paper_suite.py`: frozen prediction cache, shared calibration,
-  six interval methods, three alphas, per-horizon scores, diagnostics, reproduction,
+  {frame.method.nunique()} interval methods, three alphas, per-horizon scores, diagnostics, reproduction,
   and paired dependence-aware uncertainty.
 - `experiments/paper_suite.yaml`: fixed descriptive settings.
 - `experiments/prespecified_confirmatory.yaml`: future candidate protocol and explicit blockers.

@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-os.chdir(ROOT)  # every path below is relative to the repository root, as in experiments.md
+os.chdir(ROOT)  # every path below is relative to the repository root, as in experiments.md (removed 2026-11-17; old versions: plan.md Appendix C)
 
 PUB = "./results/publication"
 CKPT_PUB = "./checkpoints/publication"

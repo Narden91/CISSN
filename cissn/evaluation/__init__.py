@@ -21,7 +21,6 @@ from .sanity import (
 )
 from .plots import (
     calibration_curve,
-    reliability_diagram,
     decomposition_plot,
     refinement_ratio_plot,
     interval_width_plot,
@@ -46,7 +45,6 @@ __all__ = [
     "check_forecast_quality",
     "check_structural_validity",
     "calibration_curve",
-    "reliability_diagram",
     "decomposition_plot",
     "refinement_ratio_plot",
     "interval_width_plot",

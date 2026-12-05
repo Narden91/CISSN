@@ -9,7 +9,7 @@ The remaining sections record the earlier training campaign. Their open-job list
 and commit requirements belong to that campaign. `experiments.md` was removed on 2026-11-17, and `RUNBOOK.md` is now `docs/RUNBOOK.md`; `plan.md` Appendix C lists the last versions.
 
 Runs R1-R6 and the Step 7 blocks P1-P3 (`RUNBOOK.md`) as Slurm GPU array jobs. The open
-commands are in `experiments.md`. R7 (analysis) runs on the workstation.
+commands are in `experiments.md (removed 2026-11-17; old versions: plan.md Appendix C)`. R7 (analysis) runs on the workstation.
 All commands run from the repository root, in bash. Never `chmod` the scripts and never edit a
 tracked file on the cluster: `--require_clean_git` rejects a dirty tree, and a mode change counts.
 

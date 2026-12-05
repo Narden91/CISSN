@@ -216,6 +216,11 @@ This has been fixed: `_build_conditioning_predictors`/`_calibrate_conformal`
 (`_split_calibration_indices`) — so neither mechanism sees train residuals and neither has
 a sample-size advantage over the other.
 
+The two calibration halves are contiguous, with no gap at the cut. Windows next to the cut
+share up to `seq_len + pred_len` time steps, so the quantile half is not independent of the
+half that fits the partition and the scale. This holds for every reported run; a gap would
+change every calibrated number, so the code keeps the contiguous split.
+
 The table above (flat 3.7869 < ... < cluster 3.5962) was measured **before** this fix and
 is retained as retracted context. Under the fixed scheme (3 seeds x 4 nested cuts,
 ETTh1-h336, RevIN) the diagnostic gives: per-cell -0.242 Winkler vs flat CP (-6.4%, 12/12),

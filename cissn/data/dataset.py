@@ -366,7 +366,11 @@ class Dataset_Custom(BaseETTDataset):
 
     Split policy: canonical LTSF 70% train / 10% validation / 20% test, with
     the calibration split carved out of the tail of the 70% train window
-    (cal_fraction of it) so val and test stay literature-comparable.
+    (cal_fraction of it). The test split starts at int(0.7n) + int(0.1n), not at
+    n - int(0.2n) as in the LTSF reference code, so test can hold one or two more
+    rows than the reference split (ECL 2, Exchange 2, Weather 1, Solar 0). The scaler is
+    fit on train without the calibration tail. Both choices are fixed: every
+    test split has been read, so they stay as they are.
 
     Args:
         freq: Sampling frequency string used to select time features.
@@ -391,8 +395,8 @@ class Dataset_Custom(BaseETTDataset):
 
     def _get_borders(self, df_raw: pd.DataFrame):
         """Canonical LTSF 70/10/20 split; cal is carved from the tail of the
-        70% train window so val/test stay literature-comparable (see the
-        BaseETTDataset docstring for the same policy applied to ETT)."""
+        70% train window. Test starts one or two rows earlier than in the
+        LTSF reference code; see the class docstring."""
         n = len(df_raw)
         n_train = int(n * 0.7)
         n_val = int(n * 0.1)

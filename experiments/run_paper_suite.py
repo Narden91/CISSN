@@ -427,7 +427,7 @@ def prepare_cache(run, config, model, encoder_run, settings, sha_cache=None):
     fingerprint = hashlib.sha256(json.dumps(provenance, sort_keys=True).encode()).hexdigest()
     cache = Path(settings["output_root"]) / "cache" / run.name
     meta_file = cache / "metadata.json"
-    if meta_file.exists() and json.loads(meta_file.read_text())["fingerprint"] == fingerprint:
+    if meta_file.exists() and json.loads(meta_file.read_text(encoding="utf-8"))["fingerprint"] == fingerprint:
         return cache
     cache.mkdir(parents=True, exist_ok=True)
     args = Namespace(**{**encoder_config, "batch_size": inference_batch_size, "num_workers": 0, "no_progress": True,
