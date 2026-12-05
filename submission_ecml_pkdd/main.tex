@@ -38,10 +38,6 @@
 \newcommand{\supptab}[1]{Appendix Table~#1}
 \newcommand{\suppfig}[1]{Appendix Figure~#1}
 \newcommand{\suppeq}[1]{Appendix Eq.~(#1)}
-\newcommand{\mainsec}[1]{Section~#1}
-\newcommand{\maintab}[1]{Table~#1}
-\newcommand{\mainfig}[1]{Figure~#1}
-\newcommand{\mainprop}[1]{Proposition~#1}
 
 \begin{document}
 
@@ -51,26 +47,28 @@
 
 \affil*[1]{\orgdiv{Department of Physics and Mathematics}, \orgname{University of Eastern Finland (UEF)}}
 
-\abstract{\unboldmath Split conformal prediction (CP) assigns one constant cellwise interval width across
-origins, so adaptive time-series calibrators are commonly judged by Winkler score reductions over flat
-CP. On periodic series, however, a learned state can beat flat CP simply by tracking time of day
-rather than residual volatility. We test whether a learned forecasting state adds interval information
-beyond deterministic calendar phase. An exact, distribution-free Winkler regret decomposition shows
-how any noisy calendar proxy beats flat CP while trailing exact phase. We then run a two-stage
-matched-control study on identical frozen residuals across three seeds, pairing a five-dimensional
-state-space forecaster (CISSN) trained with reversible instance normalisation (RevIN) against exact
-time-of-day (Phase) and five-group equal-arc (Coarse phase) partitions. In two prespecified
-confirmatory tests at horizon $H=336$, cluster state-conditional CP (cluster SCCP) reduced flat CP's
-Winkler score by \rel{\PrimaryRel} on electricity load (ECL) and \rel{\SolarOneRel} on Solar, via
-narrower widths at lower coverage. In a dated follow-up on those residuals, Phase
-(\rel{\ClusterSolarLongPhaseRelFlat}) and Coarse phase (\rel{\ClusterSolarLongPhaseCoarseRelFlat})
-both beat cluster SCCP on Solar; on phase-complete ECL origins, Coarse phase beat cluster SCCP and
-full-calibration flat CP beat every conditional calibrator. Pairing DLinear and PatchTST-lite
-residuals with same-seed CISSN states replicated this ordering on ECL and Solar, and Coarse phase beat
-cluster SCCP in all \StableCellsCoarseWins/\StableCellsCount{} cells with stable calibration profiles
-(\StableCellsCoarseCiPos/\StableCellsCount{} 95\% confidence intervals $>0$). Because follow-up
-comparisons reuse Stage~1 test splits and overlapping windows break exchangeability, follow-up
-findings are descriptive; the data show no interval information beyond time of day.}
+\abstract{\unboldmath Split conformal prediction (CP) gives each forecast cell one interval width
+for all origins. Adaptive time-series calibrators are therefore judged by how far they lower the
+Winkler score of this flat CP. On a periodic series, a learned state can beat flat CP by tracking
+time of day rather than residual volatility. We test whether a learned forecasting state adds interval
+information beyond calendar phase. An exact, distribution-free decomposition of Winkler regret shows
+when a noisy calendar proxy beats flat CP and still trails exact phase. We then run a two-stage
+matched-control study on frozen residuals from a five-dimensional state-space forecaster (CISSN),
+trained with reversible instance normalisation (RevIN) over three seeds. On the same residuals, we
+compare conformal intervals conditioned on the learned state with intervals conditioned on exact time
+of day (Phase) or on five equal-arc phase groups (Coarse phase). In two prespecified confirmatory
+tests at horizon $H=336$, cluster state-conditional CP (cluster SCCP) changed the Winkler score by
+\rel{\PrimaryRel} relative to flat CP on electricity load (ECL) and by \rel{\SolarOneRel} on Solar.
+Both changes came from narrower intervals at lower coverage. A dated follow-up scored calendar
+controls on the same residuals. On Solar, Phase (\rel{\ClusterSolarLongPhaseRelFlat} relative to flat
+CP) and Coarse phase (\rel{\ClusterSolarLongPhaseCoarseRelFlat}) both scored below cluster SCCP. On
+ECL origins that cover all phases, Coarse phase scored below cluster SCCP, and flat CP calibrated on
+the full calibration split scored below every conditional calibrator. Residuals from DLinear and
+PatchTST-lite gave the same order on ECL and Solar. In the \StableCellsCount{} cells with a stable
+calibration profile, Coarse phase scored below cluster SCCP in \StableCellsCoarseWins{}, and the 95\%
+confidence interval excluded zero in \StableCellsCoarseCiPos{}. The follow-up reuses test splits that
+were already scored, so its comparisons are descriptive. On series with a stable daily profile, the
+data do not separate the learned state from time of day.}
 
 \keywords{Time Series Forecasting, Uncertainty Quantification, Conformal Prediction, Model Evaluation, Deep Learning, State-Conditional Conformal Prediction, Calendar Controls, Reversible Instance Normalisation, Winkler Score Regret, Moving-Block Bootstrap}
 
@@ -129,10 +127,10 @@ findings are descriptive; the data show no interval information beyond time of d
 \clearpage
 \section{Complete follow-up metrics across \texorpdfstring{$\alpha\in\{0.05,0.10,0.20\}$}{alpha in \{0.05, 0.10, 0.20\}}}
 \label{sec:supp_alpha}
-Tables below report cellwise marginal coverage, coverage error, mean width, Winkler score, and
-miss cost for all nine calibrators on homogeneous H100 ECL (stride 23) and Solar (stride 25)
-followed by the exposed datasets (ETTh2, Exchange, and Weather at stride 1), first at $\alpha=0.1$
-and then across $\alpha\in\{0.05,0.10,0.20\}$.
+The tables below report cellwise marginal coverage, coverage error, mean width, Winkler score, and
+miss cost for all nine calibrators. They cover ECL (stride 23) and Solar (stride 25) from the
+homogeneous H100 runs, then the exposed datasets (ETTh2, Exchange, and Weather at stride 1). The
+first two tables use $\alpha=0.1$; the last two use $\alpha\in\{0.05,0.10,0.20\}$.
 
 \begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.86}
 \input{tables/tab_cluster_main}
@@ -146,10 +144,10 @@ and then across $\alpha\in\{0.05,0.10,0.20\}$.
 \clearpage
 \section{Paired differences in absolute units and additional intervals}
 \label{sec:supp_ci}
-Tables below list paired differences (cluster SCCP minus each comparator) in absolute units for
-coverage, width, Winkler score, and miss cost with 95\% moving-block bootstrap intervals and
-effective block counts at $\alpha=0.1$, followed by additional nested and ratio-of-means
-paired intervals.
+The first two tables list paired differences (cluster SCCP minus each comparator) at
+$\alpha=0.1$, in absolute units, for coverage, width, Winkler score, and miss cost. Each difference
+has a 95\% moving-block bootstrap interval and an effective block count. The last two tables give
+further paired intervals: nested comparisons and ratios of means.
 
 \begingroup\tiny\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{0.88}
 \input{tables/tab_cluster_ci}
@@ -163,9 +161,9 @@ paired intervals.
 \clearpage
 \section{Per-horizon-step coverage quantiles}
 \label{sec:supp_horizon}
-Tables below summarise the distribution of cellwise coverage across forecast horizon steps
-$h\in\{1,\dots,H\}$ (minimum, 5th percentile, and median) for each calibrator across
-$\alpha\in\{0.05,0.10,0.20\}$.
+The tables below give, for each calibrator and each $\alpha\in\{0.05,0.10,0.20\}$, the minimum,
+5th percentile, and median of cellwise coverage across forecast horizon steps
+$h\in\{1,\dots,H\}$.
 
 \begingroup\tiny\renewcommand{\arraystretch}{0.88}
 \input{tables/tab_cluster_horizon_coverage}
@@ -175,16 +173,16 @@ $\alpha\in\{0.05,0.10,0.20\}$.
 \clearpage
 \section{Additional diagnostic figure sheets}
 \label{sec:supp_figures}
-The seven figure sheets below display coverage--width trade-offs across
-$\alpha\in\{0.05,0.10,0.20\}$, mean phase-wise Winkler differences, cluster--phase alignment on
-the exposed datasets, and absolute paired moving-block confidence intervals.
+The seven figures below show coverage against width for $\alpha\in\{0.05,0.10,0.20\}$, mean
+Winkler differences by phase, how state clusters align with phase on the exposed datasets, and
+paired moving-block confidence intervals in absolute units.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{figures/cluster_coverage_width.pdf}
 \caption{Coverage and mean width on ECL and Solar across $\alpha\in\{0.05,0.10,0.20\}$,
-identified by marker shape. All points are test summaries rather than settings chosen from
-test coverage.}
+identified by marker shape. Each point summarises a test split; no setting was chosen from test
+coverage.}
 \label{fig:supp_cluster_trade}
 \end{figure}
 

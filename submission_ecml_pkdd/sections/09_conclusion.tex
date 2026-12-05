@@ -1,24 +1,24 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We tested whether conditioning split conformal prediction (CP) on a learned forecasting state beats
-matched calendar partitions on identical residuals, and whether stronger point forecasters alter that
-ordering. On two untouched periodic benchmarks at $H=336$, cluster state-conditional CP (cluster SCCP)
-built from a five-dimensional Conformal Interval State-Space Network (CISSN) under reversible instance
-normalisation (RevIN) reduced flat CP's Winkler score by \rel{\PrimaryRel} on electricity load (ECL)
-and \rel{\SolarOneRel} on Solar, via narrower widths at lower coverage and sub-nominal Solar coverage.
-On those same frozen residuals, however, state-free calendar partitions matched or beat cluster SCCP
-across CISSN, DLinear, and PatchTST-lite on Solar (Phase and Coarse phase, with Solar PatchTST-lite
-Phase strictly dominating flat CP), ECL (Coarse phase, while full-calibration flat CP beat every
-conditional calibrator), and Weather. Across all \FollowupTotalCells{} follow-up cells, Coarse phase
-beat cluster SCCP in all \StableCellsCoarseWins/\StableCellsCount{} cells with stable calibration
-profiles, trailing only on unstable ETTh2.
+We tested whether split conformal prediction (CP) conditioned on a learned forecasting state scores
+better than matched calendar partitions of the same residuals. The state came from a five-dimensional
+Conformal Interval State-Space Network (CISSN) trained with reversible instance normalisation (RevIN).
+On two untouched periodic benchmarks at $H=336$, cluster state-conditional CP (cluster SCCP) changed
+the Winkler score of flat CP, which uses one quantile per cell, by \rel{\PrimaryRel} on electricity
+load (ECL) and by \rel{\SolarOneRel} on Solar. Both changes came from narrower intervals at lower
+coverage. On the same residuals, calendar partitions by exact time of day (Phase) or by five equal
+arcs of the day (Coarse phase) matched or beat cluster SCCP on Solar, ECL, and Weather. The same order
+held on DLinear and PatchTST-lite residuals. In the \StableCellsCount{} descriptive follow-up cells
+with a stable calibration profile, Coarse phase scored below cluster SCCP in \StableCellsCoarseWins{}.
+It scored above cluster SCCP only on ETTh2 and in the Exchange $H=336$ placebo cell.
 
-This failure traces to RevIN removing per-window scale before encoding while denormalisation reapplies
-it to residuals, leaving clusters acting mainly as noisy calendar proxies. Combined with step-aligned
-mutual information checks, null scalar scaling, clipped adaptive conformal comparisons, CISSN's
-accuracy cost, and the failed ECL hybrid, the data show no interval information beyond time of day.
-Testing heteroscedastic losses, residual-driven reservoirs, explicit RevIN scale statistics
-$(\mu_t,\sigma_t)$, and larger chronological splits on untouched periodic benchmarks will test whether
-learned states can beat calendar partitions. Until then, matched exact-phase and coarse-phase calendar
-controls on identical residuals are the baseline every state-conditional calibrator must beat.
+We hypothesise, without a direct test, that the clusters act mainly as noisy calendar proxies. RevIN
+removes the per-window scale before encoding, and denormalisation puts it back into the residuals.
+Mutual-information checks aligned by horizon step fit this reading. On series with a stable daily
+profile, the data do not separate the learned state from time of day. Four directions could test
+whether a learned state can beat calendar partitions: heteroscedastic losses, reservoirs driven by
+residuals, explicit RevIN scale statistics $(\mu_t,\sigma_t)$ as inputs, and larger chronological
+splits on untouched periodic benchmarks. Until such tests exist, matched exact-phase and coarse-phase
+calendar controls on the same residuals are the baseline that every state-conditional calibrator has
+to beat.

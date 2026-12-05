@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 LABEL = {"flat_paired": "Flat paired", "flat_full": "Flat full", "phase": "Phase", "state": "State",
-         "phase_state": "Phase+State", "aci": "ACI (capped)", "phase_coarse": "Coarse phase",
+         "phase_state": "Phase+State", "aci": "ACI", "phase_coarse": "Coarse phase",
          "phase_coarse_state": "Coarse phase+State", "flat_scaled": "Flat scaled"}
 METHODS = list(LABEL)
 COLORS = ["#555555", "#111111", "#0072b2", "#d55e00", "#009e73", "#cc79a7", "#56b4e9", "#e69f00", "#999933"]
@@ -450,7 +450,7 @@ def main():
             diag_export_rows.append(row_dict)
     table(tables / f"tab_{prefix}_calendar.tex",
           ["Dataset", "$H$", "Forecaster", "Per.", "Prof.\\ $r$", "Eq.-arc", "K-means", "Level-rank",
-           "Chance", "Phase NMI", "Orig.\\ R-NMI", "$h=1$ R-NMI", "Step R-NMI", "Cond.\\ AMI", "Gain $r$", "Flat $c$"],
+           "Chance", "Phase NMI", "Orig.\\ R-NMI", "$h=1$ R-NMI", "Step R-NMI", "Cond.\\ AMI", "Gain $r$", "Flat $\\rho$"],
           calendar_rows, "lrlrrrrrrrrrrrrl")
     if diag_export_rows:
         pd.DataFrame(diag_export_rows).to_csv(gen / f"{prefix}_diagnostics.csv", index=False)

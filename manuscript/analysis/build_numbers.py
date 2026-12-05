@@ -139,6 +139,11 @@ def pct(x: float, digits: int = 2) -> str:
     return f"{100 * x:+.{digits}f}"
 
 
+def pct3(x: float) -> str:
+    # Three significant figures, the rule build_strengthening.signed uses, so all macros round alike.
+    return pct(x, 2 if abs(100 * x) < 10 else 1)
+
+
 def num(x: float, digits: int = 3) -> str:
     return f"{x:.{digits}f}"
 
@@ -578,8 +583,8 @@ def main() -> None:
     for h in (336, 96):
         sol_h = cissn[(cissn.data == "solar") & (cissn.horizon == h)]
         for meth, ep_label, col in (
-            ("primary", "E1: Cluster SCCP (Holm)" if h == 336 else "E1: Cluster SCCP (desc.)", "cluster"),
-            ("state_scaled", "E2: Per-cell scaled (Holm)" if h == 336 else "E2: Per-cell scaled (desc.)", "scaled"),
+            ("primary", "E1: Cluster SCCP (conf.)" if h == 336 else "E1: Cluster SCCP (desc.)", "cluster"),
+            ("state_scaled", "E2: Per-cell scaled (conf.)" if h == 336 else "E2: Per-cell scaled (desc.)", "scaled"),
         ):
             sc = solar_cell(meth, "0.95", h)
             wins = int((sol_h[f"{col}_winkler"] < sol_h.flat_winkler).sum())

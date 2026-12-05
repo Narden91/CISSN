@@ -503,7 +503,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
 def make_fig_stability_and_decomp(
     combined_diag: pd.DataFrame, cluster_summary: pd.DataFrame, fig_dir: Path
 ) -> None:
-    """Figure 2: (a) All-cell calendar stability law; (b) ECL & Solar Winkler = Width + Miss bars.
+    """Figure 2: (a) All-cell calendar stability pattern; (b) ECL & Solar Winkler = Width + Miss bars.
 
     Every count, coordinate, and text annotation is read programmatically from ``combined_diag``.
     """
@@ -609,7 +609,7 @@ def make_fig_stability_and_decomp(
     axA.set_ylim(y_min, y_max)
     axA.set_xlabel("Calibration calendar stability (Profile corr. $r$)")
     axA.set_ylabel("State minus Coarse phase\nWinkler (% of control)")
-    axA.set_title(f"(a) Calendar stability governs ordering ({n_total} cells)", fontsize=7.8, fontweight="bold", loc="left", pad=5)
+    axA.set_title(f"(a) Calendar stability and ordering ({n_total} cells)", fontsize=7.8, fontweight="bold", loc="left", pad=5)
     axA.grid(color=GRID, lw=0.55)
 
     # Put Panel (a) legend cleanly below the x-axis (zero data occlusion!)

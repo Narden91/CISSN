@@ -3,67 +3,67 @@
 
 \subsection{CISSN architecture, disentanglement loss, and hybrid variant}
 \label{app:model_arch}
-CISSN maps each input step through a linear projection to dimension 64, LayerNorm, GELU, and
-dropout ($0.05$), producing $u_k\in\mathbb{R}^{64}$. Starting from $s_0=0$, an innovation
-linear layer with bias drives the five-dimensional state $s_k\in\mathbb{R}^5$ via
+CISSN passes each input step through a linear projection to dimension 64, LayerNorm, GELU, and
+dropout ($0.05$), which gives $u_k\in\mathbb{R}^{64}$. The five-dimensional state
+$s_k\in\mathbb{R}^5$ starts at $s_0=0$. A linear innovation layer with bias drives it through
 \begin{equation}
 \tilde s_k = A s_{k-1} + B u_k,\qquad
 s_k = \tilde s_k + \kappa \tanh\bigl(g([\tilde s_k; u_k])\bigr),
 \label{eq:recurrence}
 \end{equation}
-where $g$ is a two-layer width-64 GELU perceptron with spectral normalisation and no dropout,
-and $\kappa$ is a learned positive scale initialised at $\operatorname{softplus}(-4.6)\approx 0.01$
-(as GELU has Lipschitz constant $L_G\approx 1.13$, the nonlinear update's Lipschitz factor with
-respect to $\tilde s_k$ is bounded by $1+L_G\kappa$). The transition matrix is block-diagonal,
+where $g$ is a two-layer GELU perceptron of width 64 with spectral normalisation and no dropout.
+The learned positive scale $\kappa$ starts at $\operatorname{softplus}(-4.6)\approx 0.01$. GELU
+has Lipschitz constant $L_G\approx 1.13$, so the Lipschitz factor of the nonlinear update with
+respect to $\tilde s_k$ is at most $1+L_G\kappa$. The transition matrix is block-diagonal,
 \begin{equation}
 A=\operatorname{diag}\bigl(a_L,\;a_T,\;\gamma R(-\omega),\;a_R\bigr),
 \qquad R(\omega)=\begin{pmatrix}\cos\omega & -\sin\omega\\ \sin\omega & \cos\omega\end{pmatrix},
 \label{eq:transition}
 \end{equation}
-with $a_L\in[0.85,1]$, $a_T\in[0.70,0.95]$, $\gamma\in[0.80,1]$, and $a_R\in[0,0.40]$
-parameterised through scaled sigmoids; we refer to the four blocks informally as level-like,
-trend-like, seasonal-like, and residual-like without claiming formal identifiability. The
-frequency $\omega$ is initialised at $2\pi$ divided by the dataset's seasonal period and
-remains learnable. The final state $s=s_L$ summarises the lookback window.
+with $a_L\in[0.85,1]$, $a_T\in[0.70,0.95]$, $\gamma\in[0.80,1]$, and $a_R\in[0,0.40]$, each set
+through a scaled sigmoid. We call the four blocks level-like, trend-like, seasonal-like, and
+residual-like as informal labels; we do not claim that they are formally identified. The frequency
+$\omega$ starts at $2\pi$ divided by the seasonal period of the dataset and stays learnable. The
+final state $s=s_L$ summarises the lookback window.
 
-The forecast head combines a linear projection of $s$ with a learned refinement,
-$\hat y=Ws+b+\beta\,m(s)$, where $m$ is a two-layer perceptron with 32 hidden units, GELU, and
-dropout ($0.05$), and $\beta$ is initialised at $0.1$. With reversible instance normalisation
-(RevIN), each channel of the input window is centred and scaled by its own window mean and
-population standard deviation $\sqrt{\operatorname{var}+\varepsilon}$ ($\varepsilon=10^{-5}$)
-with learned per-channel affine weights and biases; the forecast is mapped back with the same
-statistics, and targets never enter them. All main interval results use RevIN. Without RevIN,
-the centred forecast matrix factors through the 5 state coordinates and 32 hidden activations,
-bounding its rank by $5+32=37$; RevIN's origin-dependent channel scales break this bound.
+The forecast head adds a learned refinement to a linear projection of $s$:
+$\hat y=Ws+b+\beta\,m(s)$. Here $m$ is a two-layer perceptron with 32 hidden units, GELU, and
+dropout ($0.05$), and $\beta$ starts at $0.1$. With reversible instance normalisation (RevIN), each
+channel of the input window is centred by its own window mean and scaled by its population standard
+deviation $\sqrt{\operatorname{var}+\varepsilon}$ ($\varepsilon=10^{-5}$), with learned per-channel
+affine weights and biases. The forecast is mapped back with the same statistics, and the targets
+never enter them. All main interval results use RevIN. Without RevIN, the centred forecast matrix
+factors through the 5 state coordinates and the 32 hidden activations, so its rank is at most
+$5+32=37$. With RevIN, the channel scales depend on the origin and this bound no longer holds.
 
-The training objective adds two state-trajectory penalties to the mean squared error. The
-covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of the
-off-diagonal entries of the state correlation matrix, computed by centring each window and
-pooling steps across windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) sums four
-terms: the mean squared first difference of the level-like coordinate, the mean squared second
-difference of the trend-like coordinate, changes in the seasonal pair's radius (internal weight
-$0.1$), and the squared normalised lag-one autocorrelation of the centred residual-like
-coordinate.
+The training loss adds two penalties on the state trajectory to the mean squared error. The
+covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of the off-diagonal
+entries of the state correlation matrix. We compute this matrix after centring each window and
+pooling the steps of all windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) is the sum of
+four terms:
+the mean squared first difference of the level-like coordinate, the mean squared second difference
+of the trend-like coordinate, the change in the radius of the seasonal pair (internal weight $0.1$),
+and the squared normalised lag-one autocorrelation of the centred residual-like coordinate.
 
-To test whether the state improves point accuracy atop a strong baseline, the hybrid model
-forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains and freezes DLinear. Stage~2 trains
-a linear correction head with zero-initialised weights $V$ and bias $b_V$ alongside an anchored
-state encoder that makes three changes relative to the base encoder: $\omega$ is fixed at the
-dataset period, $A_{0,1}=a_T$ couples trend into level, and residual decay tightens to
-$a_R\in[0,0.20]$; stage~2 also disables the disentanglement penalties
-($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any stage-2 update, epoch~0
-reproduces DLinear exactly and serves as a fallback checkpoint if validation loss does not
-improve (all three ECL seeds improved validation loss, so the fallback was never triggered). All
-three ECL hybrid checkpoints disable both full-model RevIN and state RevIN, so their
-DLinear bases and correction encoders use no instance normalisation.
+The hybrid model tests whether the state improves point accuracy on top of a strong baseline. It
+forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains DLinear and freezes it. Stage~2 trains a
+linear correction head, with weights $V$ and bias $b_V$ initialised at zero, together with an
+anchored state encoder. The anchored encoder differs from the base encoder in three ways: $\omega$
+is fixed at the dataset period, $A_{0,1}=a_T$ couples the trend into the level, and the residual
+decay is narrowed to $a_R\in[0,0.20]$. Stage~2 also turns off the disentanglement penalties
+($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any stage-2 update, epoch~0 reproduces
+DLinear exactly. It is kept as a fallback checkpoint in case the validation loss does not improve.
+The validation loss improved on all three ECL seeds, so the fallback was never used. All three ECL
+hybrid checkpoints run without full-model RevIN and without state RevIN, so their DLinear bases and
+correction encoders use no instance normalisation.
 
 \subsection{Analytical remarks on Proposition~1}
 \label{app:proof_prop1}
-The complete distribution-free proof of \cref{prop:winkler} appears in \cref{sec:theory}; in this
-section, we record the two auxiliary derivations referenced there.
+The full distribution-free proof of \cref{prop:winkler} is in \cref{sec:theory}. This section
+gives the two supporting derivations that \cref{sec:theory} refers to.
 
 \paragraph{Convex subdifferential coverage slope under arbitrary shift and atoms.}
-For any test distribution $P_{\mathrm{test}}$ with $\mathbb{E}_{\mathrm{test}}[R] < \infty$, the
+For any test distribution with $\mathbb{E}_{\mathrm{test}}[R] < \infty$, the
 map $q \mapsto S_\alpha(q, r)$ is convex for every $r \ge 0$, so
 $g(q) := \mathbb{E}_{\mathrm{test}}[S_\alpha(q, R)]$ is finite and convex on $[0,\infty)$. By
 \cref{eq:fubini_pointwise} and dominated convergence as $h \downarrow 0$,
@@ -76,24 +76,26 @@ using right-continuity of $F_{\mathrm{test}}$, which yields the exact right deri
 $\partial_+ g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R \le q) - (1-\alpha))$. Taking
 $h \uparrow 0$ similarly uses left-limits to yield
 $\partial_- g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R < q) - (1-\alpha))$. For Flat scaled,
-which multiplies fixed cell half-widths $q_{h,j} \ge 0$ by a single scalar $c > 0$, summing the
+which multiplies fixed cell half-widths $q_{h,j} \ge 0$ by a single scalar $\rho > 0$, summing the
 chain rule across all $H C$ cells gives
 \[
-\partial_+ \bar S_\alpha(c)
+\partial_+ \bar S_\alpha(\rho)
 = \frac{2}{\alpha H C}\sum_{h=1}^H \sum_{j=1}^C q_{h,j}
-\bigl(\Pr_{\mathrm{test}}(R_{h,j} \le c\,q_{h,j}) - (1-\alpha)\bigr).
+\bigl(\Pr_{\mathrm{test}}(R_{h,j} \le \rho\,q_{h,j}) - (1-\alpha)\bigr).
 \]
-Consequently, when a dataset globally under-covers ($\Pr_{\mathrm{test}}(R_{h,j} \le q_{h,j}) <
-1-\alpha$ across most cells, as on Solar at \SolarCovFlat{} vs.\ $0.90$), $\partial_+\bar S_\alpha(1) < 0$,
-so uniform narrowing ($c < 1$) increases the test Winkler score rather than reducing it.
+Suppose a dataset is under-covered almost everywhere, that is,
+$\Pr_{\mathrm{test}}(R_{h,j} \le q_{h,j}) < 1-\alpha$ in most cells, as on Solar
+(\SolarCovFlat{} against $0.90$). Then $\partial_+\bar S_\alpha(1) < 0$, and narrowing all cells
+($\rho < 1$) raises the test Winkler score instead of lowering it.
 
-\paragraph{Finite-sample granularity tax in split CP.}
-In a group of $n_g$ calibration windows at nominal level $\alpha$, split CP selects order
-statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$ (capped at $n_g$). At $\alpha = 0.1$ and
-$n_g = 24$ (matching Weather's 144-bin Phase partition, which holds 24--25 windows per slot in
-$\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$, selecting the
-$23/24 = 95.8\%$ empirical quantile rather than $90\%$. When the calibration and test laws are
-well-aligned or mildly over-covered (as on Weather, where Flat paired already covers
-\FollowupWeatherShortFlatPairedCov{}--\FollowupWeatherLongFlatPairedCov{}),
-this discrete upward jump inflates interval width and raises the Winkler score; coarse five-group
-partitions ($n_g \approx 700$) reduce the order-statistic overshoot to $<0.15$ percentage points.
+\paragraph{Finite-sample cost of fine partitions in split CP.}
+For a group of $n_g$ calibration windows at nominal level $\alpha$, split CP selects the order
+statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$, capped at $n_g$. Take $\alpha = 0.1$ and
+$n_g = 24$, which matches the 144-bin Phase partition of Weather (24--25 windows per slot in
+$\mathcal{D}_{\mathrm{q}}$). Then $k = \lceil 25 \times 0.9 \rceil = 23$, which selects the
+$23/24 = 95.8\%$ empirical quantile instead of the $90\%$ quantile. Calibration and test data may
+agree well, or the intervals may already over-cover slightly; on Weather, Flat paired covers
+\FollowupWeatherShortFlatPairedCov{}--\FollowupWeatherLongFlatPairedCov{}. In that case, this
+discrete upward jump widens the intervals and raises the Winkler score. Coarse partitions with five
+groups ($n_g \approx 700$) reduce the overshoot of the order statistic to less than $0.15$ percentage
+points.

@@ -35,7 +35,7 @@ def main():
         relative = 100 * delta / flat_mean
         # Thirds of the test split in time order, as a plain summary of drift over the test period.
         for name, part in zip(("One", "Two", "Three"), np.array_split(relative, 3)):
-            macros.append(rf"\newcommand{{\Origin{'Ecl' if data == 'ECL' else 'Solar'}Third{name}}}{{{part.mean():+.2f}}}")
+            macros.append(rf"\newcommand{{\Origin{'Ecl' if data == 'ECL' else 'Solar'}Third{name}}}{{{part.mean():+.{2 if abs(part.mean()) < 10 else 1}f}}}")
         # Same block length as the prespecified bootstrap, so the smoothing matches its dependence span.
         block = math.ceil(args.horizon / runs[0]["stride"])
         smooth = np.convolve(relative, np.ones(block) / block, mode="valid")

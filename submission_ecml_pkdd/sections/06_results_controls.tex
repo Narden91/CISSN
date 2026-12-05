@@ -1,126 +1,138 @@
 \subsection{Calendar and level controls on ECL and Solar}
 \label{sec:followup}
 
-All follow-up comparisons in this subsection and \cref{sec:followup_exposed} are descriptive because
-their test splits were already evaluated in Stage~1 or the no-RevIN grid. Frozen reloads on ECL and
-Solar met \cref{sec:deviations} tolerances, calendar controls triggered \ClusterCalendarFallbacks{}
-fallbacks, and no Flat scaled multiplier hit a grid boundary. \Cref{tab:cluster_scores} decomposes
-coverage, width, Winkler score, and miss cost at $H=336$ ($\alpha=0.1$). \Cref{tab:controls} lists
-paired differences (cluster SCCP minus control; positive favours the control) across all
-\FollowupTotalCells{} follow-up cells.
+All follow-up comparisons in this subsection and in \cref{sec:followup_exposed} are descriptive,
+because Stage~1 or the grid without RevIN had already scored their test splits. Frozen reloads on ECL
+and Solar stayed within the tolerances of \cref{sec:deviations}. The calendar controls used
+\ClusterCalendarFallbacks{} fallbacks, and no Flat scaled multiplier reached a grid limit.
+\Cref{tab:cluster_scores} splits the scores at $H=336$ ($\alpha=0.1$) into coverage, width, Winkler
+score, and miss cost. \Cref{tab:controls} lists the paired differences (cluster SCCP minus control; a
+positive value favours the control) for all \FollowupTotalCells{} follow-up cells.
 
-On Solar ($H=336$), both calendar controls beat cluster SCCP (\cref{tab:cluster_scores,tab:controls},
-\cref{fig:stability_decomp}b). Phase changed flat CP by \rel{\ClusterSolarLongPhaseRelFlat} and Coarse
-phase by \rel{\ClusterSolarLongPhaseCoarseRelFlat}, compared with \rel{\ClusterSolarLongStateRelFlat}
-for cluster SCCP; cluster SCCP remained \rel{\ClusterSolarLongVsPhaseRel} higher than Phase and
-\rel{\ClusterSolarLongVsPhaseCoarseRel} higher than Coarse phase
-(\ClusterSolarLongVsPhaseSeedsHigher{} seeds higher against both; outcome \ClusterSolarLongOutcome{}).
-That gap is not a width--coverage trade. Phase matched cluster SCCP in coverage
-(\ClusterSolarLongPhaseCov{} vs.\ \ClusterSolarLongStateCov{}) and width
-(\ClusterSolarLongPhaseWidth{} vs.\ \ClusterSolarLongStateWidth{}) while cutting miss cost from
-\ClusterSolarLongStateMiss{} to \ClusterSolarLongPhaseMiss{}. At $\alpha=0.05$ (\suppsec{S7}), Phase
-reached coverage \ClusterSolarLongPhaseAlphaZeroFiveCov{} at width
-\ClusterSolarLongPhaseAlphaZeroFiveWidth{} (Winkler \ClusterSolarLongPhaseAlphaZeroFiveWinkler{}),
-strictly dominating $\alpha=0.10$ Flat paired (coverage \ClusterSolarLongFlatPairedCov{}, width
-\ClusterSolarLongFlatPairedWidth{}) while still beating State (coverage
-\ClusterSolarLongStateAlphaZeroFiveCov{}, Winkler \ClusterSolarLongStateAlphaZeroFiveWinkler{}) and
-Coarse phase (coverage \ClusterSolarLongPhaseCoarseAlphaZeroFiveCov{}, Winkler
-\ClusterSolarLongPhaseCoarseAlphaZeroFiveWinkler{}) near $0.90$ coverage. Flat scaled chose
-\ClusterSolarLongScaleRange{} and tracked flat CP (\rel{\ClusterSolarLongFlatScaledRelFlat}), as
-predicted in \cref{sec:theory}.
+On Solar ($H=336$), both calendar controls scored below cluster SCCP
+(\cref{tab:cluster_scores,tab:controls}, \cref{fig:stability_decomp}b). Relative to flat CP, Phase
+changed the score by \rel{\ClusterSolarLongPhaseRelFlat}, Coarse phase by
+\rel{\ClusterSolarLongPhaseCoarseRelFlat}, and cluster SCCP by \rel{\ClusterSolarLongStateRelFlat}.
+Cluster SCCP scored \rel{\ClusterSolarLongVsPhaseRel} above Phase and
+\rel{\ClusterSolarLongVsPhaseCoarseRel} above Coarse phase, on
+\ClusterSolarLongVsPhaseSeedsHigher{} seeds against both; the reading rule gave outcome
+\ClusterSolarLongOutcome{}. This gap is not a trade of width against coverage. Phase had the same
+coverage as cluster SCCP (\ClusterSolarLongPhaseCov{} against \ClusterSolarLongStateCov{}) and the
+same width (\ClusterSolarLongPhaseWidth{} against \ClusterSolarLongStateWidth{}), but its miss cost
+fell from \ClusterSolarLongStateMiss{} to \ClusterSolarLongPhaseMiss{}. At $\alpha=0.05$
+(\suppsec{S7}), Phase reached coverage \ClusterSolarLongPhaseAlphaZeroFiveCov{} at width
+\ClusterSolarLongPhaseAlphaZeroFiveWidth{} (Winkler \ClusterSolarLongPhaseAlphaZeroFiveWinkler{}).
+This is both higher coverage and a smaller width than Flat paired at $\alpha=0.10$ (coverage
+\ClusterSolarLongFlatPairedCov{}, width \ClusterSolarLongFlatPairedWidth{}). Near $0.90$ coverage,
+Phase also still scored below cluster SCCP (coverage \ClusterSolarLongStateAlphaZeroFiveCov{},
+Winkler \ClusterSolarLongStateAlphaZeroFiveWinkler{}) and Coarse phase (coverage
+\ClusterSolarLongPhaseCoarseAlphaZeroFiveCov{}, Winkler
+\ClusterSolarLongPhaseCoarseAlphaZeroFiveWinkler{}). Flat scaled chose \ClusterSolarLongScaleRange{}
+and stayed close to flat CP (\rel{\ClusterSolarLongFlatScaledRelFlat}), as \cref{sec:theory}
+predicts.
 
 \begin{table}[t]
 \centering
 \caption{Side-by-side calibrator decomposition on frozen CISSN residuals ($H=336$, $\alpha=0.1$,
 3-seed mean; descriptive, test splits already evaluated in Stage~1). State = cluster SCCP; Flat paired
 = flat CP; Flat full = full-calibration flat CP; Miss = Winkler minus width; $\Delta\%$ = Winkler vs.\
-Flat paired (\%); bold = lowest Winkler per dataset; ACI is capped.}
+Flat paired (\%); bold = lowest Winkler per dataset; ACI = delayed-feedback ACI with quantiles capped at
+the largest calibration residual, an online comparator that uses realised test errors.}
 \label{tab:cluster_scores}
 \footnotesize
 \setlength{\tabcolsep}{3.4pt}
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_scores_wide}}
 \end{table}
 
-On phase-complete stride-23 ECL ($H=336$), cluster SCCP changed flat CP by
-\rel{\ClusterEclLongVsFlatPairedRel}, smaller than confirmatory \rel{\PrimaryRel} on daily origins. At
-block multiplier $m=4$ (\ClusterEclLongMFourBlocks{} blocks), this difference crossed zero
-(\rel{\ClusterEclLongMFourLo} to \rel{\ClusterEclLongMFourHi} fixed-denominator;
-\rel{\ClusterEclLongMFourRatioLo} to \rel{\ClusterEclLongMFourRatioHi} ratio-of-means). Coarse phase
-beat cluster SCCP (leaving cluster SCCP \rel{\ClusterEclLongVsPhaseCoarseRel} higher, $L>0$), Phase
-was not separated from it (\rel{\ClusterEclLongVsPhaseRel}, spanning zero;
-\ClusterEclLongVsPhaseCoarseSeedsHigher{} seeds higher against each), and the rule assigned outcome
-\ClusterEclLongOutcome{}. Flat scaled chose \ClusterEclLongScaleRange{} on every seed and failed to
-improve flat CP (\rel{\ClusterEclLongFlatScaledRelFlat}), with cluster SCCP's CI against it touching
-zero. On ECL, Flat full beat every conditional calibrator across all three forecasters: CISSN
-(\ClusterEclLongFlatFullWinkler{}, \rel{\ClusterEclLongFlatFullRelFlat} vs.\ Flat paired, coverage
-\ClusterEclLongFlatFullCov{}, leaving cluster SCCP \rel{\ClusterEclLongVsFlatFullRel} higher, 95\% CI
-\rel{\ClusterEclLongVsFlatFullLo} to \rel{\ClusterEclLongVsFlatFullHi}), DLinear
-(\ClusterEclLongDlinearFlatFullWinkler{}), and PatchTST-lite (\ClusterEclLongPatchtstFlatFullWinkler{}).
-On Solar, both flat variants scored alike (\rel{\ClusterSolarLongFlatFullRelFlat}).
+On ECL at stride 23 ($H=336$), the origins cover all phases. There, cluster SCCP changed the score of
+flat CP by \rel{\ClusterEclLongVsFlatPairedRel}, less than the confirmatory \rel{\PrimaryRel} on the
+single-hour origins at stride 24. With block multiplier $m=4$ (\ClusterEclLongMFourBlocks{} blocks),
+the interval for this difference contained zero (\rel{\ClusterEclLongMFourLo} to
+\rel{\ClusterEclLongMFourHi} with a fixed denominator; \rel{\ClusterEclLongMFourRatioLo} to
+\rel{\ClusterEclLongMFourRatioHi} as a ratio of means). Coarse phase scored below cluster SCCP, which
+scored \rel{\ClusterEclLongVsPhaseCoarseRel} higher ($L>0$). Phase and cluster SCCP were not separated
+(\rel{\ClusterEclLongVsPhaseRel}, with a CI containing zero; \ClusterEclLongVsPhaseCoarseSeedsHigher{}
+seeds higher against each). The rule gave outcome \ClusterEclLongOutcome{}. Flat scaled chose
+\ClusterEclLongScaleRange{} on every seed and did not improve on flat CP
+(\rel{\ClusterEclLongFlatScaledRelFlat}); the CI of cluster SCCP against it touched zero. On ECL, Flat
+full scored below every conditional calibrator for all three forecasters. For CISSN, Flat full scored
+\ClusterEclLongFlatFullWinkler{} (\rel{\ClusterEclLongFlatFullRelFlat} against Flat paired, coverage
+\ClusterEclLongFlatFullCov{}), and cluster SCCP scored \rel{\ClusterEclLongVsFlatFullRel} higher
+(95\% CI \rel{\ClusterEclLongVsFlatFullLo} to \rel{\ClusterEclLongVsFlatFullHi}). Flat full scored
+\ClusterEclLongDlinearFlatFullWinkler{} for DLinear and \ClusterEclLongPatchtstFlatFullWinkler{} for
+PatchTST-lite. On Solar, the two flat variants scored about the same
+(\rel{\ClusterSolarLongFlatFullRelFlat}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_stability_and_decomp.pdf}
-\caption{Empirical stability law and Winkler decomposition (descriptive; test splits already evaluated
-in Stage~1 or the no-RevIN grid). (a)~Across all \FollowupTotalCells{} follow-up cells ($\alpha=0.1$),
-every cell with a stable calibration calendar profile (Prof.\ $r\ge\StableMinProfileCorr$,
-\StableCellsCoarseWins/\StableCellsCount{} cells) favours Coarse phase over State; hollow markers
-indicate $<10$ blocks. (b)~Stacked mean width and miss cost at $H=336$ (CISSN) showing diurnal
-miss-cost collapse on Solar and Flat full's lead on ECL.}
+\caption{Calendar stability and Winkler decomposition (descriptive; test splits already evaluated in
+Stage~1 or the grid without RevIN). (a)~Across all \FollowupTotalCells{} follow-up cells
+($\alpha=0.1$), every cell with a stable calendar profile on calibration data
+(Prof.\ $r\ge\StableMinProfileCorr$, \StableCellsCoarseWins/\StableCellsCount{} cells) favours Coarse
+phase over State (cluster SCCP). No cell lies between $r=\UnstableMaxProfileCorr$ and
+$r=\StableMinProfileCorr$; we set this split after inspecting the cells. Hollow markers indicate
+fewer than 10 blocks. (b)~Stacked mean width and miss cost at $H=336$ (CISSN), showing the drop in
+daily miss cost on Solar and the lead of Flat full on ECL.}
 \label{fig:stability_decomp}
 \end{figure}
 
-Three diagnostics confirm that cluster SCCP acts mainly as a noisy phase proxy (\supptab{S8},
-\suppfig{S4}). First, separating step-aligned from horizon-pooled residual alignment resolves a
-measurement confound. Averaging residuals across the entire forecast horizon before tertile binning
-(origin-mean residual NMI) washes out Solar's 144-step diurnal cycle at $H=336$ ($2.33$ days), driving
-origin-mean residual NMI down to \ClusterSolarLongClusterResidNmi{} against phase NMI
+Three diagnostics support the reading that cluster SCCP acts mainly as a noisy proxy for phase
+(\supptab{S8}, \suppfig{S4}). First, we separate residual alignment per horizon step from alignment
+pooled over the horizon, because the pooled measure has an artefact. The origin-mean residual NMI
+averages the residuals over the whole forecast horizon before binning them into tertiles. At $H=336$
+($2.33$ days), this averaging removes the 144-step daily cycle of Solar. The origin-mean residual NMI
+then drops to \ClusterSolarLongClusterResidNmi{}, against a phase NMI of
 \ClusterSolarLongClusterPhaseNmiThree{} (\ClusterSolarLongPhaseOverResidRatioOne$\times$). At $H=96$
-(16 hours, a partial day), origin-mean residual NMI remains \ClusterSolarShortClusterResidNmi{} (a
-\ClusterSolarShortPhaseOverResidRatioOne$\times$ ratio, spanning
-\SolarShortOrigRatioMin--\SolarShortOrigRatioMax$\times$ across all three Solar forecasters; ECL
-$H=336$ is \ClusterEclLongClusterPhaseNmiThree{} vs.\ \ClusterEclLongClusterResidNmi{}, and Weather
-$H=336$ is \FollowupWeatherLongClusterPhaseNmiThree{} vs.\ \FollowupWeatherLongClusterResidNmi{}).
-Evaluating residuals without multi-day pooling, both at first target step $h=1$ (matching first-target
-phase $p$) and averaged across steps $h\in\{1,\dots,H\}$ where raw caches are local, separates two
-regimes. On Weather ($H=336$), step-aligned residual NMI stays tiny
-(\FollowupWeatherLongFirstStepResidNmi{} at $h=1$ and \FollowupWeatherLongMeanStepResidNmi{}
-step-averaged vs.\ phase NMI \FollowupWeatherLongClusterPhaseNmiThree{},
-\FollowupWeatherLongPhaseOverFirstStepRatio$\times$). On Solar ($H=96$ and $H=336$), step-aligned
-residual NMI rises to \SolarFirstStepResidNmiMin{}--\SolarFirstStepResidNmiMax{} at $h=1$ and
-\SolarMeanStepResidNmiMin{}--\SolarMeanStepResidNmiMax{} step-averaged
-(\SolarFirstStepRatioMin--\SolarFirstStepRatioMax$\times$ below phase NMI across all six Solar cells)
-because Solar residual scale is itself strongly diurnal; calendar phase alone reaches $h=1$ residual
-NMI \SolarPhaseFirstStepResidNmiMin{}--\SolarPhaseFirstStepResidNmiMax{}. Controlling for five-group
-coarse calendar phase leaves near-zero within-arc adjusted mutual information on Weather
-(\WeatherCondCoarseAmiMin{}--\WeatherCondCoarseAmiMax{}) and modest within-arc values on Solar
-(\SolarCondCoarseAmiMin{}--\SolarCondCoarseAmiMax{}, where each 4.8-hour coarse arc crosses sunrise or
-sunset). Crossing states with exact 10-minute Phase still adds zero interval gain (\supptab{S10}).
+(16 hours, part of a day), the origin-mean residual NMI stays at \ClusterSolarShortClusterResidNmi{},
+a ratio of \ClusterSolarShortPhaseOverResidRatioOne$\times$; across the three Solar forecasters the
+ratio ranges from \SolarShortOrigRatioMin{} to \SolarShortOrigRatioMax$\times$. For comparison, ECL
+$H=336$ gives \ClusterEclLongClusterPhaseNmiThree{} against \ClusterEclLongClusterResidNmi{}, and
+Weather $H=336$ gives \FollowupWeatherLongClusterPhaseNmiThree{} against
+\FollowupWeatherLongClusterResidNmi{}. We therefore also measure residuals without pooling over days:
+at the first target step $h=1$, which matches the first-target phase $p$, and averaged over steps
+$h\in\{1,\dots,H\}$ where the raw caches are stored locally. This separates two patterns. On Weather
+($H=336$), the step-aligned residual NMI stays very small: \FollowupWeatherLongFirstStepResidNmi{} at
+$h=1$ and \FollowupWeatherLongMeanStepResidNmi{} averaged over steps, against a phase NMI of
+\FollowupWeatherLongClusterPhaseNmiThree{} (\FollowupWeatherLongPhaseOverFirstStepRatio$\times$). On
+Solar ($H=96$ and $H=336$), the step-aligned residual NMI rises to
+\SolarFirstStepResidNmiMin{}--\SolarFirstStepResidNmiMax{} at $h=1$ and
+\SolarMeanStepResidNmiMin{}--\SolarMeanStepResidNmiMax{} averaged over steps. It stays
+\SolarFirstStepRatioMin--\SolarFirstStepRatioMax$\times$ below the phase NMI in all six Solar cells.
+It rises because the residual scale of Solar itself follows the day: calendar phase alone reaches a
+residual NMI of \SolarPhaseFirstStepResidNmiMin{}--\SolarPhaseFirstStepResidNmiMax{} at $h=1$.
+Given the five coarse phase groups, the adjusted mutual information within each arc is near zero on
+Weather (\WeatherCondCoarseAmiMin{}--\WeatherCondCoarseAmiMax{}). It is modest on Solar
+(\SolarCondCoarseAmiMin{}--\SolarCondCoarseAmiMax{}), where each coarse arc of 4.8 hours crosses
+sunrise or sunset. Crossing states with the exact 10-minute Phase still gives no interval gain
+(\supptab{S10}).
 
-Second, seed-mean per-origin gain correlation
-$\operatorname{corr}(\text{State}-\text{Flat},\,\text{Phase}-\text{Flat})$ reached
-$\ClusterSolarLongGainCorr$ (Solar 336), $\ClusterSolarShortGainCorr$ (Solar 96),
-$\ClusterEclLongGainCorr$ (ECL 336), and $\ClusterEclShortGainCorr$ (ECL 96), against negative or
-near-zero values on ETTh2 ($\FollowupEttTwoShortGainCorr$, $\FollowupEttTwoLongGainCorr$) and Exchange
-($\FollowupExchangeShortGainCorr$, $\FollowupExchangeLongGainCorr$). Third, crossing states with
-calendar partitions added no gain beyond Phase (\supptab{S10}): Coarse phase+State minus Coarse phase
-worsened ECL by \rel{\ClusterEclLongNestedRel} and changed Solar by \rel{\ClusterSolarLongNestedRel},
-yet Solar Coarse phase+State trailed Phase (\ClusterSolarLongPhaseCoarseStateWinkler{} vs.\
-\ClusterSolarLongPhaseWinkler{}) while Phase+State matched Phase
-(\ClusterSolarLongPhaseStateWinkler{}). The calendar-over-state ordering persisted across
-$\alpha\in\{0.05,0.20\}$, $2\times$ and $4\times$ block lengths, and $H=96$ (\suppsec{S7}--\suppsec{S8}).
-At $H=96$, both calendar controls beat State on ECL; on Solar CISSN, Phase left State
-\rel{\ClusterSolarShortVsPhaseRel} higher while Coarse phase spanned zero, whereas both calendar
-controls beat State with CIs $>0$ on Solar DLinear and PatchTST-lite at both horizons.
+Second, we correlate the seed-mean per-origin gains,
+$\operatorname{corr}(\text{State}-\text{Flat},\,\text{Phase}-\text{Flat})$. The correlation was
+$\ClusterSolarLongGainCorr$ on Solar $H=336$, $\ClusterSolarShortGainCorr$ on Solar $H=96$,
+$\ClusterEclLongGainCorr$ on ECL $H=336$, and $\ClusterEclShortGainCorr$ on ECL $H=96$. It was
+negative or near zero on ETTh2 ($\FollowupEttTwoShortGainCorr$, $\FollowupEttTwoLongGainCorr$) and
+Exchange ($\FollowupExchangeShortGainCorr$, $\FollowupExchangeLongGainCorr$). Third, crossing states
+with calendar partitions gave no gain beyond Phase (\supptab{S10}). Coarse phase+State minus Coarse
+phase was \rel{\ClusterEclLongNestedRel} on ECL (worse) and \rel{\ClusterSolarLongNestedRel} on
+Solar. On Solar, however, Coarse phase+State still scored above Phase
+(\ClusterSolarLongPhaseCoarseStateWinkler{} against \ClusterSolarLongPhaseWinkler{}), and Phase+State
+scored the same as Phase (\ClusterSolarLongPhaseStateWinkler{}). The calendar controls stayed ahead
+of the state for $\alpha\in\{0.05,0.20\}$, for block lengths $2\times$ and $4\times$ as long, and at
+$H=96$ (\suppsec{S7}--\suppsec{S8}). At $H=96$, both calendar controls scored below cluster SCCP on
+ECL. On Solar with CISSN, cluster SCCP scored \rel{\ClusterSolarShortVsPhaseRel} above Phase, and the
+CI against Coarse phase contained zero. On Solar with DLinear and PatchTST-lite, both calendar
+controls scored below cluster SCCP at both horizons, with CIs above zero.
 
 \begin{table}[t]
 \centering
 \caption{Cluster SCCP (State) minus control across all \FollowupTotalCells{} follow-up cells (\%
 of control mean Winkler, 95\% block CI, $\alpha=0.1$; descriptive, test splits already evaluated in
-Stage~1 or the no-RevIN grid). Positive favours control; Flat paired = flat CP; Prof.\ $r$ =
-calibration calendar profile correlation; $^\ast<10$ blocks. Top: ECL (stride 23) and Solar (stride
-25), each pairing CISSN, DLinear, and PatchTST-lite H100 residuals with same-seed CISSN states.
-Bottom: exposed datasets (stride 1; Flat scaled saturates on ETTh2 and Exchange $H=96$).}
+Stage~1 or the grid without RevIN). Positive favours the control; Flat paired = flat CP; Prof.\ $r$ =
+correlation of the calendar profile on calibration data; $^\ast$ fewer than 10 blocks. Top: ECL
+(stride 23) and Solar (stride 25), each pairing CISSN, DLinear, and PatchTST-lite H100 residuals with
+same-seed CISSN states. Bottom: exposed datasets (stride 1; Flat scaled reaches its grid limit on
+ETTh2 and Exchange $H=96$).}
 \label{tab:controls}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -130,39 +142,48 @@ Bottom: exposed datasets (stride 1; Flat scaled saturates on ETTh2 and Exchange 
 \subsection{Controls on the exposed datasets}
 \label{sec:followup_exposed}
 
-Frozen GPU reloads on ETTh2, Weather, and Exchange (stride 1; descriptive, test splits inspected in
-the no-RevIN grid) reproduced stored scores identically (\cref{tab:controls}). Calibration-only
-stability (Prof.\ $r$) cleanly separated all \FollowupTotalCells{} follow-up cells
-(\cref{fig:stability_decomp}a). Every cell with Prof.\ $r\ge\StableMinProfileCorr$
-(\StableCellsCoarseWins/\StableCellsCount{} cells: ECL, Solar, Weather) favoured Coarse phase over
-State (\rel{\StableCoarseMinRel} to \rel{\StableCoarseMaxRel},
-\StableCellsCoarseCiPos/\StableCellsCount{} CIs $>0$), whereas ETTh2 ($\FollowupEttTwoShortProfileCorr$
-to $\FollowupEttTwoLongProfileCorr$) and weekday placebo Exchange ($\FollowupExchangeShortProfileCorr$
-to $\FollowupExchangeLongProfileCorr$) sat at or below $\UnstableMaxProfileCorr$. On calibration
-residuals alone (\supptab{S8}), equal-arc Coarse phase matched optimal five-group calendar K-means
-within $0.009$ across Solar (\ClusterSolarLongArcShareThree{} vs.\ \ClusterSolarLongKmeansShare), ECL
-CISSN (\ClusterEclLongArcShareThree{} vs.\ \ClusterEclLongKmeansShare), ECL DLinear
-(\ClusterEclLongDlinearArcShareThree{} vs.\ \ClusterEclLongDlinearKmeansShare), and Weather
-(\FollowupWeatherLongArcShareThree{} vs.\ \FollowupWeatherLongKmeansShare). Horizon-pooled level
-ranking collapsed across the same datasets (\ClusterSolarLongLevelRankShare{},
-\ClusterEclLongLevelRankShare{}, \FollowupWeatherLongLevelRankShare{}).
+On ETTh2, Weather, and Exchange (stride 1; descriptive, test splits inspected in the grid without
+RevIN), frozen GPU reloads reproduced the stored scores exactly (\cref{sec:deviations}). The stability
+of the calendar profile on calibration data (Prof.\ $r$) splits the \FollowupTotalCells{} follow-up
+cells into two groups. No cell lies between $r=\UnstableMaxProfileCorr$ and $r=\StableMinProfileCorr$
+(\cref{fig:stability_decomp}a); we set this split after inspecting the cells. Of the
+\StableCellsCount{} cells with Prof.\ $r\ge\StableMinProfileCorr$ (ECL, Solar, Weather),
+\StableCellsCoarseWins{} favoured Coarse phase over cluster SCCP, by \rel{\StableCoarseMinRel} to
+\rel{\StableCoarseMaxRel}, and the CI lay above zero in \StableCellsCoarseCiPos{}. The cells with low
+stability gave mixed results. These are ETTh2 ($\FollowupEttTwoShortProfileCorr$ to
+$\FollowupEttTwoLongProfileCorr$) and the weekday placebo on Exchange
+($\FollowupExchangeShortProfileCorr$ to $\FollowupExchangeLongProfileCorr$). Cluster SCCP scored below
+Coarse phase on both ETTh2 cells and on Exchange $H=336$ (fewer than 10 blocks). On calibration
+residuals alone (\supptab{S8}), we compared the share of between-phase variance in the second
+calibration half that two five-group partitions explain. The first is the five equal arcs of Coarse
+phase. The second is calendar K-means with five groups, fitted on the first calibration half. The two
+shares agreed within $0.009$ on Solar (\ClusterSolarLongArcShareThree{} against
+\ClusterSolarLongKmeansShare), ECL CISSN (\ClusterEclLongArcShareThree{} against
+\ClusterEclLongKmeansShare), ECL DLinear (\ClusterEclLongDlinearArcShareThree{} against
+\ClusterEclLongDlinearKmeansShare), and Weather (\FollowupWeatherLongArcShareThree{} against
+\FollowupWeatherLongKmeansShare). Five groups formed by ranking phases on their horizon-pooled
+residual level explained far less on Solar, ECL CISSN, and Weather
+(\ClusterSolarLongLevelRankShare{}, \ClusterEclLongLevelRankShare{},
+\FollowupWeatherLongLevelRankShare{}).
 
-On Weather, Coarse phase beat State at both horizons, leaving State higher by
-\rel{\FollowupWeatherShortVsPhaseCoarseRel} at $H=96$ and \rel{\FollowupWeatherLongVsPhaseCoarseRel}
-at $H=336$ (both CIs $>0$). In contrast, 144-bin Phase degraded flat CP by
-\rel{\FollowupWeatherLongPhaseRelFlat} at $H=336$ (coverage \FollowupWeatherLongPhaseCov{}), directly
-confirming the $n_g\approx 24$ granularity tax of \cref{sec:theory}. On unstable ETTh2 ($H=96$), State
-beat both calendar controls (vs.\ Coarse phase: \rel{\FollowupEttTwoShortVsPhaseCoarseRel}, CI
-\rel{\FollowupEttTwoShortVsPhaseCoarseLo} to \rel{\FollowupEttTwoShortVsPhaseCoarseHi}, coverage
-difference $\FollowupEttTwoShortVsPhaseCoarseCovPp$ percentage points; $H=336$ has $<10$ blocks); on
-Exchange $H=96$, both calendar CIs spanned zero. Flat scaled saturated in
-\FollowupScaleAtLimit/\FollowupScaleRuns{} exposed runs (\FollowupEttTwoShortScaleRange{} on ETTh2;
-\FollowupExchangeShortScaleRange{} on Exchange $H=96$) and is not interpreted there. Relative to Flat
-paired, Flat full lowered Winkler score by \rel{\FollowupExchangeShortFlatFullRelFlat} on Exchange
-($H=96$, leaving State \rel{\FollowupExchangeShortVsFlatFullRel} higher). On ETTh2 ($H=96$), Flat full
-raised Winkler score by \rel{\FollowupEttTwoShortFlatFullRelFlat}, over-covering at
-\FollowupEttTwoShortFlatFullCov{} under first-half calibration drift (where State scored
-\rel{\FollowupEttTwoShortVsFlatFullRel} relative to Flat full), illustrating when dropping the first
-calibration half protects against shift.
+On Weather, Coarse phase scored below cluster SCCP at both horizons. Cluster SCCP scored
+\rel{\FollowupWeatherShortVsPhaseCoarseRel} higher at $H=96$ and
+\rel{\FollowupWeatherLongVsPhaseCoarseRel} higher at $H=336$, with both CIs above zero. Phase with
+144 bins, by contrast, scored \rel{\FollowupWeatherLongPhaseRelFlat} relative to flat CP at $H=336$
+(coverage \FollowupWeatherLongPhaseCov{}). This fits the finite-sample cost at $n_g\approx 24$
+described in \cref{sec:theory}. On ETTh2 ($H=96$), where the calendar profile is unstable, cluster SCCP
+scored below both calendar controls. Against Coarse phase, the difference was
+\rel{\FollowupEttTwoShortVsPhaseCoarseRel} (CI \rel{\FollowupEttTwoShortVsPhaseCoarseLo} to
+\rel{\FollowupEttTwoShortVsPhaseCoarseHi}), with a coverage difference of
+$\FollowupEttTwoShortVsPhaseCoarseCovPp$ percentage points; $H=336$ has fewer than 10 blocks. On
+Exchange $H=96$, both calendar CIs contained zero. Flat scaled reached a grid limit in
+\FollowupScaleAtLimit/\FollowupScaleRuns{} exposed runs (\FollowupEttTwoShortScaleRange{} on ETTh2,
+\FollowupExchangeShortScaleRange{} on Exchange $H=96$), so we do not read it there. Relative to Flat
+paired, Flat full changed the Winkler score by \rel{\FollowupExchangeShortFlatFullRelFlat} on Exchange
+($H=96$), and cluster SCCP scored \rel{\FollowupExchangeShortVsFlatFullRel} above Flat full. On ETTh2
+($H=96$), Flat full raised the Winkler score by \rel{\FollowupEttTwoShortFlatFullRelFlat} and
+over-covered at \FollowupEttTwoShortFlatFullCov{}, because the first calibration half had drifted.
+There, cluster SCCP scored \rel{\FollowupEttTwoShortVsFlatFullRel} relative to Flat full. This case
+shows when leaving out the first calibration half protects against shift.
 
 % ---------------------------------------------------------------------------

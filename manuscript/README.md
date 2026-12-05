@@ -41,8 +41,8 @@ Every reported number comes from the generators in `manuscript/analysis/`, not m
 .\.venv\Scripts\python.exe manuscript/analysis/build_numbers.py
 .\.venv\Scripts\python.exe manuscript/analysis/build_phase6.py
 .\.venv\Scripts\python.exe manuscript/analysis/make_figures.py
-.\.venv\Scripts\python.exe manuscript/analysis/build_strengthening.py --results results/cluster_complete_20261116_161806/paper_cluster --prefix cluster
-.\.venv\Scripts\python.exe manuscript/analysis/build_strengthening.py --results results/paper_strengthening_v2
+.\.venv\Scripts\python.exe manuscript/analysis/build_strengthening.py --results results/paper_cluster_20261128_fixed --prefix cluster
+.\.venv\Scripts\python.exe manuscript/analysis/build_strengthening.py --results results/paper_strengthening_v3
 .\.venv\Scripts\python.exe manuscript/analysis/build_solar_baselines.py --scores results/solar_saved_scoring_20261128T074429817010Z/scores.json
 .\.venv\Scripts\python.exe manuscript/analysis/plot_origin_difference.py
 .\.venv\Scripts\python.exe manuscript/analysis/build_main_assets.py

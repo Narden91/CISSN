@@ -9,7 +9,7 @@ import argparse
 import json
 from pathlib import Path
 
-from build_numbers import MIN_BLOCKS, Macros, num, pct, tabular
+from build_numbers import MIN_BLOCKS, Macros, num, pct3, tabular
 
 ROOT = Path(__file__).resolve().parents[2]
 SPECIFICATION = (
@@ -44,15 +44,15 @@ def main() -> None:
         for mult_word, mult_val in MULTIPLIERS:
             cell = _cell(args.results_dir / f"{stem}_m{mult_val}.json", horizon)
             rom = cell["ratio_of_means"]
-            rel_mean = pct(cell["relative_mean"], 2)
+            rel_mean = pct3(cell["relative_mean"])
             rel_means.append(rel_mean)
             block_len = int(cell["block_len"])
             blocks = float(cell["n_origins"]) / block_len
             blocks_tex = num(blocks, 1) + (r"$^\ast$" if blocks < MIN_BLOCKS else "")
-            lo = pct(cell["relative_ci_low"], 2)
-            hi = pct(cell["relative_ci_high"], 2)
-            ratio_lo = pct(rom["ci_low"], 2)
-            ratio_hi = pct(rom["ci_high"], 2)
+            lo = pct3(cell["relative_ci_low"])
+            hi = pct3(cell["relative_ci_high"])
+            ratio_lo = pct3(rom["ci_low"])
+            ratio_hi = pct3(rom["ci_high"])
 
             mac.add(f"PhaseSix{key}M{mult_word}Block", block_len)
             mac.add(f"PhaseSix{key}M{mult_word}Blocks", num(blocks, 1))

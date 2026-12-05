@@ -1,81 +1,88 @@
 \section{Results}
 \label{sec:results}
-All interval results in this section use RevIN. Relative Winkler changes divide the mean paired
-difference by the reference calibrator's mean score, with 95\% moving-block CIs
+All interval results in this section use RevIN. A relative Winkler change is the mean paired
+difference divided by the mean score of the reference calibrator, with a 95\% moving-block CI
 (\cref{sec:analysis}).
 
 \subsection{Confirmatory endpoints}
 \label{sec:confirmatory}
-\Cref{tab:confirmatory} reports both confirmatory tests and descriptive $H=96$ results (negative
-favours the evaluated calibrator over flat CP). On ECL ($H=336$), cluster SCCP changed flat CP's mean
-Winkler score (\PrimaryFlat{}) by \rel{\PrimaryRel} (95\% CI \rel{\PrimaryLo} to \rel{\PrimaryHi};
-per-seed range \rel{\PrimarySeedMin} to \rel{\PrimarySeedMax}, 3/3 seeds lower). That result yields
-\enquote{\PrimaryReading}: $U<0$, yet the interval spans $-1\%$. Because we average three seeds per
-origin before bootstrapping, the CI reflects origin sampling over \PrimaryOrigins{} origins
-(\PrimaryBlocks{} blocks) for three fixed checkpoints rather than retraining variance.
+\Cref{tab:confirmatory} reports both confirmatory tests and the descriptive results at $H=96$. A
+negative value favours the evaluated calibrator over flat CP. On ECL ($H=336$), cluster SCCP changed
+the mean Winkler score of flat CP (\PrimaryFlat{}) by \rel{\PrimaryRel} (95\% CI \rel{\PrimaryLo} to
+\rel{\PrimaryHi}). The per-seed changes ranged from \rel{\PrimarySeedMin} to \rel{\PrimarySeedMax},
+and all three seeds scored lower. The reading is \enquote{\PrimaryReading}: $U<0$, but the interval
+contains $-1\%$. We average the three seeds for each origin before bootstrapping. The CI therefore
+reflects the sampling of \PrimaryOrigins{} origins (\PrimaryBlocks{} blocks) for three fixed
+checkpoints, not the variance from retraining. At stride 24, every ECL origin also starts at the same
+hour, so this test scores a single calendar phase. \Cref{sec:followup} covers all 24 hours at
+stride 23.
 
 \begin{table}[t]
 \centering
 \caption{Confirmatory and descriptive $H=96$ paired Winkler comparisons vs.\ flat CP on ECL (stride
 24) and Solar (stride 25). Rel.\ is $(\text{eval}-\text{flat})/\text{flat}$; 95\% moving-block CIs
 use blocks of $\lceil H/\text{stride}\rceil$ origins (Holm 97.5\% CIs on Solar $H=336$ in text);
-Seeds gives lower-scoring count and per-seed range.}
+Seeds gives the number of seeds that scored lower and the per-seed range; conf.\ = confirmatory,
+desc.\ = descriptive.}
 \label{tab:confirmatory}
 \footnotesize
 \setlength{\tabcolsep}{3.4pt}
 \resizebox{\linewidth}{!}{\input{tables/tab_confirmatory_merged}}
 \end{table}
 
-On Solar ($H=336$), cluster SCCP (E1) changed flat CP's score (\SolarFlat{}) by \rel{\SolarOneRel}
-(95\% CI \rel{\SolarOneLo} to \rel{\SolarOneHi}; seeds \rel{\SolarOneSeedMin} to
-\rel{\SolarOneSeedMax}), whereas per-cell state-scaled CP (E2) changed it by \rel{\SolarTwoRel}
-(95\% CI \rel{\SolarTwoLo} to \rel{\SolarTwoHi}; seeds \rel{\SolarTwoSeedMin} to
-\rel{\SolarTwoSeedMax}). Under Holm step-down, both upper bounds fell below $-1\%$ at 97.5\%
-(\rel{\SolarOneLoWide} to \rel{\SolarOneHiWide} for E1; \rel{\SolarTwoLoWide} to \rel{\SolarTwoHiWide}
-for E2), yielding \enquote{\SolarOneReading}. E1 reduced Winkler score in \SolarPhaseBetter{}
-four-hour bins (\rel{\SolarPhaseMin} to \rel{\SolarPhaseMax}).
+On Solar ($H=336$), cluster SCCP (E1) changed the score of flat CP (\SolarFlat{}) by
+\rel{\SolarOneRel} (95\% CI \rel{\SolarOneLo} to \rel{\SolarOneHi}; seeds \rel{\SolarOneSeedMin} to
+\rel{\SolarOneSeedMax}). Per-cell state-scaled CP (E2) changed it by \rel{\SolarTwoRel} (95\% CI
+\rel{\SolarTwoLo} to \rel{\SolarTwoHi}; seeds \rel{\SolarTwoSeedMin} to \rel{\SolarTwoSeedMax}). Under
+Holm step-down, both upper bounds of the 97.5\% CIs fell below $-1\%$ (\rel{\SolarOneLoWide} to
+\rel{\SolarOneHiWide} for E1, \rel{\SolarTwoLoWide} to \rel{\SolarTwoHiWide} for E2), which gives the
+reading \enquote{\SolarOneReading}. E1 lowered the Winkler score in \SolarPhaseBetter{} four-hour bins
+(\rel{\SolarPhaseMin} to \rel{\SolarPhaseMax}).
 
-Sensitivity and temporal checks qualify both findings (\supptab{S7}, \suppfig{S3}). Every
-confirmatory upper bound stayed $<0$ across block multipliers $m\in\{1,2,4\}$ and ratio-of-means
-resampling. At $m=4$, ECL spanned \rel{\PhaseSixEclPrimaryMFourLo} to \rel{\PhaseSixEclPrimaryMFourHi}
-with a fixed denominator (\PhaseSixEclPrimaryMFourBlocks{} blocks) and
-\rel{\PhaseSixEclPrimaryMFourRatioLo} to \rel{\PhaseSixEclPrimaryMFourRatioHi} under ratio-of-means;
-Solar ratio-of-means CIs narrowed to \rel{\PhaseSixSolarEOneMFourRatioLo} to
+Sensitivity and temporal checks qualify both results (\supptab{S7}, \suppfig{S3}). Every
+confirmatory upper bound stayed below zero for block multipliers $m\in\{1,2,4\}$ and under
+ratio-of-means resampling. At $m=4$, the ECL interval was \rel{\PhaseSixEclPrimaryMFourLo} to
+\rel{\PhaseSixEclPrimaryMFourHi} with a fixed denominator (\PhaseSixEclPrimaryMFourBlocks{} blocks) and
+\rel{\PhaseSixEclPrimaryMFourRatioLo} to \rel{\PhaseSixEclPrimaryMFourRatioHi} under ratio-of-means.
+The Solar ratio-of-means CIs narrowed to \rel{\PhaseSixSolarEOneMFourRatioLo} to
 \rel{\PhaseSixSolarEOneMFourRatioHi} (E1) and \rel{\PhaseSixSolarETwoMFourRatioLo} to
-\rel{\PhaseSixSolarETwoMFourRatioHi} (E2) because diurnal score covariance cancels denominator
-variance. Chronologically, however, ECL's gain concentrated in the final test third
-(\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}), whereas Solar stayed
-level (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}). Every
-Solar calibrator under-covered nominal $0.90$ (\SolarCovCluster{} E1, \SolarCovScaled{} E2,
-\SolarCovFlat{} flat CP; E1 width \rel{\SolarWidthRel}), precluding any coverage claim.
+\rel{\PhaseSixSolarETwoMFourRatioHi} (E2). A likely cause is that the daily covariance of the scores
+cancels part of the variance of the denominator. Over time, however, the ECL change came mostly from
+the last third of the test period (\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo},
+\rel{\OriginEclThirdThree} by thirds), whereas the Solar change stayed level (\rel{\OriginSolarThirdOne},
+\rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}). Every Solar calibrator covered less than the
+nominal $0.90$ (\SolarCovCluster{} for E1, \SolarCovScaled{} for E2, \SolarCovFlat{} for flat CP; E1
+width \rel{\SolarWidthRel}), so we make no coverage claim.
 
 \subsection{Secondary interval results}
 \label{sec:secondary}
-At ECL $H=96$, cluster SCCP changed flat CP by \rel{\SecOneRel} (95\% CI \rel{\SecOneLo} to
-\rel{\SecOneHi}, \SecOneBlocks{} blocks; descriptive). Across the \ExpCells{} exposed cells
-(\supptab{S4}, \suppfig{S1}), cluster SCCP scored lower in \ExpCellsBetter{} cells, with mean
-absolute difference $\ExpMeanDelta$ (positive favours flat CP; two-sided Wilcoxon $p=\ExpWilcoxonP$;
-$\ExpDeltaEttTwo$ ETTh2, $\ExpDeltaWeather$ Weather, $\ExpDeltaExchange$ Exchange). No readable cell
-($\ge 10$ blocks; \ExpDegenerate{} of \ExpCells{} had $<10$) had a CI below zero, whereas
-\ExpReadWorse{} lay strictly above zero (\ExpReadNamesWorse).
+At ECL $H=96$, cluster SCCP changed the score of flat CP by \rel{\SecOneRel} (95\% CI \rel{\SecOneLo}
+to \rel{\SecOneHi}, \SecOneBlocks{} blocks; descriptive). Across the \ExpCells{} exposed cells
+(\supptab{S4}, \suppfig{S1}), cluster SCCP scored lower in \ExpCellsBetter{} cells. The mean
+difference in absolute units was $\ExpMeanDelta$, where a positive value favours flat CP (two-sided
+Wilcoxon $p=\ExpWilcoxonP$; $\ExpDeltaEttTwo$ on ETTh2, $\ExpDeltaWeather$ on Weather,
+$\ExpDeltaExchange$ on Exchange). We read only cells with at least 10 blocks; \ExpDegenerate{} of the
+\ExpCells{} cells had fewer. No readable cell had a CI below zero, and \ExpReadWorse{} had a CI
+entirely above zero (\ExpReadNamesWorse).
 
-Across all \AllCells{} historical graded cells (ECL and exposed, excluding ETTh1 and Solar;
-\supptab{S5}, \suppfig{S2}), Winkler reductions stemmed from narrower widths (\NarrowerCells{} cells)
-at lower coverage (\CovLowerCells{} cells); on ECL $H=336$, width shifted by \rel{\PrimaryWidthRel}
-as coverage changed by $\PrimaryCovDeltaPp$ percentage points (\PrimaryCovFlat{} to
-\PrimaryCovCluster{}). State-norm bin coverage showed no consistent worst-bin gain (smaller gap in
-\BinGapSmallerCells/\AllCells{}, smaller max deviation in \MaxDevLowerCells/\AllCells{}; worst
-shortfall on ECL $H=96$ at \EclWorstBinCov{} vs.\ \EclWorstBinFlat{} flat CP in a sparse bin of
-\EclWorstBinN{} origins per seed). Historical runs triggered \FallbackClustersTotal{} fallbacks, and
-only \CovCellsInBand{} of \CovCellsGraded{} cells kept 95\% coverage CIs inside $[0.87,0.93]$
-(\CovBandCells{}; range \CovMinCluster{}--\CovMaxCluster{}), precluding unconditional coverage claims.
+The main grid has \AllCells{} graded cells (ECL and the exposed datasets, without ETTh1 and Solar;
+\supptab{S5}, \suppfig{S2}). In it, cluster SCCP was narrower than flat CP in \NarrowerCells{} cells
+and covered less in \CovLowerCells{}. On ECL $H=336$, the width changed by \rel{\PrimaryWidthRel}
+while coverage changed by $\PrimaryCovDeltaPp$ percentage points (from \PrimaryCovFlat{} to
+\PrimaryCovCluster{}). Coverage in bins of the state norm showed no consistent gain in the worst bin.
+Cluster SCCP had a smaller coverage gap in \BinGapSmallerCells/\AllCells{} cells and a smaller
+maximum deviation in \MaxDevLowerCells/\AllCells{}. The largest shortfall was on ECL $H=96$, at
+\EclWorstBinCov{} against \EclWorstBinFlat{} for flat CP, in a sparse bin of \EclWorstBinN{} origins
+per seed. These runs used \FallbackClustersTotal{} cluster fallbacks. Only \CovCellsInBand{} of
+\CovCellsGraded{} cells had a 95\% coverage CI inside $[0.87,0.93]$ (\CovBandCells{}; range
+\CovMinCluster{}--\CovMaxCluster{}), so we make no claim of unconditional coverage.
 
-Scalar state-scaled CP failed across the grid (\supptab{S6}), raising mean Winkler score by
-\rel{\ScaledRelMean} and beating flat CP in only \ScaledCellsBetter/\CovCellsGraded{} cells. An
-exploratory variance decomposition on development dataset ETTh1 ($H=336$, four cuts, three seeds; no
-claim) clarifies why: window means carried just \DiagPerSampleShare\% of residual variance compared
-with \DiagPerCellShare\% for cell means. That gap matches scalar scaling's failure
-(\rel{\DiagScalarRel}, \DiagScalarWon{} splits) against per-cell scaling (\rel{\DiagPerCellRel}; ETTh1
-cluster SCCP ranged \rel{\DevRelBest} to \rel{\DevRelWorst}).
+Scalar state-scaled CP did not beat flat CP across the grid (\supptab{S6}). It raised the mean Winkler
+score by \rel{\ScaledRelMean} and scored lower than flat CP in only \ScaledCellsBetter/\CovCellsGraded{}
+cells. An exploratory variance decomposition on the development dataset ETTh1 ($H=336$, four cuts,
+three seeds; no claim) suggests a reason. Window means carried only \DiagPerSampleShare\% of the
+residual variance, against \DiagPerCellShare\% for cell means. This gap fits the failure of scalar
+scaling (\rel{\DiagScalarRel}, better on \DiagScalarWon{} splits) and the gain of per-cell scaling
+(\rel{\DiagPerCellRel}). On ETTh1, cluster SCCP ranged from \rel{\DevRelBest} to \rel{\DevRelWorst}.
 
 % ---------------------------------------------------------------------------

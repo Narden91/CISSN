@@ -780,13 +780,13 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--cluster-results",
         type=Path,
-        default=Path("results/cluster_complete_20261116_161806/paper_cluster"),
+        default=Path("results/paper_cluster_20261128_fixed"),
         help="Cluster follow-up results directory (relative to root or absolute).",
     )
     parser.add_argument(
         "--strengthening-results",
         type=Path,
-        default=Path("results/paper_strengthening_v2"),
+        default=Path("results/paper_strengthening_v3"),
         help="Exposed follow-up results directory (relative to root or absolute).",
     )
     parser.add_argument(
