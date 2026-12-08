@@ -1,24 +1,20 @@
-\section{Additional follow-up diagnostics, strong-forecaster summaries, and ACI}
+\section{Calendar diagnostics, paired forecasters, and adaptive conformal inference}
 \label{app:followup}
 
-This section provides calibration-only calendar diagnostics (including origin-mean, first-step
-$h=1$, step-averaged residual-regime NMI, and within-arc adjusted mutual information), group
-counts, additional paired comparisons, strong-forecaster summaries on ECL and Solar, the full
-clipped-vs-unclipped ACI grid, and test-origin cluster--phase distributions supporting
-\mainsec{5.2}--\mainsec{5.4}; every follow-up test split was already evaluated in Stage~1 or the
-no-RevIN grid, so all entries are descriptive. Complete multi-$\alpha$ tables ($\alpha\in\{0.05,0.10,0.20\}$), absolute-unit paired
-intervals, per-horizon-step coverage quantiles, and seven additional diagnostic figure sheets
-appear in \cref{sec:supp_alpha}--\cref{sec:supp_figures}.
+These tables extend \mainsec{5.2}--\mainsec{5.4} with calendar diagnostics, calibration group
+counts, paired forecaster results, and adaptive conformal inference (ACI) with and without
+clipping. The comparisons reuse evaluated test splits and are descriptive.
 
 \begin{table}[!htbp]
 \centering
-\caption{Calibration-only calendar diagnostics, cluster--phase and cluster--residual NMI
-(origin-mean Orig.\ R-NMI, first-step $h=1$ R-NMI, step-averaged Step R-NMI, and within-arc
-adjusted mutual information Cond.\ AMI; `--' on ECL where raw caches remain on the HPC cluster),
-per-origin gain correlation $\operatorname{corr}(\text{State}-\text{Flat},\text{Phase}-\text{Flat})$,
-and Flat scaled multiplier range $\rho$ ($\alpha=0.1$, 3-seed mean). Top: ECL and Solar; bottom:
-exposed datasets. Eq.-arc, K-means, and Level-rank report second-half between-phase variance
-explained by five groups fitted on the first calibration half (against random-group Chance).}
+\caption{Calendar diagnostics at $\alpha=0.1$. Prof.\ $r$, explained variance, and the
+Flat scaled multiplier range $\rho$ use calibration data. Eq.-arc, K-means, and Level-rank
+report second-half between-phase variance explained by five groups fitted on the first half.
+Chance uses random groups. Phase NMI and the residual associations use test origins.
+R-NMI uses origin-mean, first-step ($h=1$), or step-averaged residuals.
+Cond.\ AMI denotes within-arc adjusted mutual information.
+Gain $r$ averages the per-fit Pearson correlations between the two per-origin score
+differences, State minus Flat paired and Phase minus Flat paired. A dash marks an unavailable estimate.}
 \label{tab:supp_calendar}
 \scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_calendar}}
@@ -30,8 +26,8 @@ explained by five groups fitted on the first calibration half (against random-gr
 \begin{table}[!htbp]
 \centering
 \caption{Calibration window counts (Paired $\mathcal{D}_{\mathrm{q}}$ and Full $N_{\mathrm{cal}}$),
-Phase bin counts, and seed range of crossed Phase+State groups triggering fallbacks at $\alpha=0.1$.
-Top: ECL and Solar; bottom: exposed datasets.}
+Phase bin counts, and the range across fits of crossed Phase+State groups that used
+a fallback quantile at $\alpha=0.1$.}
 \label{tab:supp_counts}
 \scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_counts}}
@@ -44,9 +40,8 @@ Top: ECL and Solar; bottom: exposed datasets.}
 \centering
 \caption{Further paired differences at $\alpha=0.1$ (cluster SCCP minus Flat full, minus
 delayed-feedback ACI, and nested Coarse phase+State minus Coarse phase), expressed as percentages of each
-comparator's mean Winkler score (95\% moving-block CIs; descriptive). ACI is clipped
-($\alpha_t\in[0,1]$) on Solar and exposed datasets and unclipped on ECL. Top: ECL and Solar; bottom:
-exposed datasets.}
+comparator's mean Winkler score (95\% moving-block CIs). ACI clips
+$\alpha_t$ on Solar, ETTh2, Weather, and Exchange. ECL uses the update without clipping.}
 \label{tab:supp_rel_other}
 \scriptsize
 \resizebox{\linewidth}{!}{\input{tables/tab_cluster_relative_other}}
@@ -57,9 +52,9 @@ exposed datasets.}
 
 \begin{table}[!htbp]
 \centering
-\caption{Strong-forecaster residuals on homogeneous NVIDIA~H100 ECL (stride 23) and Solar (stride
-25) origins ($\alpha=0.1$, 3-seed mean; descriptive). Frozen DLinear and PatchTST-lite residuals
-are paired with same-seed CISSN cluster labels.}
+\caption{Matched comparisons on ECL (stride 23) and Solar (stride 25) using NVIDIA~H100 fits
+($\alpha=0.1$, mean over three fits). Each DLinear or PatchTST-lite residual series uses
+the corresponding CISSN cluster labels.}
 \label{tab:supp_strong}
 \scriptsize
 \renewcommand{\arraystretch}{0.88}
@@ -68,13 +63,13 @@ are paired with same-seed CISSN cluster labels.}
 
 \begin{table}[!htbp]
 \centering
-\caption{Clipped, exact-index delayed-feedback ACI ($\eta=0.005$, $\alpha_t\in[0,1]$) against
-flat CP on identical CISSN residuals, shown alongside historical unclipped relative Winkler changes
-(descriptive; test splits already evaluated in Stage~1 or the no-RevIN grid). Capped is the percentage of origin--cell pairs where
-$\alpha_{t,h,c}$ required more than the largest calibration residual. $^\dagger$Historical
-unclipped cluster run (raw ECL caches reside on a remote server; $\max\alpha_t\le 0.21$ rules out
-$\alpha_t>0.5$ rank bias, but not lower-end drift $\alpha_t\le 0$, as reflected by the $2\%$ capped
-share; stride-23 ECL $H=336$ capped $1.80\%$--$1.88\%$). $^\ast$Fewer than ten bootstrap blocks.}
+\caption{Delayed-feedback ACI ($\eta=0.005$) versus Flat paired on shared CISSN residuals.
+The reported relative difference and CI use the clipped update, except for ECL.
+Capped is the percentage of origin--cell pairs whose requested rank exceeded the number
+of calibration residuals. $^\dagger$ECL uses unclipped updates, with
+$\max\alpha_t\le 0.21$. At $H=336$, capping occurred in 2\%
+of origin--cell pairs at stride 24 and in 1.80\%--1.88\% at stride 23.
+$^\ast$Fewer than ten bootstrap blocks.}
 \label{tab:aci}
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_aci}}

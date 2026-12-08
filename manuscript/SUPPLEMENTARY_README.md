@@ -1,4 +1,4 @@
-# Supplementary Material: Beating Flat Conformal Prediction Is Not Enough: Matched Calendar Controls for State-Conditional Conformal Intervals
+# Supplementary Material for Matched Calendar Controls for State-Conditional Conformal Prediction in Periodic Time Series
 
 This anonymised archive accompanies the regular-length manuscript submitted to Transactions on Machine Learning Research (TMLR). Main content (Sections 1--7 and References) and supplementary materials are strictly separated: this archive contains the unified standalone supplementary PDF (`supplementary_material.pdf`, Sections S1--S10), full source code, dated prespecifications, stored experiment configurations and summary outputs, and the scripts required to regenerate every reported number, table, and figure offline.
 
@@ -103,10 +103,10 @@ pytest -q
 
 - **Section S1:** Full CISSN architecture, disentanglement loss, hybrid specification, and distribution-free proof of Proposition 1 (including the convex subdifferential coverage-slope and finite-sample granularity derivations).
 - **Section S2:** Point-forecast accuracy under RevIN (`Table S1`), prespecified ECL hybrid test (`Table S2`), and descriptive Solar baseline supplement (`Table S3`).
-- **Section S3:** Complete exposed-dataset and per-cell secondary interval tables (`Tables S4--S6`), Phase 6 block-length and ratio-of-means sensitivity (`Table S7`), and historical diagnostic figures (`Figures S1--S3`).
+- **Section S3:** Interval results by dataset and horizon (`Tables S4--S6`), bootstrap sensitivity (`Table S7`), and interval diagnostics (`Figures S1--S3`).
 - **Section S4:** Calibration-only calendar, NMI, and gain-correlation diagnostics (`Table S8`), calibration counts (`Table S9`), additional paired differences (`Table S10`), strong-forecaster ECL and Solar summary (`Table S11`), full clipped-vs-unclipped ACI grid (`Table S12`), and test cluster-phase composition (`Figure S4`).
 - **Section S5:** Component ablations without RevIN (`Table S13`) and DeepState-lite (`Table S14`).
-- **Section S6:** Protocol deviations, validation selection thresholds, reproducibility checks, and run provenance (`Table S15`).
+- **Section S6:** Test-set reuse, validation choices, reproducibility checks, and training devices (`Table S15`). The matched ECL and Solar comparisons use H100 fits. The additional Solar comparison uses separate RTX 5080 fits.
 - **Section S7:** Complete follow-up metrics across all nine calibrators at $\alpha \in \{0.05, 0.10, 0.20\}$.
 - **Section S8:** Paired differences in absolute units and additional nested/ratio-of-means CIs.
 - **Section S9:** Per-horizon-step empirical coverage quantiles (minimum, 5th percentile, median).

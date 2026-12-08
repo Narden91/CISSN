@@ -1,15 +1,14 @@
-\section{Secondary interval results, bootstrap sensitivity, and historical figures}
+\section{Interval results and bootstrap sensitivity}
 \label{app:secondary}
 
-This section provides the complete per-cell tables and historical diagnostic figures underlying
-\mainsec{5.1} (\cref{tab:exposed,tab:trade,tab:mechanisms,fig:forest,fig:trade}) together with the
-block-length and ratio-of-means sensitivity analysis for the confirmatory outcomes of
-\mainsec{5.1} (\cref{tab:phase6_sensitivity,fig:origin_difference}).
+The dataset--horizon results in \cref{tab:exposed,tab:trade,tab:mechanisms,fig:forest,fig:trade}
+extend the state-versus-flat comparisons in \mainsec{5.1}. \Cref{tab:phase6_sensitivity,fig:origin_difference}
+show how the ECL and Solar results vary with the bootstrap specification and across the test period.
 
 \begin{table}[!htbp]
 \centering
-\caption{Relative Winkler change of cluster SCCP against flat CP on the exposed datasets
-(95\% moving-block CI; descriptive, test splits inspected in the no-RevIN grid).
+\caption{Relative Winkler change of cluster SCCP against Flat paired on ETTh2, Weather,
+and Exchange (95\% moving-block CIs). The comparisons reuse evaluated test splits.
 $^\ast$Fewer than ten bootstrap blocks.}
 \label{tab:exposed}
 \footnotesize
@@ -21,7 +20,7 @@ $^\ast$Fewer than ten bootstrap blocks.}
 \caption{Width, marginal coverage, and state-norm bin coverage of cluster SCCP against flat CP
 per cell. $\Delta$ cov.\ is cluster SCCP minus flat CP coverage; Bin gap is worst-bin coverage
 minus the method's own marginal coverage; Max dev.\ is the largest absolute bin deviation from
-nominal $0.90$. $^\S$Development dataset, no claim.}
+nominal $0.90$. $^\S$ETTh1 results informed model selection.}
 \label{tab:trade}
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_trade}}
@@ -32,8 +31,8 @@ nominal $0.90$. $^\S$Development dataset, no claim.}
 \caption{Winkler score, marginal coverage (Cov., with 95\% block-bootstrap CI for cluster SCCP),
 worst state-norm bin coverage, and forecast-to-target variance ratio (VR) of the three split
 calibrators per cell (mean over three seeds; scalar geometry for state-scaled CP). Solar is
-reported in \maintab{3}. $^\ast$Fewer than ten bootstrap blocks. $^\S$Development dataset, no
-claim.}
+reported in \maintab{2}. $^\ast$Fewer than ten bootstrap blocks.
+$^\S$ETTh1 results informed model selection.}
 \label{tab:mechanisms}
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_mechanisms}}
@@ -43,9 +42,9 @@ claim.}
 \centering
 \includegraphics[width=0.92\linewidth]{figures/forest_winkler.pdf}
 \caption{Relative Winkler change of cluster SCCP against flat CP (95\% moving-block CIs) across
-ECL (shaded, confirmatory) and exposed datasets. Hollow markers indicate fewer than ten bootstrap
-blocks; dashed line marks the $-1\%$ margin. Solar (\rel{\SolarOneRel}) is omitted to preserve
-axis legibility.}
+ECL, ETTh2, Weather, and Exchange. Hollow markers indicate fewer than ten bootstrap
+blocks. The dashed line marks the $-1\%$ margin. The Solar difference
+(\rel{\SolarOneRel}) is reported in \maintab{2}.}
 \label{fig:forest}
 \end{figure}
 
@@ -53,7 +52,7 @@ axis legibility.}
 \centering
 \includegraphics[width=3.2in]{figures/coverage_width_trade.pdf}
 \caption{Mean width change versus marginal coverage change for cluster SCCP against flat CP
-across the \AllCells{} historical graded cells (excluding ETTh1 and Solar).}
+across the \AllCells{} settings on ECL, ETTh2, Weather, and Exchange.}
 \label{fig:trade}
 \end{figure}
 
@@ -62,8 +61,9 @@ across the \AllCells{} historical graded cells (excluding ETTh1 and Solar).}
 The prespecified confirmatory estimator (\mainsec{4.2}) divides each bootstrap mean paired
 difference by the fixed observed flat CP mean score at block multiplier $m=1$. To check
 sensitivity to temporal block length and denominator uncertainty, \cref{tab:phase6_sensitivity}
-reports 95\% moving-block intervals across multipliers $m\in\{1,2,4\}$ for both the
-fixed-denominator estimator and a ratio-of-means estimator that resamples numerator and
+reports 95\% moving-block intervals with blocks of $\lceil mH/\text{stride}\rceil$ origins
+and $m\in\{1,2,4\}$. It gives results for both the fixed-denominator estimator and
+a ratio-of-means estimator that resamples numerator and
 denominator jointly (5000 resamples, seed 0). Every upper bound stays below zero across all
 nine rows: at $m=4$, ECL primary (\rel{\PhaseSixEclPrimaryRel}, \PhaseSixEclPrimaryMFourBlocks{}
 blocks) spans \rel{\PhaseSixEclPrimaryMFourLo} to \rel{\PhaseSixEclPrimaryMFourHi} (fixed

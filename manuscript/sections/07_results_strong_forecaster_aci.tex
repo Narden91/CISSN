@@ -1,58 +1,34 @@
-\subsection{Adaptive conformal inference and strong-forecaster pairing}
-\label{sec:aci}
+\subsection{Point accuracy and calibration across forecasters}
 \label{sec:strong_forecaster}
-\textbf{Clipped delayed-feedback ACI (\supptab{S12}).} Across all \AciCells{} graded cells (13 exposed,
-2 ECL, and 2 Solar), delayed-feedback ACI ($\eta=0.005$, exact order-statistic indexing) beat flat CP in
-\AciCellsBetter/\AciCells{} cells. Solar and exposed runs clipped $\alpha_t\in[0,1]$, whereas ECL used
-the historical unclipped cluster run because raw ECL caches sit remotely. On ECL $H=336$, unclipped ACI
-changed flat CP by \rel{\AciEclRel} at stride 24 (coverage \AciEclCovFlat{} to \AciEclCovAci{}) and
-\rel{\ClusterEclLongAciRelFlat} at stride 23 (State \rel{\ClusterEclLongVsAciRel} higher; the stride gap
-remains unexamined without raw caches). With $\le 220$ delayed updates (origins minus delay;
-\SecOneOrigins{} origins at stride 24, \ClusterEclShortOrigins{} at stride 23 for $H=96$), $\alpha_t$ cannot exceed $0.21$,
-avoiding $\alpha_t>0.5$ rank bias. Lower-end drift can still occur: reaching $\alpha_t\le 0$ requires
-only 23 consecutive misses (or 20 excess misses above the 10\% nominal rate). On stride-23 ECL $H=336$,
-$1.80\%$--$1.88\%$ of origin--cell pairs across the three forecasters ($1.84\%$--$1.88\%$ for CISSN;
-$2\%$ rounded at stride 24) reached the max-residual cap.
+Across \PointCells{} evaluated settings on ECL, ETTh2, Weather, and Exchange, CISSN
+had higher mean squared error than DLinear in \CissnTrailsDlinearCells{} of the
+\CissnDlinearCells{} settings with paired forecasts. It achieved the lowest error
+among the compared forecasters in \CissnBestCells{} of \PointCells{} settings
+(\supptab{S1}). On ECL with stride 23, CISSN had higher MSE than both DLinear and
+PatchTST-lite at both horizons. On Solar, CISSN had lower MSE than DLinear at both
+horizons, and PatchTST-lite had the lowest MSE (\cref{tab:strong_paired}). On ECL,
+a five-state correction without RevIN increased the MSE of fixed DLinear by
+\rel{\HybridMeanRatio} and improved \HybridSeedsBetter{} of three fits (\suppsec{S2}).
 
-On Solar $H=336$, clipped ACI matched unclipped ACI (both \rel{\AciSolarRel} vs.\ flat,
-$\alpha_t\le\AciClippedSolarLongLevelMax{}$, $\AciClippedSolarLongLowPct{}\%$ clipped low). On long
-stride-1 streams, clipping removed severe width inflation from negative drift. Across Weather horizons
-($H=96$ to $720$), relative Winkler changes dropped from
-\rel{\AciUnclippedWeatherShortRel}--\rel{\AciUnclippedWeatherSevenRel} (width up to
-\rel{\AciUnclippedWeatherWidthMax}) to \rel{\AciWeatherMin}--\rel{\AciWeatherMax}; the lower clip acted
-on $\AciClippedWeatherLongLowPct{}\%$ of $H=336$ updates, and the remaining $H=720$ under-coverage
-(\AciClippedWeatherSevenCov{}) suggests feedback delay. On ETTh2 $H=336$, ACI moved from
-\rel{\AciUnclippedEttTwoLongRel} to \rel{\AciClippedEttTwoLongRel} (clipped Exchange:
-\rel{\AciExchangeMin} to \rel{\AciExchangeMax}; clipped ETTh2: \rel{\AciEttTwoMin} to
-\rel{\AciEttTwoMax}). Because ACI uses an untuned step size $\eta$ and observes test errors sequentially,
-it remains strictly descriptive.
-
-\textbf{Strong-forecaster residuals (\cref{tab:controls,tab:strong_paired}, \supptab{S11}).} In the
-\PointCells{} historical graded cells (excluding Solar), CISSN trailed DLinear in MSE on
-\CissnTrailsDlinearCells/\CissnDlinearCells{} cells (\CissnBestCells/\PointCells{} best;
-\EclCissnOverDlinearLong$\times$ DLinear and \EclCissnOverPatchtstLong$\times$ PatchTST-lite on
-historical ECL $H=336$). On Solar (\cref{tab:strong_paired}), CISSN had lower MSE than DLinear at both
-horizons while still trailing PatchTST-lite. An auxiliary no-RevIN hybrid atop frozen DLinear beat its
-base on \HybridSeedsBetter/3 ECL seeds (\rel{\HybridMeanRatio} MSE; \suppsec{S2}).
-
-Pairing frozen H100-GPU DLinear and PatchTST-lite residuals with same-seed CISSN states (36 same-GPU runs
-including CISSN) preserved the calendar-over-state ordering across ECL and Solar for $H\in\{96,336\}$.
-Across all eight strong-forecaster cells, all 16 Phase and Coarse-phase 95\% CIs lay strictly above zero
-(Outcome~\ClusterSolarLongPatchtstOutcome{}). On Solar PatchTST-lite ($\alpha=0.1$), Phase improved all
-three interval metrics over Flat paired: coverage rose from
-\ClusterSolarShortPatchtstFlatPairedCov{} to \ClusterSolarShortPatchtstPhaseCov{} ($H=96$) and from
-\ClusterSolarLongPatchtstFlatPairedCov{} to \ClusterSolarLongPatchtstPhaseCov{} ($H=336$), mean width
-changed by \rel{\ClusterSolarShortPatchtstPhaseWidthRelFlat} and
-\rel{\ClusterSolarLongPatchtstPhaseWidthRelFlat}, and Winkler changed by
-\rel{\ClusterSolarShortPatchtstPhaseRelFlat} and \rel{\ClusterSolarLongPatchtstPhaseRelFlat}. These runs
-reuse CISSN's fixed state rather than native PatchTST or DLinear representations. A separate RTX~5080
-Solar supplement (\SolarBaselineRuns{} unpaired runs; \supptab{S3}) stays unpooled.
+The calendar comparison persisted when we applied the same CISSN cluster assignments
+to DLinear and PatchTST-lite residuals. Across eight settings on ECL and Solar,
+both Phase and Coarse phase scored below cluster SCCP, with all 16 paired CIs above
+zero for the difference between cluster SCCP and the calendar control
+(\cref{tab:controls}). On Solar with PatchTST-lite, Phase changed the score relative
+to Flat paired by \rel{\ClusterSolarShortPatchtstPhaseRelFlat} at $H=96$ and
+\rel{\ClusterSolarLongPatchtstPhaseRelFlat} at $H=336$. Coverage rose from
+\ClusterSolarShortPatchtstFlatPairedCov{} to \ClusterSolarShortPatchtstPhaseCov{}
+and from \ClusterSolarLongPatchtstFlatPairedCov{} to \ClusterSolarLongPatchtstPhaseCov{},
+respectively. Mean width changed by \rel{\ClusterSolarShortPatchtstPhaseWidthRelFlat}
+and \rel{\ClusterSolarLongPatchtstPhaseWidthRelFlat}. These comparisons evaluate
+the CISSN state on residuals from other forecasters.
 
 \begin{table}[t]
 \centering
-\caption{Paired strong-forecaster and CISSN comparison on same-GPU H100 ECL (stride 23) and Solar
-(stride 25) runs ($\alpha=0.1$, 3-seed mean; descriptive). Columns report Winkler score (coverage in
-parentheses; Phase also shows mean width) and Phase $\Delta\%$ vs.\ Flat paired.}
+\caption{Point error and interval scores for CISSN, DLinear, and PatchTST-lite
+on ECL (stride 23) and Solar (stride 25), averaged across three fits at $\alpha=0.1$.
+Interval columns give Winkler score and coverage. The Phase column also gives mean
+width, and Phase $\Delta\%$ is relative to Flat paired.}
 \label{tab:strong_paired}
 \footnotesize
 \renewcommand{\arraystretch}{0.79}
@@ -60,4 +36,25 @@ parentheses; Phase also shows mean width) and Phase $\Delta\%$ vs.\ Flat paired.
 \resizebox{\linewidth}{!}{\input{tables/tab_strong_paired}}
 \end{table}
 
-% ---------------------------------------------------------------------------
+\subsection{Delayed-feedback adaptive conformal inference}
+\label{sec:aci}
+Delayed-feedback ACI with step size $\eta=0.005$ reduced the mean Winkler score
+relative to Flat paired in \AciCellsBetter{} of \AciCells{} settings. The ECL comparison
+used the update without clipping $\alpha_t$. When the requested quantile rank exceeded
+the calibration sample size, the half-width was the largest calibration residual.
+On ECL at $H=336$, ACI changed the score by
+\rel{\AciEclRel} at stride 24 and \rel{\ClusterEclLongAciRelFlat} at stride 23.
+At stride 24, coverage changed from \AciEclCovFlat{} to \AciEclCovAci{}.
+At stride 23, the width reached the largest calibration residual in $1.80\%$--$1.88\%$
+of origin--cell pairs across the three forecasters (\supptab{S12}).
+
+On Solar at $H=336$, clipping $\alpha_t$ left the relative score change at
+\rel{\AciSolarRel}. Clipping had a larger effect on the longer stride-one
+test sequences. Across Weather horizons, clipping changed the range of
+relative scores from \rel{\AciUnclippedWeatherShortRel}--\rel{\AciUnclippedWeatherSevenRel}
+to \rel{\AciWeatherMin}--\rel{\AciWeatherMax}. The lower clip applied to
+\AciClippedWeatherLongLowPct{}\% of updates at $H=336$. At $H=720$, coverage was
+\AciClippedWeatherSevenCov{}. On ETTh2 at $H=336$, clipping changed the score relative
+to Flat paired from \rel{\AciUnclippedEttTwoLongRel} to \rel{\AciClippedEttTwoLongRel}.
+The ACI comparison is descriptive and uses a common step size with sequential
+access to observed test outcomes.

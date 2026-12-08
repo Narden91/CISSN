@@ -1,9 +1,8 @@
-\section{Hybrid model, point accuracy, and Solar baseline supplement}
+\section{Point accuracy, hybrid model, and additional Solar baselines}
 \label{sec:point}
-Point-forecast accuracy is separate from interval calibration: an advantage on one metric does
-not imply an advantage on the other. \Cref{tab:point} reports test MSE (mean and standard
-deviation over three seeds) across the historical grid under RevIN. CISSN achieved the lowest
-MSE in \CissnBestCells{} of the \PointCells{} graded cells with comparators and trailed DLinear
+\Cref{tab:point} extends the point-forecast comparisons in \mainsec{5.3}. It reports test
+MSE with RevIN, as a mean and standard deviation across three fits. CISSN achieved the lowest
+MSE in \CissnBestCells{} of the \PointCells{} settings with comparators and trailed DLinear
 in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} (median ratio \CissnOverDlinearMedian,
 range \CissnOverDlinearMin--\CissnOverDlinearMax), beating DLinear only on \CissnBeatsDlinearCells{}
 Weather horizons where PatchTST-lite was best. On ECL daily origins, CISSN had higher MSE than
@@ -25,9 +24,9 @@ descriptively). The targets required rank \RankTrueCentered{}, near the ceiling 
 
 \begin{table}[!htbp]
 \centering
-\caption{Historical test MSE, mean (standard deviation) over three seeds under RevIN. Bold:
-lowest mean in each row. $^\dagger$Shares the CISSN backbone. $^\S$Development dataset, no
-claim.}
+\caption{Test MSE with RevIN. Entries are means with standard deviations over three fits.
+Bold marks the lowest mean in a row. $^\dagger$Shares the CISSN backbone.
+$^\S$ETTh1 results informed model selection.}
 \label{tab:point}
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_point}}
@@ -52,15 +51,16 @@ difference.}
 \resizebox{\linewidth}{!}{\input{tables/tab_hybrid}}
 \end{table}
 
-\Cref{tab:solar_baselines} collects the descriptive Solar baseline supplement summarised in
-\mainsec{5.4}. Intervals come from each forecaster's stored full-calibration arrays at $\alpha=0.1$
-without CISSN state conditioning and cannot be compared directly with paired flat CP.
+\Cref{tab:solar_baselines} gives an additional Solar comparison on an RTX~5080 Laptop GPU.
+Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning.
+The matched H100 comparisons in \mainsec{5.3} use a separate set of fits and a shared
+conditioning design.
 
 \begin{table}[!htbp]
 \centering
-\caption{Descriptive Solar baseline supplement: means over \SolarBaselineSeeds{} seeds (sample
-SD in parentheses for MSE), trained on an RTX~5080 Laptop GPU under RevIN. Intervals use each
-forecaster's stored full-calibration split at $\alpha=0.1$ (nominal cellwise coverage
+\caption{Additional Solar baselines fitted with RevIN on an RTX~5080 Laptop GPU.
+Means are over \SolarBaselineSeeds{} fits, with sample MSE standard deviations in parentheses.
+Intervals use the full calibration set at $\alpha=0.1$ (nominal cellwise coverage
 \SolarBaselineNominalCoverage). Errors, width, and Winkler score use per-channel
 training-standardised units; seed SD is not a confidence interval.}
 \label{tab:solar_baselines}

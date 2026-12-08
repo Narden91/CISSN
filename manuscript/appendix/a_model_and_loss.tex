@@ -13,9 +13,11 @@ s_k = \tilde s_k + \kappa \tanh\bigl(f([\tilde s_k; u_k])\bigr),
 \end{equation}
 where $b_{\mathrm{in}}\in\mathbb{R}^5$ is the innovation bias, $f$ is a two-layer width-64 GELU
 perceptron with spectral normalisation and no dropout,
-and $\kappa$ is a learned positive scale initialised at $\operatorname{softplus}(-4.6)\approx 0.01$
-(as GELU has Lipschitz constant $L_G\approx 1.13$, the nonlinear update's Lipschitz factor with
-respect to $\tilde s_k$ is bounded by $1+L_G\kappa$). The transition matrix is block-diagonal,
+and $\kappa$ is a learned positive scale initialised at $\operatorname{softplus}(-4.6)\approx 0.01$.
+With $u_k$ fixed, the update is Lipschitz in $\tilde s_k$ with upper bound
+$1+\kappa L_G\|W_2\|_2\|W_1\|_2$, where $L_G\approx 1.13$ is the GELU Lipschitz constant
+and $W_1,W_2$ are the two weight matrices in $f$. The bound reduces to $1+\kappa L_G$
+when both operator norms are at most one. The transition matrix is block-diagonal,
 \begin{equation}
 A=\operatorname{blkdiag}\bigl(a_L,\;a_T,\;\gamma_{\mathrm{rot}} R(-\omega),\;a_R\bigr),
 \qquad R(\omega)=\begin{pmatrix}\cos\omega & -\sin\omega\\ \sin\omega & \cos\omega\end{pmatrix},
@@ -135,11 +137,11 @@ chain rule across all $H D$ cells gives
 = \frac{2}{\alpha H D}\sum_{h=1}^H \sum_{d=1}^D q_{h,d}
 \bigl(\Pr_{\mathrm{test}}(R_{h,d} \le \rho\,q_{h,d}) - (1-\alpha)\bigr).
 \]
-Notice that each cell enters weighted by its own half-width $q_{h,d}$ (so zero-width nighttime cells
-drop out). Whenever this width-weighted sum is negative at $\rho=1$ (as expected under widespread
-under-coverage across active cells, consistent with Solar's unweighted marginal coverage
-\SolarCovFlat{} vs.\ $0.90$), convexity implies $\partial_-\bar S_\alpha(1)\le\partial_+\bar S_\alpha(1)<0$,
-so uniform narrowing ($\rho < 1$) raises the test Winkler score rather than lowering it.
+Each cell enters the sum with weight $q_{h,d}$, and zero-width cells contribute zero.
+If the sum is negative at $\rho=1$, convexity implies
+$\partial_-\bar S_\alpha(1)\le\partial_+\bar S_\alpha(1)<0$, so uniform narrowing
+($\rho<1$) raises the expected test Winkler score. Unweighted marginal coverage
+alone does not determine the sign of the sum.
 
 \paragraph{Finite-sample cost of fine bins in split CP.}
 In a group of $n_g$ calibration windows at nominal level $\alpha$, split CP selects order
@@ -147,10 +149,11 @@ statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$ (capped at $n_g$). At $\alph
 $n_g = 24$ (matching Weather's 144-bin Phase partition, which holds 24--25 windows per slot in
 $\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$. This picks the
 $23/24 = 95.8\%$ in-sample empirical rank and gives a $23/25 = 92.0\%$ expected coverage bound under
-exchangeability. When calibration and test distributions align or already over-cover (on Weather, Flat
-paired covers \FollowupWeatherLongFlatPairedCov{}--\FollowupWeatherShortFlatPairedCov{}), this upward
-step widens intervals and raises the Winkler score. Five-group coarse partitions ($n_g \approx 700$)
-shrink the overshoot to $100(631/700 - 0.90) = 0.14\,$pp in empirical rank ($100(631/701 - 0.90) =
-0.014\,$pp exchangeable). Solar also has $n_g = 24$--$25$ per slot, yet 144-bin Phase
-still changes Winkler by \rel{\ClusterSolarLongPhaseRelFlat} because its diurnal contrast $\Delta_{\mathrm{cal}}$
-dwarfs the discrete rank step.
+exchangeability. Within a fixed calibration sample, a higher rank can only increase the
+half-width or leave it unchanged. The effect on the test score depends on the test residuals.
+With five coarse bins ($n_g\approx 700$), the rank exceeds $90\%$ by
+$100(631/700-0.90)=0.14$ percentage points in the calibration sample and
+$100(631/701-0.90)=0.014$ percentage points in the exchangeable bound. At $H=336$,
+144-bin Phase changed the score relative to Flat paired by
+\rel{\FollowupWeatherLongPhaseRelFlat} on Weather and \rel{\ClusterSolarLongPhaseRelFlat}
+on Solar. The two datasets have similar calibration counts per phase.

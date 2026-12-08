@@ -73,8 +73,8 @@ To assemble the standalone submission PDF and verified anonymous supplementary Z
 ```
 
 The TMLR style files come unchanged from the
-[official TMLR template](https://github.com/JmlrOrg/tmlr-style-file). The four added
-related-work entries were verified against their primary abstract/proceedings pages:
-[ResCP](https://arxiv.org/abs/2510.05060v3), [KOWCPI](https://arxiv.org/abs/2405.16828),
-[CT-SSF](https://proceedings.neurips.cc/paper_files/paper/2024/hash/dbfb7b1443583fc7ab87e8b1b4f48c9c-Abstract-Conference.html),
-and [RareCP](https://arxiv.org/abs/2605.08857).
+[official TMLR template](https://github.com/JmlrOrg/tmlr-style-file). All 31 bibliography entries
+are peer-reviewed publications (zero preprints), including verified conference records for
+[ResCP](https://openreview.net/forum?id=WGqibe5H3W),
+[KOWCPI](https://openreview.net/forum?id=oP7arLOWix), and
+[CT-SSF](https://proceedings.neurips.cc/paper_files/paper/2024/hash/dbfb7b1443583fc7ab87e8b1b4f48c9c-Abstract-Conference.html).

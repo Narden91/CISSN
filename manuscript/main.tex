@@ -5,21 +5,13 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
 \usepackage{xurl}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,csquotes,enumitem}
-\setlist{nosep, leftmargin=1.4em, topsep=1.5pt, partopsep=0pt}
-\setlength{\textfloatsep}{7pt plus 1.5pt minus 1.5pt}
-\setlength{\floatsep}{6pt plus 1.5pt minus 1.5pt}
-\setlength{\intextsep}{7pt plus 1.5pt minus 1.5pt}
-\setlength{\abovecaptionskip}{3pt}
-\setlength{\belowcaptionskip}{1pt}
-\raggedbottom
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
 \usepackage[capitalise,noabbrev]{cleveref}
 \graphicspath{{figures/}}
 \input{generated/numbers}
 \input{generated/strengthening_numbers}
 \input{generated/cluster_numbers}
 \input{generated/origin_numbers}
-\input{generated/solar_baseline_numbers}
 \input{generated/phase6_numbers}
 \input{generated/main_assets_numbers}
 \newtheorem{proposition}{Proposition}
@@ -28,35 +20,12 @@
 \newcommand{\supptab}[1]{Supplementary Table~#1}
 \newcommand{\suppfig}[1]{Supplementary Figure~#1}
 \newcommand{\suppeq}[1]{Supplementary Eq.~(#1)}
-\title{Beating Flat Conformal Prediction Is Not Enough: Matched Calendar Controls for State-Conditional Conformal Intervals}
+\title{Matched Calendar Controls for State-Conditional Conformal Prediction in Periodic Time Series}
 \author{Anonymous authors}
 \begin{document}
 \maketitle
 \begin{abstract}
-Split conformal prediction (CP) assigns each forecast horizon step and channel one constant interval
-width across forecast origins (flat CP). Adaptive time-series calibrators are therefore judged by
-lower Winkler interval scores (width plus miscoverage penalty) relative to flat CP. On periodic
-series, however, a learned latent state can beat flat CP simply by tracking time of day rather than
-residual volatility. We test whether Euclidean $K=5$ K-means clusters of a five-dimensional
-forecasting state add interval information beyond deterministic calendar phase. Using the
-quantile-score regret decomposition for symmetric intervals, we state exact conditions under which a
-noisy phase proxy beats flat CP yet trails exact phase, and apply a two-stage matched-control
-protocol to fixed residuals from a state-space forecaster (CISSN) trained with reversible instance
-normalisation (RevIN) over three seeds. In prespecified Stage~1 tests (horizon $H=336$, nominal
-miscoverage $\alpha=0.1$), cluster state-conditional CP (cluster SCCP) lowered flat CP Winkler on
-electricity load (ECL: \rel{\PrimaryRel}; coverage \PrimaryCovFlat{} to \PrimaryCovCluster{}) and
-Solar (\rel{\SolarOneRel}; coverage \SolarCovFlat{} to \SolarCovCluster{}, below $0.90$). In a dated
-Stage~2 follow-up on the same residuals, exact time of day (Phase,
-\rel{\ClusterSolarLongPhaseRelFlat}) and five equal time-of-day bins (Coarse phase,
-\rel{\ClusterSolarLongPhaseCoarseRelFlat}) both beat cluster SCCP on Solar. On phase-complete ECL
-origins, Coarse phase beat cluster SCCP, while full-calibration flat CP
-(\rel{\ClusterEclLongFlatFullRelFlat}) beat every conditional calibrator across a calibration-half
-shift. DLinear and PatchTST-lite residuals with same-seed CISSN states gave the same order. Coarse
-phase beat cluster SCCP in all \StableCellsCount{} post-hoc stable cells across three series
-(\StableCellsCoarseCiPos/\StableCellsCount{} 95\% CIs $>0$; shared CISSN states within ECL and Solar).
-Stage~2 reuses scored test splits and overlapping windows break exchangeability, so follow-ups are
-descriptive. For this $K=5$ RevIN state on stable daily cycles, the data do not separate the learned
-state from a calendar partition.
+An adaptive conformal interval can improve on a fixed-width interval by tracking a predictable daily error cycle. We apply the quantile-score regret identity to distinguish this gain from the value of state information beyond calendar phase. We evaluate the Conformal Interval State-Space Network (CISSN), a five-dimensional forecaster with reversible instance normalisation, and compare calibration by state clusters with calibration by exact phase and by calendar bins matched to the number of clusters. At horizon $H=336$ and nominal coverage $0.90$, state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load and \rel{\SolarOneRel} on Solar relative to flat conformal prediction. Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{} and from \SolarCovFlat{} to \SolarCovCluster{}, respectively. On the same Solar residuals, exact and coarse phase changed the score by \rel{\ClusterSolarLongPhaseRelFlat} and \rel{\ClusterSolarLongPhaseCoarseRelFlat} relative to flat conformal prediction. On electricity load sampled across all hours at $H=336$, flat conformal prediction using the full calibration set achieved the lowest score. Coarse phase scored lower than state clustering in all \StableCellsCount{} settings identified as having stable daily error profiles, including comparisons that applied CISSN states to residuals from two other forecasters. The calendar comparisons are descriptive because they reuse evaluated test splits.
 \end{abstract}
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -67,7 +36,6 @@ state from a calendar partition.
 \input{sections/07_results_strong_forecaster_aci}
 \input{sections/08_discussion}
 \input{sections/09_conclusion}
-\clearpage
 \bibliography{refs}
 \bibliographystyle{tmlr}
 \end{document}

@@ -26,21 +26,18 @@
 \newcommand{\maintab}[1]{Main Table~#1}
 \newcommand{\mainfig}[1]{Main Figure~#1}
 \newcommand{\mainprop}[1]{Main Proposition~#1}
-\title{Supplementary Material:\\Beating Flat Conformal Prediction Is Not Enough:\\Matched Calendar Controls for State-Conditional Conformal Intervals}
+\title{Supplementary Material for\\Matched Calendar Controls for State-Conditional Conformal Prediction in Periodic Time Series}
 \author{Anonymous authors}
 \begin{document}
 \maketitle
 
-This standalone supplementary document accompanies the main TMLR manuscript and consolidates all
-extended architectural specifications, full mathematical proofs, point-accuracy and secondary
-per-cell tables, bootstrap sensitivity analyses, follow-up diagnostics, protocol deviations,
-multi-$\alpha$ evaluation grids ($\alpha\in\{0.05,0.10,0.20\}$), absolute-unit paired confidence
-intervals, per-horizon coverage quantiles, and full-page diagnostic figure sheets. Every follow-up
-test split in this supplement was already evaluated in Stage~1 or the no-RevIN grid, so all follow-up
-comparisons are descriptive.
-Coverage error denotes absolute deviation from $1-\alpha$. Delayed-feedback ACI ($\eta=0.005$) uses
-max-residual capping on all datasets, clipped $\alpha_t\in[0,1]$ on Solar and exposed datasets, and
-historical unclipped $\alpha_t$ on ECL (\mainsec{5.4}).
+This supplement gives the CISSN specification, the proof of \mainprop{1}, and
+additional results for the point forecasts and prediction intervals. The calendar
+and level comparisons reuse evaluated test splits and are descriptive. Coverage
+error is the absolute deviation from $1-\alpha$. Delayed-feedback ACI
+($\eta=0.005$) caps the quantile rank at the largest available calibration rank.
+It clips $\alpha_t$ on Solar, ETTh2, Weather, and Exchange. The ECL comparison
+uses the update without clipping (\mainsec{5.4}).
 
 \begin{center}
 \footnotesize
@@ -50,12 +47,12 @@ historical unclipped $\alpha_t$ on ECL (\mainsec{5.4}).
 Section & Main link & Contents \\
 \midrule
 \cref{app:model} & \mainsec{3} & Full CISSN encoder, loss, hybrid specification, and proof of \mainprop{1} \\
-\cref{sec:point} & \mainsec{5.4} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), Solar supplement (\cref{tab:solar_baselines}) \\
-\cref{app:secondary} & \mainsec{5.1} & Secondary tables (\cref{tab:exposed}--\cref{tab:mechanisms}), Phase 6 (\cref{tab:phase6_sensitivity}), \cref{fig:forest}--\cref{fig:origin_difference} \\
+\cref{sec:point} & \mainsec{5.3} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), additional Solar baselines (\cref{tab:solar_baselines}) \\
+\cref{app:secondary} & \mainsec{5.1} & Interval results (\cref{tab:exposed}--\cref{tab:mechanisms}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), \cref{fig:forest}--\cref{fig:origin_difference} \\
 \cref{app:followup} & \mainsec{5.2}--\mainsec{5.4} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (\cref{tab:supp_calendar}--\cref{tab:aci}), \cref{fig:cluster_phase} \\
 \cref{app:ablations_root} & \mainsec{4.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
-\cref{app:provenance} & \mainsec{4.1}--\mainsec{4.3} & Protocol deviations, validation rules, reproducibility checks, and provenance (\cref{tab:provenance}) \\
-\cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Complete follow-up metrics across $\alpha\in\{0.05,0.10,0.20\}$ (ECL, Solar, exposed) \\
+\cref{app:provenance} & \mainsec{4.1}--\mainsec{4.3} & Test-set reuse, validation, and hardware (\cref{tab:provenance}) \\
+\cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Interval results at $\alpha\in\{0.05,0.10,0.20\}$ \\
 \cref{sec:supp_ci} & \mainsec{5.2}--\mainsec{5.3} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested or ratio CIs \\
 \cref{sec:supp_horizon} & \mainsec{5.2}--\mainsec{5.3} & Per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
 \cref{sec:supp_figures} & \mainsec{5.2}--\mainsec{5.3} & Seven full-page diagnostic figure sheets (\cref{fig:supp_cluster_trade}--\cref{fig:supp_followup_ci}) \\
@@ -81,7 +78,7 @@ Section & Main link & Contents \\
 \label{sec:supp_alpha}
 Tables below report cellwise marginal coverage, coverage error, mean width, Winkler score, and
 miss cost for all nine calibrators on ECL and Solar (stride 23 and stride 25) followed by the
-exposed datasets (ETTh2, Exchange, and Weather at stride 1), first at $\alpha=0.1$ and then
+ETTh2, Exchange, and Weather results (stride one), first at $\alpha=0.1$ and then
 across $\alpha\in\{0.05,0.10,0.20\}$.
 
 \begingroup\scriptsize\renewcommand{\arraystretch}{0.84}
@@ -127,7 +124,7 @@ $\alpha\in\{0.05,0.10,0.20\}$.
 \label{sec:supp_figures}
 The seven figure sheets below display coverage--width trade-offs across
 $\alpha\in\{0.05,0.10,0.20\}$, mean phase-wise Winkler differences, cluster--phase alignment on
-the exposed datasets, and absolute paired moving-block confidence intervals.
+ETTh2, Weather, and Exchange, and absolute paired moving-block confidence intervals.
 
 \begin{figure}[!htbp]
 \centering
@@ -141,7 +138,7 @@ test coverage.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_coverage_width.pdf}
-\caption{Coverage and mean width on the exposed datasets across $\alpha\in\{0.05,0.10,0.20\}$.}
+\caption{Coverage and mean width on ETTh2, Weather, and Exchange for $\alpha\in\{0.05,0.10,0.20\}$.}
 \label{fig:supp_followup_trade}
 \end{figure}
 \clearpage
@@ -158,7 +155,7 @@ Solar, shown without phase-specific confidence intervals.}
 \centering
 \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_phase_effects.pdf}
 \caption{Mean Winkler difference (cluster SCCP minus flat CP) by first-target phase on the
-exposed datasets, shown without phase-specific confidence intervals.}
+ETTh2, Weather, and Exchange, shown without phase-specific confidence intervals.}
 \label{fig:supp_followup_phase_eff}
 \end{figure}
 \clearpage
@@ -166,7 +163,7 @@ exposed datasets, shown without phase-specific confidence intervals.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_cluster_phase.pdf}
-\caption{Phase fractions within state clusters on the exposed test splits (seed 42 shown).}
+\caption{Phase fractions within state clusters on ETTh2, Weather, and Exchange (fit 42).}
 \label{fig:supp_followup_clusters}
 \end{figure}
 
@@ -183,7 +180,7 @@ intervals on ECL and Solar. Hollow markers indicate fewer than ten bootstrap blo
 \centering
 \includegraphics[width=0.85\linewidth,height=0.80\textheight,keepaspectratio]{figures/strengthening_paired_ci.pdf}
 \caption{Paired mean Winkler differences (cluster SCCP minus comparator) with 95\% moving-block
-intervals on the exposed datasets. Hollow markers indicate fewer than ten bootstrap blocks.}
+intervals on ETTh2, Weather, and Exchange. Hollow markers indicate fewer than ten bootstrap blocks.}
 \label{fig:supp_followup_ci}
 \end{figure}
 

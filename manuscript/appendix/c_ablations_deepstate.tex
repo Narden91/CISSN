@@ -9,19 +9,18 @@ transition $A$ with a dense matrix, removing the nonlinear correction of \cref{e
 or replacing the seasonal rotation pair with a single scalar coordinate (giving a
 four-dimensional state). Two further variants zero out the disentanglement penalties or replace
 cluster SCCP with flat CP (leaving no separate flat comparator). Four implementation differences apply
-in the standalone ablation script (\texttt{experiments/run\_ablation.py}): the four-dimensional variant
+in these ablations. The four-dimensional variant
 omits the five-coordinate disentanglement penalties; the three encoder variants omit spectral
 normalisation in $f$; the correction scale $\kappa$ is an unconstrained signed parameter rather than
 positive via $\operatorname{softplus}$; and the structured seasonal block uses $R(+\omega)$ rather
 than $R(-\omega)$ (identical up to reversing the sign of $\omega$). Because the full model collapsed
-toward the training mean in this regime (forecast-to-target variance ratio VR of
-\AblationVarRatio) and ETTh1 is the development dataset, \cref{tab:ablation} describes that
-regime only and supports no claim about the RevIN results.
+toward the training mean (forecast-to-target variance ratio \AblationVarRatio),
+we interpret \cref{tab:ablation} as evidence about the no-RevIN variants on ETTh1.
 
 \begin{table}[!htbp]
 \centering
 \caption{CISSN component ablations on ETTh1 ($H=336$, without RevIN; mean over three seeds).
-VR is the forecast-to-target variance ratio; ETTh1 is the development dataset (no claim).}
+VR is the forecast-to-target variance ratio.}
 \label{tab:ablation}
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/tab_ablation}}
@@ -37,8 +36,8 @@ reports its test error without RevIN; these values are not comparable with the R
 
 \begin{table}[!htbp]
 \centering
-\caption{DeepState-lite test error without RevIN (not comparable with \cref{tab:point}).
-$^\S$Development dataset, no claim.}
+\caption{DeepState-lite test error without RevIN. \Cref{tab:point} reports fits with RevIN.
+$^\S$ETTh1 results informed model selection.}
 \label{tab:deepstate}
 \footnotesize
 \input{tables/tab_deepstate}

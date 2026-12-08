@@ -1,67 +1,63 @@
 \section{Discussion}
 \label{sec:discussion}
 
-Our results answer both opening questions negatively. CISSN's $K=5$ RevIN state clusters lowered flat
-CP Winkler on ECL (\rel{\PrimaryRel}) and Solar (\rel{\SolarOneRel}), trading coverage for width
-(Solar $<0.90$). On identical residuals, state-free calendar partitions matched or beat them, so on
-stable daily cycles the data do not separate the learned state from a calendar partition.
+CISSN state clusters improved the Winkler score relative to Flat paired on ECL and
+Solar, with lower coverage. Coarse phase reproduced or improved on the score gains
+in the settings with stable daily error profiles. That pattern persisted on residuals
+from DLinear and PatchTST-lite. Since all three comparisons use CISSN states, the
+result concerns the contribution of that representation across forecasters.
 
-\textbf{Why calendar partitions win and the calibration-split effect.} \Cref{prop:winkler} explains the
-order: under strong diurnal contrast $\Delta_{\mathrm{cal}}$, a proxy $C$ beats flat CP when
-$\Delta_{P\mid C}<\Delta_{\mathrm{cal}}$, yet trails exact phase $P$ by at most $\Delta_{P\mid C}$. Solar
-favours a clock because nighttime errors vanish: Phase cut miss cost by a third vs.\ State
-(\ClusterSolarLongStateMiss{} to \ClusterSolarLongPhaseMiss{}) and over half vs.\ Flat paired, reaching
-\ClusterSolarLongPhaseAlphaZeroFiveCov{} coverage at $\alpha=0.05$ (below $0.95$ nominal).
+\paragraph{Daily variation and state information.}
+The regret decomposition explains how a phase proxy can improve on Flat paired
+(\cref{prop:winkler}). On Solar, small nighttime errors make the calendar particularly
+informative. Phase reduced miss cost relative to cluster SCCP and Flat paired at
+$H=336$. On Weather, the larger number of groups in Phase reduces the calibration
+count per group and raises the selected empirical rank. Coarse phase retained enough
+of the daily pattern to score below both Phase and cluster SCCP. Together these
+comparisons show why both calendar resolution and the number of fitted quantiles
+matter when evaluating a state partition.
 
-Without a direct ablation, we hypothesise two joint causes of phase-proxy clusters
-(\cref{fig:protocol_dag}b): RevIN strips per-window scale $\sigma_{t,d}$ ($\varepsilon=10^{-5}$) and
-restores it at denormalisation, while $\gamma_{\mathrm{rot}}R(-\omega)$ starts at frequency $2\pi/T$.
-Step-aligned NMI and gain correlations fit this hypothesis, though mean-entropy normalisation and
-$\sim 80\%$ Solar Phase+State fallbacks limit attribution. On Weather, the 144-bin Phase penalty
-(\rel{\FollowupWeatherLongPhaseRelFlat}) fits the $n_g\approx 24$ rank step (\cref{sec:theory}).
+RevIN can remove information about window scale before encoding, and CISSN's rotation
+is initialised at the dataset period. Both features could make the learned state
+more sensitive to daily shape. The association between cluster labels and phase
+is consistent with that explanation. Within coarse Solar bins, some association
+between cluster labels and errors remained. Crossed groups often used their parent
+quantiles, and the extra groups in Coarse phase+State can represent finer calendar
+variation. These diagnostics leave the respective effects of normalisation, the
+rotational prior, and finer phase resolution unresolved.
 
-On ECL, \emph{Flat full} (\rel{\ClusterEclLongFlatFullRelFlat}, width
-\rel{\ClusterEclLongFlatFullWidthRelFlat}) led every conditional method. Doubling $n$ from $1674$ to
-$3347$ shifts the quantile rank by only $0.03\,$pp. Instead, Flat scaled chose
-$\rho=\ClusterEclLongScaleRange$ on $\mathcal{D}_{\mathrm{fit}}$, showing smaller residuals in
-$\mathcal{D}_{\mathrm{fit}}$ that matched the test scale better than $\mathcal{D}_{\mathrm{q}}$.
-Pooling both halves reflects a wider calibration span across a distribution shift plus larger $n$; on ETTh2
-($\rho=1.20$), dropping the drifted first half helped. Future work should also score state-free clock
-controls on all $N_{\mathrm{cal}}$ windows alongside paired checks.
+\paragraph{Calibration sample and distribution shift.}
+On ECL, Flat full used 3347 calibration windows at $H=336$, compared with 1674 for
+Flat paired. This change moved the empirical quantile rank by only $0.03$ percentage
+points. The Flat scaled multiplier of $\ClusterEclLongScaleRange$ and the reduction
+in width with Flat full are consistent with a scale difference between calibration
+halves. On ETTh2, pooling both halves increased the score at $H=96$. The direction
+of the difference therefore depends on which calibration observations better represent
+the test period. Reporting Flat paired and Flat full makes this sensitivity visible.
 
-\textbf{Evaluation implications and minimal checklist.} Our findings concern one specific design: fixed Euclidean $K=5$ K-means on an MSE-trained 5D RevIN
-state with a $2\pi/T$ rotational block. They do not test online or retrieval calibrators such as ResCP
-\citep{neglia2026rescp}, KOWCPI \citep{lee2025kowcpi}, CT-SSF \citep{chen2024ctssf}, RareCP
-\citep{heurich2026rarecp}, or HopCPT \citep{auer2023conformal}. Still, \cref{prop:winkler} holds for any
-partition. Reproducing the same calendar ordering on DLinear and PatchTST-lite residuals suggests the
-confound is not merely from CISSN's MSE gap, even though those runs reused CISSN states
-rather than native forecaster features. ETTh2 ($H=96$, Prof.\ $r=0.30$) shows the opposite case: when the daily profile drifts, learned
-clusters beat Coarse phase (\rel{\FollowupEttTwoShortVsPhaseCoarseRel}) at lower coverage
-($\FollowupEttTwoShortVsPhaseCoarseCovPp\,$pp).
+\paragraph{Scope of the empirical evidence.}
+The matched comparisons concern Euclidean K-means on a five-dimensional RevIN state
+trained for point accuracy. At $\alpha=0.10$, the relative advantage of clusters on
+ETTh2 depended on the control and came with lower coverage than Coarse phase. The
+direction reversed at $\alpha=0.20$. An independent evaluation could test whether
+profile stability predicts the relative performance of state and calendar calibration.
+The stability threshold in this study was selected after inspection, and the
+\StableCellsCount{} settings above it come from three series with shared state fits.
+The calendar comparisons reuse evaluated test splits and their CIs are descriptive.
 
-Before claiming state-conditional gains on periodic series, run four checks on shared frozen residuals:
-(1)~report \emph{Prof.\ $r$} on calibration halves to separate stable cycles from drifting or placebo
-series without test labels; (2)~pair against \emph{exact-phase} and \emph{group-matched coarse-phase}
-controls on $\mathcal{D}_{\mathrm{q}}$; (3)~report \emph{Flat full} alongside \emph{Flat paired} to
-reveal calibration-half shifts and split cost; and (4)~decompose Winkler into coverage, width, and miss
-cost across multiple $\alpha$ levels, matching subgroup counts when crossing state and phase.
+\paragraph{Dependence and coverage.}
+The bootstrap resamples forecast origins after averaging the three fits, so its
+intervals reflect variation across origins and omit retraining variability.
+The $H=336$ flat-baseline comparisons on ECL and Solar contain about
+\PrimaryBlocks{} and \SolarBlocks{} blocks, respectively. ECL's $H=336$ interval for
+cluster SCCP versus Flat paired crossed zero at block multiplier $m=4$ when sampling
+all hours. Adjacent forecasts overlap, and there is no gap between the two calibration
+halves. The standard finite-sample exchangeability guarantee does not apply to these
+comparisons. The data support empirical coverage statements for each horizon and
+channel, with no inference about simultaneous trajectory coverage.
 
-\textbf{Limitations.} Confirmatory tests span two datasets, one horizon, and three seeds; Solar
-replaced Traffic post-ECL (2026-10-15). MBB CIs cover origin sampling over few blocks
-(\PrimaryBlocks{} ECL, \SolarBlocks{} Solar) without retraining variance; cross-GPU drift on Weather
-$H=192$ ($1.3\%$--$1.7\%$) exceeded the size of ECL's \rel{\PrimaryRel} shift. Non-circular blocks under-weight
-boundaries (relevant to ECL's final-third gain), and stride-23 ECL crossed zero at multiplier $m=4$. Stage~2
-reuses scored test splits (descriptive, unadjusted CIs); the $r=0.80$ split (between
-$\UnstableMaxProfileCorr$ and $\StableMinProfileCorr$) is post hoc; and the \StableCellsCount{} stable
-cells come from three series sharing CISSN states across forecasters. Overlapping windows block
-finite-sample coverage bounds, and omitting a $\mathcal{D}_{\mathrm{fit}}/\mathcal{D}_{\mathrm{q}}$ gap
-lets targets overlap ($\le H-1$ steps; state-scaled CP, Flat scaled) and lookbacks ($\le L-1$ steps;
-K-means centroids). No ablation separates RevIN from the $2\pi/T$ rotational prior (no non-RevIN clock
-control, unconstrained $A$, or explicit $(\mu_{t,d},\sigma_{t,d})$ input). Solar E2 lacks a Stage~2
-paired check, calendar controls were not scored on full $N_{\mathrm{cal}}$, and Solar Coarse
-phase+State ($\le 25$ subgroups) lacks a 25-bin clock. Solar phase uses a generated 10-minute index;
-Flat scaled reached grid limits on ETTh2 and Exchange $H=96$ (masked, not widened). Remote ECL caches
-preclude ECL step-aligned NMI and clipped ACI ($1.80\%$--$1.88\%$ of cells at the residual cap). Finally,
-ACI used untuned $\eta=0.005$, and PatchTST-lite and DeepState-lite are compact re-implementations.
-
-% ---------------------------------------------------------------------------
+The per-cell state-scaled calibrator on Solar lacks a matched calendar comparison.
+The calendar controls use the quantile half, so a comparison with calendar controls
+calibrated on both halves would help separate the effect of pooling from the effect of
+the conditioning signal. The ACI comparison includes the delay until all targets
+are observed and a single adaptation step size.

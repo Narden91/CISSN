@@ -1,76 +1,46 @@
 \section{Introduction}
 \label{sec:intro}
 
-Multi-step multivariate time-series forecasts require prediction intervals whose width tracks changes
-in error magnitude. Split (inductive) conformal prediction (CP)
-\citep{vovk2005algorithmic,lei2018distribution} wraps a fixed point forecaster with empirical quantiles
-of held-out absolute residuals from a calibration split. Under exchangeability (invariance of the joint
-distribution under permutations of samples), split CP guarantees marginal coverage at least $1-\alpha$,
-where $\alpha\in(0,1)$ is the target miscoverage rate. Standard cellwise split CP (\emph{flat CP})
-assigns each horizon step and channel one constant half-width across all forecast origins. Adaptive
-methods instead vary interval width with local residual scale estimates
-\citep{papadopoulos2002inductive,lei2018distribution}, discrete \emph{Mondrian} groups (calibrating a
-separate quantile within each group; \citealp{vovk2005algorithmic}), or learned latent states
-\citep{auer2023conformal,chen2024ctssf,neglia2026rescp}.
+Forecast errors can vary systematically with the time of day. A solar power forecast can have
+small errors at night and much larger errors around daylight transitions. An interval whose width
+follows that cycle can allocate uncertainty more effectively across forecast origins.
+Split conformal prediction (CP) calibrates a fixed point forecaster with empirical quantiles of
+held-out residuals \citep{vovk2005algorithmic,lei2018distribution}. Under exchangeability, it
+guarantees marginal coverage of at least $1-\alpha$ with the standard conformal rank, where
+$\alpha\in(0,1)$ is the target miscoverage rate. We use \emph{flat CP} for cellwise split CP that
+assigns each horizon step and channel a constant half-width across forecast origins.
 
-Exact distribution-free conditional coverage is impossible without further assumptions
-\citep{barber2021limits}. Adaptive time-series studies therefore measure progress by drops in the
-\emph{Winkler interval score} \citep{winkler1972decision}, a proper scoring rule combining interval
-width with a penalty proportional to $2/\alpha$ for points outside the interval, relative to flat CP.
-On strongly periodic series such as electricity load, solar power, and weather, flat CP is too weak a
-baseline. Any latent state correlated with time of day can lower the Winkler score without capturing
-residual volatility beyond the calendar clock.
+Adaptive calibration varies interval width with a local scale estimate
+\citep{papadopoulos2002inductive,lei2018distribution}, a discrete group \citep{vovk2005algorithmic},
+or a learned representation \citep{auer2023conformal,chen2024ctssf,neglia2026rescp}. The Winkler
+score evaluates the trade-off between interval width and the cost of a miss
+\citep{winkler1972decision}. On periodic series, a learned state can improve this score relative
+to flat CP simply by encoding calendar phase. To assess what the state contributes, we need a
+comparison that can use calendar phase and that calibrates the same point forecasts.
 
-We present a matched-control evaluation protocol and apply it to a compact state-space forecaster as a
-worked negative case study (\cref{fig:protocol_dag}). Two questions guide the study. First, do
-Euclidean $K=5$ K-means clusters of a five-dimensional forecasting state beat deterministic calendar
-partitions on identical residuals? Second, does that ordering hold when those states calibrate
-residuals from stronger point forecasters (DLinear and PatchTST-lite; \cref{sec:protocol})? Using the quantile-score regret
-identity \citep{gneiting2007strictly,ehm2016quantiles} for symmetric intervals (\cref{prop:winkler}), we
-formalise calendar confounding. Even when residual magnitude $R$ is conditionally independent of cluster
-$C$ given calendar phase $P$ ($R\perp C\mid P$), a noisy phase proxy $C$ beats flat CP whenever its
-approximation loss is smaller than flat CP's calendar regret, yet trails exact phase $P$.
+We study the Conformal Interval State-Space Network (CISSN), a five-dimensional recurrent
+forecaster whose transition includes a rotation initialised at the dataset period. The forecaster
+uses reversible instance normalisation (RevIN; \citealp{kim2022reversible}) to normalise each
+input window and invert the transform on the forecasts. We use Euclidean K-means with
+$K=5$ to partition the final states and fit a conformal quantile within each cluster. Do these
+state clusters improve interval scores over exact calendar phase and calendar bins matched to
+the number of clusters? Does the comparison change when the same CISSN states calibrate
+residuals from DLinear or PatchTST-lite?
 
-Empirically, we trained CISSN (Conformal Interval State-Space Network), a five-dimensional recurrent
-encoder whose transition matrix includes a periodic rotation block initialised at the dataset cycle
-$2\pi/T$. We wrapped CISSN in reversible instance normalisation (RevIN; \citealp{kim2022reversible}),
-which removes per-window mean and standard deviation before encoding and restores them to forecasts.
-All design choices were locked on validation splits before testing two untouched confirmatory
-benchmarks, Electricity Consuming Load (ECL) and Solar power production, under dated prespecifications.
-Three previously inspected benchmarks (Electricity Transformer Temperature hourly, ETTh2; Weather; and
-daily foreign exchange rates, Exchange) serve as descriptive checks only, and ETTh1 is reserved strictly
-for development.
+The quantile-score regret identity provides a population interpretation of these comparisons
+\citep{gneiting2007strictly,ehm2016quantiles}. If calendar phase captures all the information in
+the cluster label about residual magnitude, using that label can still improve on flat CP.
+The improvement occurs when the loss from approximating phase with a cluster is smaller than
+the gain from conditioning on phase. We give the decomposition for symmetric intervals,
+including residual distributions with point masses (\cref{prop:winkler}).
 
-In Stage~1 ($H=336$, $\alpha=0.1$), cluster state-conditional CP (cluster SCCP) lowered flat CP's
-Winkler score on ECL (\rel{\PrimaryRel}, \enquote{\PrimaryReading}) and Solar (\rel{\SolarOneRel},
-coverage $<0.90$). In Stage~2 on the same residuals, exact time of day (\emph{Phase}) and five equal
-time-of-day bins (\emph{Coarse phase}) beat cluster SCCP on Solar; on phase-complete ECL, Coarse phase
-beat cluster SCCP while full-calibration flat CP (\emph{Flat full}, \rel{\ClusterEclLongFlatFullRelFlat})
-led every conditional method across a calibration-half shift. DLinear and PatchTST-lite residuals gave
-the same order: Coarse phase led all \StableCellsCount{} post-hoc stable cells
-(\StableCellsCoarseCiPos/\StableCellsCount{} 95\% CIs $>0$; shared CISSN states in ECL/Solar).
-
-Our three contributions are: (1)~\emph{a matched-control protocol} (\cref{sec:method,sec:protocol})
-pairing learned states against exact-phase, coarse-phase, and full-calibration flat controls on shared
-residuals to estimate $\Delta_{P\mid C}-\Delta_{C\mid P}$; (2)~\emph{confirmatory and multi-forecaster
-evidence} (\cref{sec:results}) spanning two confirmatory tests, 36 paired runs on one H100 GPU (CISSN,
-DLinear, PatchTST-lite), and the drifting ETTh2 contrast case; and (3)~\emph{complete negative and
-diagnostic reporting} (step-aligned mutual information, failed scalar scaling, clipped adaptive conformal
-inference (ACI), point-error cost, and a failed no-RevIN hybrid in \suppsec{S2}). Only the CISSN encoder
-and hybrid are new designs; all calibrators, baselines, RevIN, scoring rules, and bootstrap estimators
-come from prior work.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.71\linewidth]{figures/fig_protocol_dag.pdf}
-\caption{Matched-control protocol and dual-cause confounding hypothesis. (a)~Chronological splits into
-training, conditioning ($\mathcal{D}_{\mathrm{fit}}$), quantile calibration ($\mathcal{D}_{\mathrm{q}}$),
-validation, and test sets. Every split calibrator scores shared residuals $r_t$ from one fixed
-forecaster, separating interval conditioning from point accuracy. (b)~Hypothesised dual cause (not
-ablated directly): RevIN strips per-window scale $\sigma_{t,d}$ ($\varepsilon=10^{-5}$) before encoding
-and restores it on test residuals, while $\gamma_{\mathrm{rot}} R(-\omega)$ starts at frequency
-$2\pi/T$, pushing clusters $C$ to track phase $P$. $^\ast$Within-arc adjusted mutual information (AMI): Solar and Weather only (ECL states remote).}
-\label{fig:protocol_dag}
-\end{figure}
+We combine this decomposition with an evaluation of CISSN across six public datasets
+(\cref{sec:protocol}). The comparison includes both exact phase and a calendar partition with
+the same number of groups as the state clusters. On electricity load and Solar, state clusters reduced Winkler scores
+relative to flat CP and also reduced coverage. When we compared calibrators on the same
+residuals, calendar bins matched to the number of clusters scored lower than the clusters
+in all \StableCellsCount{} settings with stable daily error profiles. The pattern held when
+we paired CISSN states with DLinear and PatchTST-lite residuals. The comparison therefore
+addresses the value of the CISSN state separately from the point accuracy of the forecaster.
 
 % ---------------------------------------------------------------------------
