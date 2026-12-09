@@ -3,7 +3,7 @@
 
 Forecast errors can vary systematically with the time of day. A solar power forecast can have
 small errors at night and much larger errors around daylight transitions. An interval whose width
-follows that cycle can allocate uncertainty more effectively across forecast origins.
+follows that cycle can be narrow at night and wide near daylight transitions.
 Split conformal prediction (CP) calibrates a fixed point forecaster with empirical quantiles of
 held-out residuals \citep{vovk2005algorithmic,lei2018distribution}. Under exchangeability, it
 guarantees marginal coverage of at least $1-\alpha$ with the standard conformal rank, where
@@ -39,8 +39,14 @@ We combine this decomposition with an evaluation of CISSN across six public data
 the same number of groups as the state clusters. On electricity load and Solar, state clusters reduced Winkler scores
 relative to flat CP and also reduced coverage. When we compared calibrators on the same
 residuals, calendar bins matched to the number of clusters scored lower than the clusters
-in all \StableCellsCount{} settings with stable daily error profiles. The pattern held when
+in all \StableCellsCount{} settings with stable daily error profiles. These settings include those in which
 we paired CISSN states with DLinear and PatchTST-lite residuals. The comparison therefore
 addresses the value of the CISSN state separately from the point accuracy of the forecaster.
+
+Our contribution is the matched calendar-control protocol and its negative result. On these
+data, the learned state was not separated from a calendar partition with the same number of
+groups. Split CP, group-wise (Mondrian) quantiles, K-means clustering, and the regret
+identity are existing tools; we combine them into a comparison that holds the forecaster,
+the residuals, and the number of groups fixed.
 
 % ---------------------------------------------------------------------------

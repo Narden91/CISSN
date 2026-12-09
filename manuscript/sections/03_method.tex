@@ -60,14 +60,14 @@ with $n$ equal to the number of eligible calibration windows and
 $\alpha\in\{0.05,0.10,0.20\}$. When $k>n$, we cap the rank at $n$. Capping forfeits
 the standard finite-sample conformal bound even under exchangeability.
 
-\emph{Flat paired} calibrates one quantile per cell on $\mathcal{D}_{\mathrm{q}}$.
+\emph{Flat paired}, the flat CP of \cref{sec:intro}, calibrates one quantile per cell on $\mathcal{D}_{\mathrm{q}}$.
 \emph{Flat full} uses all $N_{\mathrm{cal}}$ windows.
 \emph{Flat scaled} multiplies Flat paired half-widths by $\rho\in\{0.80,0.82,\dots,1.20\}$ (ties to
 $1.00$), minimising $\mathcal{D}_{\mathrm{fit}}$ Winkler to test a global level shift without forcing
 equal coverage.
 
 \emph{Cluster state-conditional conformal prediction} (cluster SCCP, denoted \emph{State}
-in displays) standardises $s_L$ on $\mathcal{D}_{\mathrm{fit}}$ and fits Euclidean K-means.
+in displays and called state clusters in the abstract, introduction, and conclusion) standardises $s_L$ on $\mathcal{D}_{\mathrm{fit}}$ and fits Euclidean K-means.
 We start at $K=5$ and reduce $K$ until each fitted cluster has at least ten
 conditioning windows. We use this partition for all values of $\alpha$. In
 $\mathcal{D}_{\mathrm{q}}$, a cluster with fewer than $m=\max(5,\lceil 1/\alpha\rceil)$
@@ -76,7 +76,7 @@ windows uses the Flat paired quantile.
 (penalty $10^{-3}$) on $\mathcal{D}_{\mathrm{fit}}$ for $\log\sigma(s)$, flooring all residuals below the first
 percentile of positive entries and clamping $\sigma(s)\ge 10^{-3}$, then calibrates $r/\sigma(s)$ on
 $\mathcal{D}_{\mathrm{q}}$ (\emph{scalar}: one scale per window; \emph{per-cell}: one regression per
-cell, evaluated on Solar).
+cell, evaluated on Solar and in the ETTh1 development diagnostic).
 
 \emph{Phase} groups origins by the first target step's seasonal phase $p\in\{0,\dots,T-1\}$.
 The groups are hours ($T=24$), 10-minute slots ($T=144$, indexed by observation order on Solar),
@@ -87,11 +87,12 @@ Flat paired quantile. \emph{Phase+State} and
 \emph{Coarse phase+State} cross calendar bins with the fixed cluster labels. Crossed groups below
 $m$ use their parent calendar quantile.
 
-Delayed-feedback adaptive conformal inference (ACI) \citep{gibbs2021adaptive} updates each cell
+Delayed-feedback ACI \citep{gibbs2021adaptive} updates each cell
 after a prior forecast at $t_i$ resolves ($t_i+H\le t_j$). The update adds
 $\eta(\alpha-\mathbf{1}[\text{miss}_i])$ to $\alpha_t$, with $\eta=0.005$ and $\alpha_0=\alpha$.
 We clip the updated $\alpha_t$ to $[0,1]$ for the clipped variant. The ECL results use the
-unclipped variant (\supptab{S12}). Both variants select rank
+unclipped variant because they were scored before we added clipping and the ECL fits were
+not rescored (\supptab{S12}). Both variants select rank
 $k=\lceil(n+1)(1-\alpha_t)\rceil$ from the Flat paired calibration residuals. The half-width is
 zero if $k\le 0$. If $k>n$, we cap the rank at $n$ and use the largest residual.
 With $\eta=0$, the method recovers Flat paired.

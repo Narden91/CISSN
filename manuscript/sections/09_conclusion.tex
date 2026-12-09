@@ -2,11 +2,11 @@
 \label{sec:conclusion}
 
 We evaluated the Conformal Interval State-Space Network (CISSN) as a point forecaster
-and as a source of conditioning information for conformal prediction. At $H=336$,
-state clustering changed the Winkler score by \rel{\PrimaryRel} on electricity load
+and as a source of conditioning information for conformal prediction. As a point forecaster, CISSN had higher mean squared error than DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} settings on ECL, ETTh2, Weather, and Exchange. At $H=336$,
+state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load
 (ECL) and \rel{\SolarOneRel} on Solar relative to flat conformal prediction, with lower
 coverage on both datasets. In the matched comparisons, Coarse phase scored below
-state clustering in all \StableCellsCount{} settings with stable daily error profiles.
+state clusters in all \StableCellsCount{} settings with stable daily error profiles.
 This included DLinear and PatchTST-lite residuals paired with CISSN states. On ECL
 sampled across all hours, the lowest score at $H=336$ came from a flat interval that
 used the full calibration set.
@@ -25,5 +25,6 @@ and width at the horizons that matter for decisions.
 
 \section*{Data availability and disclosure}
 The six datasets are publicly available from the benchmark sources cited in
-\cref{sec:datasets}. The authors used large language models to assist with manuscript
+\cref{sec:datasets}. The anonymous supplementary material contains the code, configuration
+files, and scripts that regenerate all tables and figures from the saved results. The authors used large language models to assist with manuscript
 structure and editing and take responsibility for the content.

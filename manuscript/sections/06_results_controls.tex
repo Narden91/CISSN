@@ -20,10 +20,10 @@ excludes zero (\suppsec{S8}). Phase reduced the miss cost from \ClusterSolarLong
 to \ClusterSolarLongPhaseMiss{}.
 
 At $\alpha=0.05$, Phase attained \ClusterSolarLongPhaseAlphaZeroFiveCov{} coverage
-and a score of \ClusterSolarLongPhaseAlphaZeroFiveWinkler{}. It also had higher coverage
-and narrower intervals than Flat paired at $\alpha=0.10$, with widths
-\ClusterSolarLongPhaseAlphaZeroFiveWidth{} and \ClusterSolarLongFlatPairedWidth{},
-respectively. At the common level $\alpha=0.05$, cluster SCCP and Coarse phase both
+and a score of \ClusterSolarLongPhaseAlphaZeroFiveWinkler{}. Phase calibrated at
+$\alpha=0.05$ also had higher coverage and narrower intervals than Flat paired calibrated
+at $\alpha=0.10$ (mean widths \ClusterSolarLongPhaseAlphaZeroFiveWidth{} and
+\ClusterSolarLongFlatPairedWidth{}). At $\alpha=0.05$, cluster SCCP and Coarse phase both
 had higher scores than Phase (\ClusterSolarLongStateAlphaZeroFiveWinkler{} and
 \ClusterSolarLongPhaseCoarseAlphaZeroFiveWinkler{}, respectively, \suppsec{S7}).
 Flat scaled selected multipliers near one (\ClusterSolarLongScaleRange{}) and changed
@@ -98,13 +98,14 @@ on Exchange at $H=96$.}
 Across the \FollowupTotalCells{} settings, calibration profile correlations separated at a gap
 between $\UnstableMaxProfileCorr$ and $\StableMinProfileCorr$ (\cref{fig:stability_decomp}a).
 Coarse phase scored lower in all \StableCellsCount{} settings above the gap, which span
-ECL, Solar, and Weather. The relative difference ranged from \rel{\StableCoarseMinRel} to
+ECL and Solar with all three forecasters, and Weather with CISSN. The relative difference ranged from \rel{\StableCoarseMinRel} to
 \rel{\StableCoarseMaxRel}. In \StableCellsCoarseCiPos{} of \StableCellsCount{} settings,
 the CI for cluster SCCP minus Coarse phase lay above zero. The same point-estimate ordering
 held in \StableAllAlphaCoarseWins{} of \StableAllAlphaTotal{} comparisons across
 $\alpha\in\{0.05,0.10,0.20\}$ (\suppsec{S7} and \suppsec{S8}).
-On calibration residuals, the variance share explained by five Coarse phase bins differed by
-at most $0.009$ from calendar K-means in the seven stable $H=336$ settings (\supptab{S8}).
+On calibration residuals, the variance share explained by five Coarse phase bins differed
+from calendar K-means by at most $0.028$ across the \StableCellsCount{} stable settings and
+by at most $0.009$ in the seven at $H=336$ (\supptab{S8}).
 
 On Weather, Coarse phase scored below cluster SCCP at both horizons. Cluster SCCP
 scored \rel{\FollowupWeatherShortVsPhaseCoarseRel} and
@@ -114,7 +115,7 @@ with both CIs above zero. At $H=336$, the 144-bin Phase calibrator increased the
 \FollowupWeatherLongPhaseCov{}. This result is consistent with the effect of small
 calibration groups on quantile ranks (\cref{sec:theory}).
 
-ETTh2 had lower calibration profile correlations ($r=0.30$--$0.39$). At $H=96$ and
+ETTh2 had lower calibration profile correlations ($r=\FollowupEttTwoShortProfileCorr$--$\FollowupEttTwoLongProfileCorr$). At $H=96$ and
 $\alpha=0.10$, cluster SCCP scored \rel{\FollowupEttTwoShortVsPhaseCoarseRel} relative to
 Coarse phase and \rel{\FollowupEttTwoShortVsPhaseRel} relative to Phase, while its CI against
 Flat paired included zero. Coverage changed from \FollowupEttTwoShortPhaseCoarseCov{}
@@ -127,7 +128,7 @@ by \rel{\FollowupEttTwoShortFlatFullRelFlat} relative to Flat paired.
 
 Exchange showed negative calibration profile correlations for weekday groups.
 At $H=96$, the cluster SCCP CIs against Flat paired, Phase, and Coarse phase all
-included zero. At $H=336$, Exchange had only $3.5$ blocks. On Exchange at $H=96$ and
+included zero. At $H=336$, Exchange had only $\FollowupExchangeLongBlocks$ blocks. On Exchange at $H=96$ and
 on ETTh2, Flat scaled reached the limits of the multiplier grid, so we omit those
 comparisons from \cref{tab:controls}.
 

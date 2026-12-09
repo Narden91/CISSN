@@ -36,8 +36,8 @@ for ECL and Solar.
 
 We used validation loss and coverage to select the forecaster and calibration design.
 On ETTh1 validation, per-cell state scaling outperformed both flat CP and cluster SCCP in
-\SelScaleWins{} of three fits, with all three within \SelScaleSpread\%. We retained cluster
-SCCP for the shared comparisons. RevIN improved validation mean squared error (MSE) and
+\SelScaleWins{} of the fits, with all three within \SelScaleSpread\%. We retained cluster
+SCCP for the shared comparisons. RevIN improved validation MSE and
 coverage on ETTh2 and Weather. We compared point forecasts with DLinear
 \citep{zeng2023transformers} and PatchTST-lite, a three-layer pre-normalised Transformer
 with model dimension 64, patch length 16 and stride 8 \citep{nie2023time}. Additional
@@ -92,7 +92,8 @@ to fit the latter two partitions.
 \label{sec:deviations}
 We selected Solar after inspecting the ECL results and specified the Solar comparisons
 before inspecting its test scores. The test splits of ETTh2, Weather, and Exchange had
-already been inspected in experiments without RevIN. The calendar and level comparisons
+already been inspected in experiments without RevIN. The ETTh1 test split was used during
+development, so ETTh1 results serve only as development diagnostics. The calendar and level comparisons
 reuse previously evaluated test splits. We therefore interpret these comparisons as
 descriptive and report unadjusted CIs. Likewise, the cross-setting signed-rank comparison
 summarises related horizons from three series and does not provide independent

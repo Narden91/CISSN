@@ -11,7 +11,7 @@ At $H=336$, cluster SCCP had lower Winkler scores than Flat paired on ECL and So
 The intervals were narrower and covered fewer targets (\cref{tab:confirmatory}).
 On ECL, the score changed by \rel{\PrimaryRel} and the width by \rel{\PrimaryWidthRel}.
 Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{}. The 95\% CI excludes zero
-and includes the 1\% improvement margin. These estimates concern the single hour of the
+but does not exclude changes smaller than the 1\% improvement margin. These estimates concern the single hour of the
 day sampled by stride 24.
 
 On Solar, cluster SCCP changed the Winkler score by \rel{\SolarOneRel} and per-cell
@@ -44,8 +44,9 @@ On Solar, joint resampling gave \rel{\PhaseSixSolarEOneMFourRatioLo} to
 \rel{\PhaseSixSolarEOneMFourRatioHi} for cluster SCCP and \rel{\PhaseSixSolarETwoMFourRatioLo}
 to \rel{\PhaseSixSolarETwoMFourRatioHi} for per-cell state-scaled CP. The ECL improvement
 was largest in the final third of the test period (\suppfig{S3}, \rel{\OriginEclThirdOne},
-\rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}). Non-circular blocks give less
-weight to boundary origins. Solar's improvement varied less across thirds
+\rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}); because the blocks are
+non-circular, the bootstrap gives origins at the ends of the test period less weight
+than these per-third means do. Solar's improvement varied less across thirds
 (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
 
 Across \ExpCells{} dataset--horizon settings on ETTh2, Weather, and Exchange, cluster SCCP
@@ -55,15 +56,15 @@ $\ExpDeltaWeather$ on Weather, and $\ExpDeltaExchange$ on Exchange). The mean re
 difference was \rel{\ExpMeanRel}. Two-sided Wilcoxon signed-rank tests gave
 $p=\ExpWilcoxonP$ for the original scale and $p=\ExpWilcoxonRelP$ for the relative
 differences \citep{wilcoxon1945individual}. These summaries pool related horizons.
-Among settings with at least 10 blocks, zero CIs lay below zero and \ExpReadWorse{}
-lay above it (\ExpReadNamesWorse). The remaining \ExpDegenerate{} settings had fewer blocks.
+Among the \ExpReadCells{} settings with at least 10 blocks, \ExpReadBetter{} CIs lay below zero and \ExpReadWorse{}
+lay above it (\ExpReadNamesWorse). The rest included zero. The other \ExpDegenerate{} settings had fewer blocks.
 
 Across the \AllCells{} settings on ECL, ETTh2, Weather, and Exchange, cluster SCCP produced
 narrower intervals in \NarrowerCells{} settings and lower coverage in all \CovLowerCells{}
 settings (\supptab{S5} and \suppfig{S2}). Grouping origins by state norm, cluster SCCP
 reduced the worst-group shortfall below marginal coverage in \BinGapSmallerCells{} of
 \AllCells{} settings. It reduced the largest group deviation from $0.90$ in
-\MaxDevLowerCells{} settings. The lowest average worst-group coverage occurred on ECL
+\MaxDevLowerCells{} of \AllCells{} settings. The lowest average worst-group coverage occurred on ECL
 at $H=96$. Averaging each fit's lowest group coverage gave \EclWorstBinCov{} for
 cluster SCCP and \EclWorstBinFlat{} for Flat paired. The cluster SCCP groups
 contained \EclWorstBinN{} origins per fit. Across the evaluated settings, \CovCellsInBand{} of
@@ -71,7 +72,8 @@ contained \EclWorstBinN{} origins per fit. Across the evaluated settings, \CovCe
 
 Scalar state-scaled CP, which assigns one multiplier per forecast origin, changed the
 mean Winkler score by \rel{\ScaledRelMean} across those \CovCellsGraded{} settings and
-improved \ScaledCellsBetter{} of them (\supptab{S6}). On ETTh1, the variance decomposition
+improved \ScaledCellsBetter{} of them (\supptab{S6}). In the ETTh1 development diagnostic,
+which reuses its test split (\cref{sec:deviations}), the variance decomposition
 assigned \DiagPerSampleShare\% of residual variance to variation between windows and
 \DiagPerCellShare\% to variation between horizon--channel cells. Relative to Flat paired,
 scalar and per-cell state scaling changed the Winkler score by \rel{\DiagScalarRel} and

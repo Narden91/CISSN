@@ -37,6 +37,8 @@
 \newcommand{\ExpDeltaExchange}{-0.0173}
 \newcommand{\ExpDeltaWeather}{-0.0065}
 \newcommand{\ExpDegenerate}{5}
+\newcommand{\ExpReadCells}{8}
+\newcommand{\ExpReadBetter}{0}
 \newcommand{\ExpReadWorse}{2}
 \newcommand{\ExpReadNamesWorse}{ETTh2 $H=24$, ETTh2 $H=192$}
 \newcommand{\AllCells}{15}
@@ -127,6 +129,9 @@
 \newcommand{\FollowupEttTwoShortStateCov}{0.899}
 \newcommand{\FollowupEttTwoShortPhaseCoarseCov}{0.911}
 \newcommand{\FollowupEttTwoShortVsPhaseRel}{-7.71}
+\newcommand{\FollowupEttTwoShortProfileCorr}{0.30}
+\newcommand{\FollowupEttTwoLongProfileCorr}{0.39}
+\newcommand{\FollowupExchangeLongBlocks}{3.5}
 \newcommand{\FollowupEttTwoShortVsPhaseCoarseRel}{-1.95}
 \newcommand{\FollowupEttTwoLongVsPhaseCoarseRel}{-5.20}
 \newcommand{\FollowupWeatherShortVsPhaseCoarseRel}{+1.24}
@@ -243,14 +248,14 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-An adaptive conformal interval can improve on a fixed-width interval by tracking a predictable daily error cycle. We apply the quantile-score regret identity to distinguish this gain from the value of state information beyond calendar phase. We evaluate the Conformal Interval State-Space Network (CISSN), a five-dimensional forecaster with reversible instance normalisation, and compare calibration by state clusters with calibration by exact phase and by calendar bins matched to the number of clusters. At horizon $H=336$ and nominal coverage $0.90$, state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load and \rel{\SolarOneRel} on Solar relative to flat conformal prediction. Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{} and from \SolarCovFlat{} to \SolarCovCluster{}, respectively. On the same Solar residuals, exact and coarse phase changed the score by \rel{\ClusterSolarLongPhaseRelFlat} and \rel{\ClusterSolarLongPhaseCoarseRelFlat} relative to flat conformal prediction. On electricity load sampled across all hours at $H=336$, flat conformal prediction using the full calibration set achieved the lowest score. Coarse phase scored lower than state clustering in all \StableCellsCount{} settings identified as having stable daily error profiles, including comparisons that applied CISSN states to residuals from two other forecasters. The calendar comparisons are descriptive because they reuse evaluated test splits.
+An adaptive conformal interval can improve on a fixed-width interval by tracking a predictable daily error cycle. We apply the quantile-score regret identity to distinguish this gain from the value of state information beyond calendar phase. We evaluate the Conformal Interval State-Space Network (CISSN), a five-dimensional forecaster with reversible instance normalisation, and compare calibration by state clusters with calibration by exact phase and by calendar bins matched to the number of clusters. At horizon $H=336$ and nominal coverage $0.90$, state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load (origins at a single hour of the day) and \rel{\SolarOneRel} on Solar relative to flat conformal prediction. Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{} and from \SolarCovFlat{} to \SolarCovCluster{}, respectively. On the same Solar residuals, exact and coarse phase changed the score by \rel{\ClusterSolarLongPhaseRelFlat} and \rel{\ClusterSolarLongPhaseCoarseRelFlat} relative to flat conformal prediction. On electricity load sampled across all hours at $H=336$, flat conformal prediction using the full calibration set achieved the lowest score. Coarse phase scored lower than state clusters in all \StableCellsCount{} settings identified as having stable daily error profiles, including comparisons that applied CISSN states to residuals from two other forecasters. On these data, the learned state was not separated from a calendar partition with the same number of groups. The calendar comparisons are descriptive because they reuse evaluated test splits.
 \end{abstract}
 \section{Introduction}
 \label{sec:intro}
 
 Forecast errors can vary systematically with the time of day. A solar power forecast can have
 small errors at night and much larger errors around daylight transitions. An interval whose width
-follows that cycle can allocate uncertainty more effectively across forecast origins.
+follows that cycle can be narrow at night and wide near daylight transitions.
 Split conformal prediction (CP) calibrates a fixed point forecaster with empirical quantiles of
 held-out residuals \citep{vovk2005algorithmic,lei2018distribution}. Under exchangeability, it
 guarantees marginal coverage of at least $1-\alpha$ with the standard conformal rank, where
@@ -286,9 +291,15 @@ We combine this decomposition with an evaluation of CISSN across six public data
 the same number of groups as the state clusters. On electricity load and Solar, state clusters reduced Winkler scores
 relative to flat CP and also reduced coverage. When we compared calibrators on the same
 residuals, calendar bins matched to the number of clusters scored lower than the clusters
-in all \StableCellsCount{} settings with stable daily error profiles. The pattern held when
+in all \StableCellsCount{} settings with stable daily error profiles. These settings include those in which
 we paired CISSN states with DLinear and PatchTST-lite residuals. The comparison therefore
 addresses the value of the CISSN state separately from the point accuracy of the forecaster.
+
+Our contribution is the matched calendar-control protocol and its negative result. On these
+data, the learned state was not separated from a calendar partition with the same number of
+groups. Split CP, group-wise (Mondrian) quantiles, K-means clustering, and the regret
+identity are existing tools; we combine them into a comparison that holds the forecaster,
+the residuals, and the number of groups fixed.
 
 % ---------------------------------------------------------------------------
 \section{Related work}
@@ -300,8 +311,8 @@ allow interval width to depend on a local scale estimate
 \citep{papadopoulos2002inductive,lei2018distribution}. Conformalised quantile regression adjusts
 two predicted quantile boundaries with a conformal margin \citep{romano2019conformalized}.
 Mondrian CP calibrates a separate quantile within each group \citep{vovk2005algorithmic}.
-The state-scaled comparisons in our study use the first approach, and the state and calendar
-partitions use the third. The limits of distribution-free conditional coverage motivate our
+The state-scaled comparisons in our study use normalised scores, and the state and calendar
+partitions use Mondrian groups. The limits of distribution-free conditional coverage motivate our
 use of within-group coverage as a diagnostic \citep{barber2021limits}.
 
 Localised conformal methods select or weight calibration residuals using similarity between
@@ -385,14 +396,14 @@ with $n$ equal to the number of eligible calibration windows and
 $\alpha\in\{0.05,0.10,0.20\}$. When $k>n$, we cap the rank at $n$. Capping forfeits
 the standard finite-sample conformal bound even under exchangeability.
 
-\emph{Flat paired} calibrates one quantile per cell on $\mathcal{D}_{\mathrm{q}}$.
+\emph{Flat paired}, the flat CP of \cref{sec:intro}, calibrates one quantile per cell on $\mathcal{D}_{\mathrm{q}}$.
 \emph{Flat full} uses all $N_{\mathrm{cal}}$ windows.
 \emph{Flat scaled} multiplies Flat paired half-widths by $\rho\in\{0.80,0.82,\dots,1.20\}$ (ties to
 $1.00$), minimising $\mathcal{D}_{\mathrm{fit}}$ Winkler to test a global level shift without forcing
 equal coverage.
 
 \emph{Cluster state-conditional conformal prediction} (cluster SCCP, denoted \emph{State}
-in displays) standardises $s_L$ on $\mathcal{D}_{\mathrm{fit}}$ and fits Euclidean K-means.
+in displays and called state clusters in the abstract, introduction, and conclusion) standardises $s_L$ on $\mathcal{D}_{\mathrm{fit}}$ and fits Euclidean K-means.
 We start at $K=5$ and reduce $K$ until each fitted cluster has at least ten
 conditioning windows. We use this partition for all values of $\alpha$. In
 $\mathcal{D}_{\mathrm{q}}$, a cluster with fewer than $m=\max(5,\lceil 1/\alpha\rceil)$
@@ -401,7 +412,7 @@ windows uses the Flat paired quantile.
 (penalty $10^{-3}$) on $\mathcal{D}_{\mathrm{fit}}$ for $\log\sigma(s)$, flooring all residuals below the first
 percentile of positive entries and clamping $\sigma(s)\ge 10^{-3}$, then calibrates $r/\sigma(s)$ on
 $\mathcal{D}_{\mathrm{q}}$ (\emph{scalar}: one scale per window; \emph{per-cell}: one regression per
-cell, evaluated on Solar).
+cell, evaluated on Solar and in the ETTh1 development diagnostic).
 
 \emph{Phase} groups origins by the first target step's seasonal phase $p\in\{0,\dots,T-1\}$.
 The groups are hours ($T=24$), 10-minute slots ($T=144$, indexed by observation order on Solar),
@@ -412,11 +423,12 @@ Flat paired quantile. \emph{Phase+State} and
 \emph{Coarse phase+State} cross calendar bins with the fixed cluster labels. Crossed groups below
 $m$ use their parent calendar quantile.
 
-Delayed-feedback adaptive conformal inference (ACI) \citep{gibbs2021adaptive} updates each cell
+Delayed-feedback ACI \citep{gibbs2021adaptive} updates each cell
 after a prior forecast at $t_i$ resolves ($t_i+H\le t_j$). The update adds
 $\eta(\alpha-\mathbf{1}[\text{miss}_i])$ to $\alpha_t$, with $\eta=0.005$ and $\alpha_0=\alpha$.
 We clip the updated $\alpha_t$ to $[0,1]$ for the clipped variant. The ECL results use the
-unclipped variant (\supptab{S12}). Both variants select rank
+unclipped variant because they were scored before we added clipping and the ECL fits were
+not rescored (\supptab{S12}). Both variants select rank
 $k=\lceil(n+1)(1-\alpha_t)\rceil$ from the Flat paired calibration residuals. The half-width is
 zero if $k\le 0$. If $k>n$, we cap the rank at $n$ and use the largest residual.
 With $\eta=0$, the method recovers Flat paired.
@@ -544,8 +556,8 @@ for ECL and Solar.
 
 We used validation loss and coverage to select the forecaster and calibration design.
 On ETTh1 validation, per-cell state scaling outperformed both flat CP and cluster SCCP in
-\SelScaleWins{} of three fits, with all three within \SelScaleSpread\%. We retained cluster
-SCCP for the shared comparisons. RevIN improved validation mean squared error (MSE) and
+\SelScaleWins{} of the fits, with all three within \SelScaleSpread\%. We retained cluster
+SCCP for the shared comparisons. RevIN improved validation MSE and
 coverage on ETTh2 and Weather. We compared point forecasts with DLinear
 \citep{zeng2023transformers} and PatchTST-lite, a three-layer pre-normalised Transformer
 with model dimension 64, patch length 16 and stride 8 \citep{nie2023time}. Additional
@@ -600,7 +612,8 @@ to fit the latter two partitions.
 \label{sec:deviations}
 We selected Solar after inspecting the ECL results and specified the Solar comparisons
 before inspecting its test scores. The test splits of ETTh2, Weather, and Exchange had
-already been inspected in experiments without RevIN. The calendar and level comparisons
+already been inspected in experiments without RevIN. The ETTh1 test split was used during
+development, so ETTh1 results serve only as development diagnostics. The calendar and level comparisons
 reuse previously evaluated test splits. We therefore interpret these comparisons as
 descriptive and report unadjusted CIs. Likewise, the cross-setting signed-rank comparison
 summarises related horizons from three series and does not provide independent
@@ -620,7 +633,7 @@ At $H=336$, cluster SCCP had lower Winkler scores than Flat paired on ECL and So
 The intervals were narrower and covered fewer targets (\cref{tab:confirmatory}).
 On ECL, the score changed by \rel{\PrimaryRel} and the width by \rel{\PrimaryWidthRel}.
 Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{}. The 95\% CI excludes zero
-and includes the 1\% improvement margin. These estimates concern the single hour of the
+but does not exclude changes smaller than the 1\% improvement margin. These estimates concern the single hour of the
 day sampled by stride 24.
 
 On Solar, cluster SCCP changed the Winkler score by \rel{\SolarOneRel} and per-cell
@@ -664,8 +677,9 @@ On Solar, joint resampling gave \rel{\PhaseSixSolarEOneMFourRatioLo} to
 \rel{\PhaseSixSolarEOneMFourRatioHi} for cluster SCCP and \rel{\PhaseSixSolarETwoMFourRatioLo}
 to \rel{\PhaseSixSolarETwoMFourRatioHi} for per-cell state-scaled CP. The ECL improvement
 was largest in the final third of the test period (\suppfig{S3}, \rel{\OriginEclThirdOne},
-\rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}). Non-circular blocks give less
-weight to boundary origins. Solar's improvement varied less across thirds
+\rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}); because the blocks are
+non-circular, the bootstrap gives origins at the ends of the test period less weight
+than these per-third means do. Solar's improvement varied less across thirds
 (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
 
 Across \ExpCells{} dataset--horizon settings on ETTh2, Weather, and Exchange, cluster SCCP
@@ -675,15 +689,15 @@ $\ExpDeltaWeather$ on Weather, and $\ExpDeltaExchange$ on Exchange). The mean re
 difference was \rel{\ExpMeanRel}. Two-sided Wilcoxon signed-rank tests gave
 $p=\ExpWilcoxonP$ for the original scale and $p=\ExpWilcoxonRelP$ for the relative
 differences \citep{wilcoxon1945individual}. These summaries pool related horizons.
-Among settings with at least 10 blocks, zero CIs lay below zero and \ExpReadWorse{}
-lay above it (\ExpReadNamesWorse). The remaining \ExpDegenerate{} settings had fewer blocks.
+Among the \ExpReadCells{} settings with at least 10 blocks, \ExpReadBetter{} CIs lay below zero and \ExpReadWorse{}
+lay above it (\ExpReadNamesWorse). The rest included zero. The other \ExpDegenerate{} settings had fewer blocks.
 
 Across the \AllCells{} settings on ECL, ETTh2, Weather, and Exchange, cluster SCCP produced
 narrower intervals in \NarrowerCells{} settings and lower coverage in all \CovLowerCells{}
 settings (\supptab{S5} and \suppfig{S2}). Grouping origins by state norm, cluster SCCP
 reduced the worst-group shortfall below marginal coverage in \BinGapSmallerCells{} of
 \AllCells{} settings. It reduced the largest group deviation from $0.90$ in
-\MaxDevLowerCells{} settings. The lowest average worst-group coverage occurred on ECL
+\MaxDevLowerCells{} of \AllCells{} settings. The lowest average worst-group coverage occurred on ECL
 at $H=96$. Averaging each fit's lowest group coverage gave \EclWorstBinCov{} for
 cluster SCCP and \EclWorstBinFlat{} for Flat paired. The cluster SCCP groups
 contained \EclWorstBinN{} origins per fit. Across the evaluated settings, \CovCellsInBand{} of
@@ -691,7 +705,8 @@ contained \EclWorstBinN{} origins per fit. Across the evaluated settings, \CovCe
 
 Scalar state-scaled CP, which assigns one multiplier per forecast origin, changed the
 mean Winkler score by \rel{\ScaledRelMean} across those \CovCellsGraded{} settings and
-improved \ScaledCellsBetter{} of them (\supptab{S6}). On ETTh1, the variance decomposition
+improved \ScaledCellsBetter{} of them (\supptab{S6}). In the ETTh1 development diagnostic,
+which reuses its test split (\cref{sec:deviations}), the variance decomposition
 assigned \DiagPerSampleShare\% of residual variance to variation between windows and
 \DiagPerCellShare\% to variation between horizon--channel cells. Relative to Flat paired,
 scalar and per-cell state scaling changed the Winkler score by \rel{\DiagScalarRel} and
@@ -719,10 +734,10 @@ excludes zero (\suppsec{S8}). Phase reduced the miss cost from \ClusterSolarLong
 to \ClusterSolarLongPhaseMiss{}.
 
 At $\alpha=0.05$, Phase attained \ClusterSolarLongPhaseAlphaZeroFiveCov{} coverage
-and a score of \ClusterSolarLongPhaseAlphaZeroFiveWinkler{}. It also had higher coverage
-and narrower intervals than Flat paired at $\alpha=0.10$, with widths
-\ClusterSolarLongPhaseAlphaZeroFiveWidth{} and \ClusterSolarLongFlatPairedWidth{},
-respectively. At the common level $\alpha=0.05$, cluster SCCP and Coarse phase both
+and a score of \ClusterSolarLongPhaseAlphaZeroFiveWinkler{}. Phase calibrated at
+$\alpha=0.05$ also had higher coverage and narrower intervals than Flat paired calibrated
+at $\alpha=0.10$ (mean widths \ClusterSolarLongPhaseAlphaZeroFiveWidth{} and
+\ClusterSolarLongFlatPairedWidth{}). At $\alpha=0.05$, cluster SCCP and Coarse phase both
 had higher scores than Phase (\ClusterSolarLongStateAlphaZeroFiveWinkler{} and
 \ClusterSolarLongPhaseCoarseAlphaZeroFiveWinkler{}, respectively, \suppsec{S7}).
 Flat scaled selected multipliers near one (\ClusterSolarLongScaleRange{}) and changed
@@ -839,13 +854,14 @@ Weather & 336 & CISSN & 30.4 & 0.88 & $-0.15$ [$-0.69$, $+0.33$] & $-4.94$ [$-6.
 Across the \FollowupTotalCells{} settings, calibration profile correlations separated at a gap
 between $\UnstableMaxProfileCorr$ and $\StableMinProfileCorr$ (\cref{fig:stability_decomp}a).
 Coarse phase scored lower in all \StableCellsCount{} settings above the gap, which span
-ECL, Solar, and Weather. The relative difference ranged from \rel{\StableCoarseMinRel} to
+ECL and Solar with all three forecasters, and Weather with CISSN. The relative difference ranged from \rel{\StableCoarseMinRel} to
 \rel{\StableCoarseMaxRel}. In \StableCellsCoarseCiPos{} of \StableCellsCount{} settings,
 the CI for cluster SCCP minus Coarse phase lay above zero. The same point-estimate ordering
 held in \StableAllAlphaCoarseWins{} of \StableAllAlphaTotal{} comparisons across
 $\alpha\in\{0.05,0.10,0.20\}$ (\suppsec{S7} and \suppsec{S8}).
-On calibration residuals, the variance share explained by five Coarse phase bins differed by
-at most $0.009$ from calendar K-means in the seven stable $H=336$ settings (\supptab{S8}).
+On calibration residuals, the variance share explained by five Coarse phase bins differed
+from calendar K-means by at most $0.028$ across the \StableCellsCount{} stable settings and
+by at most $0.009$ in the seven at $H=336$ (\supptab{S8}).
 
 On Weather, Coarse phase scored below cluster SCCP at both horizons. Cluster SCCP
 scored \rel{\FollowupWeatherShortVsPhaseCoarseRel} and
@@ -855,7 +871,7 @@ with both CIs above zero. At $H=336$, the 144-bin Phase calibrator increased the
 \FollowupWeatherLongPhaseCov{}. This result is consistent with the effect of small
 calibration groups on quantile ranks (\cref{sec:theory}).
 
-ETTh2 had lower calibration profile correlations ($r=0.30$--$0.39$). At $H=96$ and
+ETTh2 had lower calibration profile correlations ($r=\FollowupEttTwoShortProfileCorr$--$\FollowupEttTwoLongProfileCorr$). At $H=96$ and
 $\alpha=0.10$, cluster SCCP scored \rel{\FollowupEttTwoShortVsPhaseCoarseRel} relative to
 Coarse phase and \rel{\FollowupEttTwoShortVsPhaseRel} relative to Phase, while its CI against
 Flat paired included zero. Coverage changed from \FollowupEttTwoShortPhaseCoarseCov{}
@@ -868,7 +884,7 @@ by \rel{\FollowupEttTwoShortFlatFullRelFlat} relative to Flat paired.
 
 Exchange showed negative calibration profile correlations for weekday groups.
 At $H=96$, the cluster SCCP CIs against Flat paired, Phase, and Coarse phase all
-included zero. At $H=336$, Exchange had only $3.5$ blocks. On Exchange at $H=96$ and
+included zero. At $H=336$, Exchange had only $\FollowupExchangeLongBlocks$ blocks. On Exchange at $H=96$ and
 on ETTh2, Flat scaled reached the limits of the multiplier grid, so we omit those
 comparisons from \cref{tab:controls}.
 
@@ -911,7 +927,7 @@ among the compared forecasters in \CissnBestCells{} of \PointCells{} settings
 PatchTST-lite at both horizons. On Solar, CISSN had lower MSE than DLinear at both
 horizons, and PatchTST-lite had the lowest MSE (\cref{tab:strong_paired}). On ECL,
 a five-state correction without RevIN increased the MSE of fixed DLinear by
-\rel{\HybridMeanRatio} and improved \HybridSeedsBetter{} of three fits (\suppsec{S2}).
+\rel{\HybridMeanRatio} and did not improve any of the three fits (\suppsec{S2}).
 
 The calendar comparison persisted when we applied the same CISSN cluster assignments
 to DLinear and PatchTST-lite residuals. Across eight settings on ECL and Solar,
@@ -968,7 +984,7 @@ On ECL at $H=336$, ACI changed the score by
 \rel{\AciEclRel} at stride 24 and \rel{\ClusterEclLongAciRelFlat} at stride 23.
 At stride 24, coverage changed from \AciEclCovFlat{} to \AciEclCovAci{}.
 At stride 23, the width reached the largest calibration residual in $1.80\%$--$1.88\%$
-of origin--cell pairs across the three forecasters (\supptab{S12}).
+of origin--cell pairs across the nine fits of the three forecasters (\supptab{S12}).
 
 On Solar at $H=336$, clipping $\alpha_t$ left the relative score change at
 \rel{\AciSolarRel}. Clipping had a larger effect on the longer stride-one
@@ -983,8 +999,8 @@ access to observed test outcomes.
 \section{Discussion}
 \label{sec:discussion}
 
-CISSN state clusters improved the Winkler score relative to Flat paired on ECL and
-Solar, with lower coverage. Coarse phase reproduced or improved on the score gains
+CISSN state clusters (cluster SCCP) lowered the Winkler score relative to Flat paired
+on ECL and Solar, with lower coverage. Coarse phase reproduced or improved on the score gains
 in the settings with stable daily error profiles. That pattern persisted on residuals
 from DLinear and PatchTST-lite. Since all three comparisons use CISSN states, the
 result concerns the contribution of that representation across forecasters.
@@ -996,7 +1012,7 @@ informative. Phase reduced miss cost relative to cluster SCCP and Flat paired at
 $H=336$. On Weather, the larger number of groups in Phase reduces the calibration
 count per group and raises the selected empirical rank. Coarse phase retained enough
 of the daily pattern to score below both Phase and cluster SCCP. Together these
-comparisons show why both calendar resolution and the number of fitted quantiles
+comparisons illustrate how both calendar resolution and the number of fitted quantiles
 matter when evaluating a state partition.
 
 RevIN can remove information about window scale before encoding, and CISSN's rotation
@@ -1047,11 +1063,11 @@ are observed and a single adaptation step size.
 \label{sec:conclusion}
 
 We evaluated the Conformal Interval State-Space Network (CISSN) as a point forecaster
-and as a source of conditioning information for conformal prediction. At $H=336$,
-state clustering changed the Winkler score by \rel{\PrimaryRel} on electricity load
+and as a source of conditioning information for conformal prediction. As a point forecaster, CISSN had higher mean squared error than DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} settings on ECL, ETTh2, Weather, and Exchange. At $H=336$,
+state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load
 (ECL) and \rel{\SolarOneRel} on Solar relative to flat conformal prediction, with lower
 coverage on both datasets. In the matched comparisons, Coarse phase scored below
-state clustering in all \StableCellsCount{} settings with stable daily error profiles.
+state clusters in all \StableCellsCount{} settings with stable daily error profiles.
 This included DLinear and PatchTST-lite residuals paired with CISSN states. On ECL
 sampled across all hours, the lowest score at $H=336$ came from a flat interval that
 used the full calibration set.
@@ -1070,7 +1086,8 @@ and width at the horizons that matter for decisions.
 
 \section*{Data availability and disclosure}
 The six datasets are publicly available from the benchmark sources cited in
-\cref{sec:datasets}. The authors used large language models to assist with manuscript
+\cref{sec:datasets}. The anonymous supplementary material contains the code, configuration
+files, and scripts that regenerate all tables and figures from the saved results. The authors used large language models to assist with manuscript
 structure and editing and take responsibility for the content.
 \begin{thebibliography}{31}
 \providecommand{\natexlab}[1]{#1}
@@ -2014,7 +2031,7 @@ The reported relative difference and CI use the clipped update, except for ECL.
 Capped is the percentage of origin--cell pairs whose requested rank exceeded the number
 of calibration residuals. $^\dagger$ECL uses unclipped updates, with
 $\max\alpha_t\le 0.21$. At $H=336$, capping occurred in 2\%
-of origin--cell pairs at stride 24 and in 1.80\%--1.88\% at stride 23.
+of origin--cell pairs at stride 24 and in 1.80\%--1.88\% across the nine fits at stride 23.
 $^\ast$Fewer than ten bootstrap blocks.}
 \label{tab:aci}
 \footnotesize
