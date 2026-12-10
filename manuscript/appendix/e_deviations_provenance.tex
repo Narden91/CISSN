@@ -36,18 +36,18 @@ anchored dynamics with RevIN.
 \label{app:provenance_runs}
 
 \Cref{tab:provenance} gives the recorded training devices for the benchmark grid.
-Machine A is an NVIDIA GeForce RTX~5080 Laptop GPU. Machine B is an NVIDIA~H100.
+Machine A is a laptop GPU. Machine B is an NVIDIA~H100.
 The grid's 54 CISSN fits on ETTh1, ETTh2, Weather, and Exchange used Machine A.
 Its 12 CISSN fits on ECL and Solar used Machine B. The matched comparisons on ECL
 and Solar (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}) used 36 H100 fits
 across CISSN, DLinear, and PatchTST-lite. The \SolarBaselineRuns{} additional Solar
-baselines in \cref{tab:solar_baselines} used the RTX~5080 and their full calibration
+baselines in \cref{tab:solar_baselines} used Machine A and their full calibration
 sets. We report those comparisons separately.
 
 \begin{table}[!htbp]
 \centering
-\caption{Training devices for the benchmark grid. Machine A is an RTX~5080 Laptop
-GPU and Machine B is an H100. The separate Solar baseline comparison is given in
+\caption{Training devices for the benchmark grid. Machine A is a laptop GPU
+and Machine B is an NVIDIA~H100. The separate Solar baseline comparison is given in
 \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
 \label{tab:provenance}
 \footnotesize

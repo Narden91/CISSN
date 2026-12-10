@@ -51,14 +51,14 @@ difference.}
 \resizebox{\linewidth}{!}{\input{tables/tab_hybrid}}
 \end{table}
 
-\Cref{tab:solar_baselines} gives an additional Solar comparison on an RTX~5080 Laptop GPU.
+\Cref{tab:solar_baselines} gives an additional Solar comparison based on separate GPU fits.
 Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning.
 The matched H100 comparisons in \mainsec{5.3} use a separate set of fits and a shared
 conditioning design.
 
 \begin{table}[!htbp]
 \centering
-\caption{Additional Solar baselines fitted with RevIN on an RTX~5080 Laptop GPU.
+\caption{Additional Solar baselines fitted with RevIN.
 Means are over \SolarBaselineSeeds{} fits, with sample MSE standard deviations in parentheses.
 Intervals use the full calibration set at $\alpha=0.1$ (nominal cellwise coverage
 \SolarBaselineNominalCoverage). Errors, width, and Winkler score use per-channel

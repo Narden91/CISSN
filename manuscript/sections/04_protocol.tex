@@ -26,9 +26,8 @@ We trained CISSN with Adam, an initial learning rate of $10^{-3}$, and a cosine 
 with a floor of $10^{-5}$. We used batch size 128, dropout $0.05$, gradient norm clipping
 at $1.0$, and zero weight decay. We trained for up to 20 epochs, stopped after five epochs
 without improvement, and selected the parameters with the lowest validation loss.
-The ECL and Solar CISSN fits and the paired forecaster comparisons used a cluster with
-NVIDIA H100 GPUs. The CISSN fits on ETTh1, ETTh2, Weather, and Exchange used an NVIDIA
-GeForce RTX 5080 Laptop GPU (\suppsec{S6}). We used three random
+The NVIDIA H100 was the only GPU used for the matched ECL and Solar fits.
+See \suppsec{S6} for the training devices used across the benchmark. We used three random
 initialisations per setting, indexed by $42$, $123$, and $456$, and stride one for
 training and calibration. The forecast horizons were $H\in\{24,96,192,336,720\}$ for
 ETTh1 and ETTh2, $H\in\{96,192,336,720\}$ for Weather and Exchange, and $H\in\{96,336\}$

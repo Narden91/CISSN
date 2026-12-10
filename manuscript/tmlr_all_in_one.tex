@@ -248,7 +248,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-An adaptive conformal interval can improve on a fixed-width interval by tracking a predictable daily error cycle. We apply the quantile-score regret identity to distinguish this gain from the value of state information beyond calendar phase. We evaluate the Conformal Interval State-Space Network (CISSN), a five-dimensional forecaster with reversible instance normalisation, and compare calibration by state clusters with calibration by exact phase and by calendar bins matched to the number of clusters. At horizon $H=336$ and nominal coverage $0.90$, state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load (origins at a single hour of the day) and \rel{\SolarOneRel} on Solar relative to flat conformal prediction. Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{} and from \SolarCovFlat{} to \SolarCovCluster{}, respectively. On the same Solar residuals, exact and coarse phase changed the score by \rel{\ClusterSolarLongPhaseRelFlat} and \rel{\ClusterSolarLongPhaseCoarseRelFlat} relative to flat conformal prediction. On electricity load sampled across all hours at $H=336$, flat conformal prediction using the full calibration set achieved the lowest score. Coarse phase scored lower than state clusters in all \StableCellsCount{} settings identified as having stable daily error profiles, including comparisons that applied CISSN states to residuals from two other forecasters. On these data, the learned state was not separated from a calendar partition with the same number of groups. The calendar comparisons are descriptive because they reuse evaluated test splits.
+An adaptive conformal interval can improve on a fixed-width interval when forecast errors follow a daily cycle. We use the quantile-score regret identity to explain this gain and ask whether learned states improve interval scores beyond calendar phase. We compare state clusters from the Conformal Interval State-Space Network (CISSN) with exact calendar phase and with calendar bins that match the number of clusters. At horizon $H=336$ and nominal coverage $0.90$, state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load sampled at one hour of the day and by \rel{\SolarOneRel} on Solar, relative to flat conformal prediction. Coverage fell from \PrimaryCovFlat{} to \PrimaryCovCluster{} and from \SolarCovFlat{} to \SolarCovCluster{}, respectively. On electricity load sampled across all hours at $H=336$, the flat interval that used the full calibration set scored lowest. Calendar bins scored lower than state clusters on the same forecast errors in all \StableCellsCount{} settings with stable daily error profiles. These settings included comparisons that paired CISSN states with errors from two other forecasters. The calendar comparisons are descriptive because they reuse previously evaluated test splits.
 \end{abstract}
 \section{Introduction}
 \label{sec:intro}
@@ -286,20 +286,13 @@ The improvement occurs when the loss from approximating phase with a cluster is 
 the gain from conditioning on phase. We give the decomposition for symmetric intervals,
 including residual distributions with point masses (\cref{prop:winkler}).
 
-We combine this decomposition with an evaluation of CISSN across six public datasets
-(\cref{sec:protocol}). The comparison includes both exact phase and a calendar partition with
-the same number of groups as the state clusters. On electricity load and Solar, state clusters reduced Winkler scores
-relative to flat CP and also reduced coverage. When we compared calibrators on the same
-residuals, calendar bins matched to the number of clusters scored lower than the clusters
-in all \StableCellsCount{} settings with stable daily error profiles. These settings include those in which
-we paired CISSN states with DLinear and PatchTST-lite residuals. The comparison therefore
-addresses the value of the CISSN state separately from the point accuracy of the forecaster.
-
-Our contribution is the matched calendar-control protocol and its negative result. On these
-data, the learned state was not separated from a calendar partition with the same number of
-groups. Split CP, group-wise (Mondrian) quantiles, K-means clustering, and the regret
-identity are existing tools; we combine them into a comparison that holds the forecaster,
-the residuals, and the number of groups fixed.
+We evaluate CISSN across six public datasets (\cref{sec:protocol}). Do learned states
+improve interval scores beyond what calendar bins achieve on the same forecast errors?
+We compare state clusters with exact calendar phase and with calendar bins that match
+the number of clusters. In all \StableCellsCount{} settings with stable daily error
+profiles, the matched calendar bins scored lower than the state clusters. This ordering
+also held in comparisons that paired CISSN states with DLinear and PatchTST-lite residuals,
+which let us assess the state separately from the point accuracy of CISSN.
 
 % ---------------------------------------------------------------------------
 \section{Related work}
@@ -546,9 +539,8 @@ We trained CISSN with Adam, an initial learning rate of $10^{-3}$, and a cosine 
 with a floor of $10^{-5}$. We used batch size 128, dropout $0.05$, gradient norm clipping
 at $1.0$, and zero weight decay. We trained for up to 20 epochs, stopped after five epochs
 without improvement, and selected the parameters with the lowest validation loss.
-The ECL and Solar CISSN fits and the paired forecaster comparisons used a cluster with
-NVIDIA H100 GPUs. The CISSN fits on ETTh1, ETTh2, Weather, and Exchange used an NVIDIA
-GeForce RTX 5080 Laptop GPU (\suppsec{S6}). We used three random
+The NVIDIA H100 was the only GPU used for the matched ECL and Solar fits.
+See \suppsec{S6} for the training devices used across the benchmark. We used three random
 initialisations per setting, indexed by $42$, $123$, and $456$, and stride one for
 training and calibration. The forecast horizons were $H\in\{24,96,192,336,720\}$ for
 ETTh1 and ETTh2, $H\in\{96,192,336,720\}$ for Weather and Exchange, and $H\in\{96,336\}$
@@ -853,8 +845,10 @@ Weather & 336 & CISSN & 30.4 & 0.88 & $-0.15$ [$-0.69$, $+0.33$] & $-4.94$ [$-6.
 \label{sec:followup_exposed}
 Across the \FollowupTotalCells{} settings, calibration profile correlations separated at a gap
 between $\UnstableMaxProfileCorr$ and $\StableMinProfileCorr$ (\cref{fig:stability_decomp}a).
-Coarse phase scored lower in all \StableCellsCount{} settings above the gap, which span
-ECL and Solar with all three forecasters, and Weather with CISSN. The relative difference ranged from \rel{\StableCoarseMinRel} to
+Coarse phase scored lower than state clusters in all \StableCellsCount{} settings above
+the gap. These settings came from three series and reused previously evaluated test splits.
+They covered ECL and Solar with all three forecasters and Weather with CISSN.
+The relative difference ranged from \rel{\StableCoarseMinRel} to
 \rel{\StableCoarseMaxRel}. In \StableCellsCoarseCiPos{} of \StableCellsCount{} settings,
 the CI for cluster SCCP minus Coarse phase lay above zero. The same point-estimate ordering
 held in \StableAllAlphaCoarseWins{} of \StableAllAlphaTotal{} comparisons across
@@ -1062,27 +1056,23 @@ are observed and a single adaptation step size.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We evaluated the Conformal Interval State-Space Network (CISSN) as a point forecaster
-and as a source of conditioning information for conformal prediction. As a point forecaster, CISSN had higher mean squared error than DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} settings on ECL, ETTh2, Weather, and Exchange. At $H=336$,
-state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load
-(ECL) and \rel{\SolarOneRel} on Solar relative to flat conformal prediction, with lower
-coverage on both datasets. In the matched comparisons, Coarse phase scored below
-state clusters in all \StableCellsCount{} settings with stable daily error profiles.
-This included DLinear and PatchTST-lite residuals paired with CISSN states. On ECL
-sampled across all hours, the lowest score at $H=336$ came from a flat interval that
-used the full calibration set.
+We tested whether learned CISSN states improved conformal interval scores beyond what
+calendar phase could explain. As a point forecaster, CISSN had higher mean squared error
+than DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} settings on ECL, ETTh2,
+Weather, and Exchange. At $H=336$, state clusters lowered the Winkler score and coverage
+on ECL sampled at one hour of the day and on Solar. On ECL sampled across all hours,
+the flat interval that used the full calibration set scored lowest at $H=336$.
 
-The quantile-score regret decomposition shows how calendar phase alone can produce
-gains over flat conformal prediction. In the stable periodic settings we studied,
-a calendar partition was sufficient to recover the score gains from CISSN states.
-The matched controls isolate the choice of partition on shared residuals, and the
-full-calibration flat baseline measures sensitivity to the calibration sample.
+The quantile-score regret decomposition explains how calendar phase can improve on
+flat conformal prediction. On the same forecast errors, Coarse phase scored below
+state clusters in all \StableCellsCount{} settings with stable daily error profiles.
+This included DLinear and PatchTST-lite residuals paired with CISSN states. These
+descriptive comparisons reused previously evaluated test splits.
 
 \section*{Broader impact}
 For applications such as electricity dispatch, narrow intervals can give a misleading
-impression of reliability when empirical coverage is below target. The matched
-comparisons illustrate why evaluations should report coverage alongside interval score
-and width at the horizons that matter for decisions.
+impression of reliability when empirical coverage is below target. Report coverage
+alongside interval score and width at the horizons that matter for decisions.
 
 \section*{Data availability and disclosure}
 The six datasets are publicly available from the benchmark sources cited in
@@ -1617,14 +1607,14 @@ Seed & Origins & Base MSE & Hybrid MSE & Change & Channels improved & Worst chan
 \end{tabular}}
 \end{table}
 
-\Cref{tab:solar_baselines} gives an additional Solar comparison on an RTX~5080 Laptop GPU.
+\Cref{tab:solar_baselines} gives an additional Solar comparison based on separate GPU fits.
 Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning.
 The matched H100 comparisons in \mainsec{5.3} use a separate set of fits and a shared
 conditioning design.
 
 \begin{table}[!htbp]
 \centering
-\caption{Additional Solar baselines fitted with RevIN on an RTX~5080 Laptop GPU.
+\caption{Additional Solar baselines fitted with RevIN.
 Means are over \SolarBaselineSeeds{} fits, with sample MSE standard deviations in parentheses.
 Intervals use the full calibration set at $\alpha=0.1$ (nominal cellwise coverage
 \SolarBaselineNominalCoverage). Errors, width, and Winkler score use per-channel
@@ -2185,18 +2175,18 @@ anchored dynamics with RevIN.
 \label{app:provenance_runs}
 
 \Cref{tab:provenance} gives the recorded training devices for the benchmark grid.
-Machine A is an NVIDIA GeForce RTX~5080 Laptop GPU. Machine B is an NVIDIA~H100.
+Machine A is a laptop GPU. Machine B is an NVIDIA~H100.
 The grid's 54 CISSN fits on ETTh1, ETTh2, Weather, and Exchange used Machine A.
 Its 12 CISSN fits on ECL and Solar used Machine B. The matched comparisons on ECL
 and Solar (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}) used 36 H100 fits
 across CISSN, DLinear, and PatchTST-lite. The \SolarBaselineRuns{} additional Solar
-baselines in \cref{tab:solar_baselines} used the RTX~5080 and their full calibration
+baselines in \cref{tab:solar_baselines} used Machine A and their full calibration
 sets. We report those comparisons separately.
 
 \begin{table}[!htbp]
 \centering
-\caption{Training devices for the benchmark grid. Machine A is an RTX~5080 Laptop
-GPU and Machine B is an H100. The separate Solar baseline comparison is given in
+\caption{Training devices for the benchmark grid. Machine A is a laptop GPU
+and Machine B is an NVIDIA~H100. The separate Solar baseline comparison is given in
 \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
 \label{tab:provenance}
 \footnotesize

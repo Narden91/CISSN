@@ -34,19 +34,12 @@ The improvement occurs when the loss from approximating phase with a cluster is 
 the gain from conditioning on phase. We give the decomposition for symmetric intervals,
 including residual distributions with point masses (\cref{prop:winkler}).
 
-We combine this decomposition with an evaluation of CISSN across six public datasets
-(\cref{sec:protocol}). The comparison includes both exact phase and a calendar partition with
-the same number of groups as the state clusters. On electricity load and Solar, state clusters reduced Winkler scores
-relative to flat CP and also reduced coverage. When we compared calibrators on the same
-residuals, calendar bins matched to the number of clusters scored lower than the clusters
-in all \StableCellsCount{} settings with stable daily error profiles. These settings include those in which
-we paired CISSN states with DLinear and PatchTST-lite residuals. The comparison therefore
-addresses the value of the CISSN state separately from the point accuracy of the forecaster.
-
-Our contribution is the matched calendar-control protocol and its negative result. On these
-data, the learned state was not separated from a calendar partition with the same number of
-groups. Split CP, group-wise (Mondrian) quantiles, K-means clustering, and the regret
-identity are existing tools; we combine them into a comparison that holds the forecaster,
-the residuals, and the number of groups fixed.
+We evaluate CISSN across six public datasets (\cref{sec:protocol}). Do learned states
+improve interval scores beyond what calendar bins achieve on the same forecast errors?
+We compare state clusters with exact calendar phase and with calendar bins that match
+the number of clusters. In all \StableCellsCount{} settings with stable daily error
+profiles, the matched calendar bins scored lower than the state clusters. This ordering
+also held in comparisons that paired CISSN states with DLinear and PatchTST-lite residuals,
+which let us assess the state separately from the point accuracy of CISSN.
 
 % ---------------------------------------------------------------------------

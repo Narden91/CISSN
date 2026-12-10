@@ -1,30 +1,25 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We evaluated the Conformal Interval State-Space Network (CISSN) as a point forecaster
-and as a source of conditioning information for conformal prediction. As a point forecaster, CISSN had higher mean squared error than DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} settings on ECL, ETTh2, Weather, and Exchange. At $H=336$,
-state clusters changed the Winkler score by \rel{\PrimaryRel} on electricity load
-(ECL) and \rel{\SolarOneRel} on Solar relative to flat conformal prediction, with lower
-coverage on both datasets. In the matched comparisons, Coarse phase scored below
-state clusters in all \StableCellsCount{} settings with stable daily error profiles.
-This included DLinear and PatchTST-lite residuals paired with CISSN states. On ECL
-sampled across all hours, the lowest score at $H=336$ came from a flat interval that
-used the full calibration set.
+We tested whether learned CISSN states improved conformal interval scores beyond what
+calendar phase could explain. As a point forecaster, CISSN had higher mean squared error
+than DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} settings on ECL, ETTh2,
+Weather, and Exchange. At $H=336$, state clusters lowered the Winkler score and coverage
+on ECL sampled at one hour of the day and on Solar. On ECL sampled across all hours,
+the flat interval that used the full calibration set scored lowest at $H=336$.
 
-The quantile-score regret decomposition shows how calendar phase alone can produce
-gains over flat conformal prediction. In the stable periodic settings we studied,
-a calendar partition was sufficient to recover the score gains from CISSN states.
-The matched controls isolate the choice of partition on shared residuals, and the
-full-calibration flat baseline measures sensitivity to the calibration sample.
+The quantile-score regret decomposition explains how calendar phase can improve on
+flat conformal prediction. On the same forecast errors, Coarse phase scored below
+state clusters in all \StableCellsCount{} settings with stable daily error profiles.
+This included DLinear and PatchTST-lite residuals paired with CISSN states. These
+descriptive comparisons reused previously evaluated test splits.
 
 \section*{Broader impact}
 For applications such as electricity dispatch, narrow intervals can give a misleading
-impression of reliability when empirical coverage is below target. The matched
-comparisons illustrate why evaluations should report coverage alongside interval score
-and width at the horizons that matter for decisions.
+impression of reliability when empirical coverage is below target. Report coverage
+alongside interval score and width at the horizons that matter for decisions.
 
 \section*{Data availability and disclosure}
 The six datasets are publicly available from the benchmark sources cited in
 \cref{sec:datasets}. The anonymous supplementary material contains the code, configuration
-files, and scripts that regenerate all tables and figures from the saved results. The authors used large language models to assist with manuscript
-structure and editing and take responsibility for the content.
+files, and scripts that regenerate all tables and figures from the saved results. The authors used Claude AI to assist with manuscript editing and take responsibility for the content.
