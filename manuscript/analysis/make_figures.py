@@ -16,7 +16,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "manuscript" / "generated"
-FIG = ROOT / "manuscript" / "figures"
+FIG = ROOT / "manuscript" / "suppl_figure"
 PUB = ROOT / "results" / "publication"
 
 # Categorical slots 1, 2, 3, 5 of the validated reference palette (light mode); marker

@@ -23,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results_root", type=Path, default=ROOT / "results" / "publication")
     parser.add_argument("--horizon", type=int, default=336)
-    parser.add_argument("--figure-dir", type=Path, default=ROOT / "manuscript" / "figures")
+    parser.add_argument("--figure-dir", type=Path, default=ROOT / "manuscript" / "suppl_figure")
     parser.add_argument("--generated-dir", type=Path, default=ROOT / "manuscript" / "generated")
     args = parser.parse_args()
     cells = _load_cell_runs(args.results_root, {"ECL", "solar"})

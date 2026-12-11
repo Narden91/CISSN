@@ -325,12 +325,9 @@ def stage_supplementary_archive(
     for sub in ("sections", "appendix", "analysis", "generated", "tables"):
         if (ms_src / sub).is_dir():
             ms_count += _stage_tree(ms_src / sub, ms_dst / sub)
-    if (ms_src / "figures").is_dir():
-        ms_count += _stage_tree(
-            ms_src / "figures",
-            ms_dst / "figures",
-            allowed_suffixes={".pdf"},
-        )
+    for sub in ("figures", "suppl_figure"):
+        if (ms_src / sub).is_dir():
+            ms_count += _stage_tree(ms_src / sub, ms_dst / sub, allowed_suffixes={".pdf"})
     rank_json = ms_src / "hpc" / "ecl_forecast_rank.json"
     if rank_json.is_file():
         _copy_file(rank_json, ms_dst / "hpc" / "ecl_forecast_rank.json")
@@ -783,9 +780,9 @@ def smoke_test_repro(
             "manuscript/tables/tab_phase6_sensitivity.tex",
             "manuscript/figures/fig_protocol_dag.pdf",
             "manuscript/figures/fig_stability_and_decomp.pdf",
-            "manuscript/figures/forest_winkler.pdf",
-            "manuscript/figures/coverage_width_trade.pdf",
-            "manuscript/figures/origin_difference.pdf",
+            "manuscript/suppl_figure/forest_winkler.pdf",
+            "manuscript/suppl_figure/coverage_width_trade.pdf",
+            "manuscript/suppl_figure/origin_difference.pdf",
         )
         missing = [rel for rel in expected_outputs if not (tmp_root / rel).is_file()]
         if missing:

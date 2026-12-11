@@ -59,7 +59,7 @@ Every reported number comes from the generators in `manuscript/analysis/`, not m
   `\Cluster...` macros) and `strengthening` (ETTh2, Weather, Exchange, `\Followup...` macros).
 - `build_solar_baselines.py` reads the verified Solar baseline audit JSON and writes
   `tables/tab_solar_baselines.tex` and `generated/solar_baseline_numbers.tex`.
-- `plot_origin_difference.py` writes `figures/origin_difference.pdf` and `generated/origin_numbers.tex`.
+- `plot_origin_difference.py` writes `suppl_figure/origin_difference.pdf` and `generated/origin_numbers.tex`.
 - `build_main_assets.py` reads the generated CSVs and writes the merged main-text tables
   (`tab_cluster_scores_wide`, `tab_controls_merged`), `generated/main_assets_numbers.tex`, and
   Figures 1--2 (`fig_protocol_dag.pdf`, `fig_stability_and_decomp.pdf`).

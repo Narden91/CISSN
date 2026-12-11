@@ -98,7 +98,7 @@ def main():
     args = parser.parse_args()
     prefix = args.prefix
     root = Path(__file__).resolve().parents[1]
-    gen, figdir = args.generated_dir or root / "generated", args.figure_dir or root / "figures"
+    gen, figdir = args.generated_dir or root / "generated", args.figure_dir or root / "suppl_figure"
     tables = args.table_dir or args.generated_dir or root / "tables"
     gen.mkdir(parents=True, exist_ok=True)
     tables.mkdir(parents=True, exist_ok=True)
