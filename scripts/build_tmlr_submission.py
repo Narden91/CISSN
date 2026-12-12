@@ -68,6 +68,7 @@ EXCLUDED_MANUSCRIPT_ROOT_FILES = {
     "supplementary.log",
     "supplementary.out",
     "supplementary.synctex.gz",
+    "tmlr_all_in_one.tex",
     "tmlr_all_in_one.pdf",
     "tmlr_all_in_one.aux",
     "tmlr_all_in_one.bbl",

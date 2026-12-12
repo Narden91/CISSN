@@ -5,13 +5,13 @@ inside it. Main content and supplementary materials compile into strictly separa
 
 - `manuscript/build/main.pdf`: standalone regular-length TMLR manuscript (<= 12 pages of main
   content plus References, zero appendices).
-- `manuscript/build/supplementary.pdf`: consolidated standalone supplementary PDF (Sections S1--S10,
+- `manuscript/build/supplementary.pdf`: consolidated standalone supplementary PDF (Sections S1--S9,
   packaged as `supplementary_material.pdf` at the root of `submission/supplementary_material.zip`).
 
 | Path | Contents |
 | --- | --- |
 | `main.tex`, `supplementary.tex`, `refs.bib`, `tmlr.sty`, `tmlr.bst`, `fancyhdr.sty` | Anonymous TMLR main manuscript, standalone supplementary PDF source, bibliography, and official styles |
-| `sections/`, `appendix/` | Main manuscript sections (Sections 1--7) and Supplementary Sections S1--S6 (input by `supplementary.tex`) |
+| `appendix/` | Earlier section sources. The current PDFs use inline text in `main.tex` and `supplementary.tex` |
 | `tables/` | Generated LaTeX table bodies |
 | `figures/` | Generated figure PDFs |
 | `generated/` | Generated numerical macros and supporting CSV files |

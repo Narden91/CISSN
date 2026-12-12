@@ -1,18 +1,18 @@
 # Supplementary Material for Matched Calendar Controls for State-Conditional Conformal Prediction in Periodic Time Series
 
-This anonymised archive accompanies the regular-length manuscript submitted to Transactions on Machine Learning Research (TMLR). Main content (Sections 1--7 and References) and supplementary materials are strictly separated: this archive contains the unified standalone supplementary PDF (`supplementary_material.pdf`, Sections S1--S10), full source code, dated prespecifications, stored experiment configurations and summary outputs, and the scripts required to regenerate every reported number, table, and figure offline.
+This anonymised archive accompanies the regular-length manuscript submitted to Transactions on Machine Learning Research (TMLR). Main content (Sections 1--7 and References) and supplementary materials are strictly separated: this archive contains the unified standalone supplementary PDF (`supplementary_material.pdf`, Sections S1--S9), full source code, dated prespecifications, stored experiment configurations and summary outputs, and the scripts required to regenerate every reported number, table, and figure offline.
 
 ## 1. Archive Structure
 
 | Path | Contents |
 | --- | --- |
-| `supplementary_material.pdf` | Unified standalone supplementary document (Sections S1--S10: full model specification and proof of Proposition 1, point-accuracy and Solar baseline supplement, secondary interval tables and Phase 6 bootstrap sensitivity, follow-up calendar/NMI/gain-correlation diagnostics and ACI grid, no-RevIN ablations and DeepState-lite, protocol deviations and run provenance, complete multi-$\alpha$ grids, absolute-unit paired CIs, per-horizon coverage quantiles, and supplementary diagnostic figure sheets). |
+| `supplementary_material.pdf` | Unified standalone supplementary document (Sections S1--S9: full model specification and proof of Proposition 1, point-accuracy and Solar baseline supplement, secondary interval tables and Phase 6 bootstrap sensitivity, follow-up calendar/NMI/gain-correlation diagnostics and ACI grid, no-RevIN ablations and DeepState-lite, protocol deviations and run provenance, complete multi-$\alpha$ grids, absolute-unit paired CIs, per-horizon coverage quantiles, and supplementary diagnostic figure sheets). |
 | `cissn/` | Core package: structured state-space encoder (`models/encoder.py`, `models/anchored.py`), forecast head, reversible instance normalisation (`revin.py`), disentanglement loss, state-conditional / phase / ACI conformal calibrators, data loaders, and moving-block bootstrap inference. |
 | `experiments/` | Benchmark runner (`run_benchmark.py`), frozen-checkpoint follow-up suite (`run_paper_suite.py`), and YAML protocol files. |
 | `scripts/` | Paired inference (`paired_interval_inference.py`), ACI comparison, dataset verification/download utilities, and diagnostic scripts. |
 | `config_examples/` | Command-line parameter reference for benchmark experiments. |
 | `docs/` | Dated prespecifications (`prespecification.md`, `prespecification_solar.md`) and technical documentation (`architecture.md`, `datasets.md`, `flow.md`, `methodology.md`). |
-| `manuscript/` | Anonymised LaTeX sources (`main.tex`, `supplementary.tex`, single self-contained `tmlr_all_in_one.tex`, `sections/`, `appendix/`, `refs.bib`, TMLR styles), generated macros (`generated/`), table bodies (`tables/`), vector figures (`figures/*.pdf`), forecast-rank diagnostic (`hpc/ecl_forecast_rank.json`), and regeneration scripts (`analysis/*.py`). |
+| `manuscript/` | Anonymised LaTeX sources (`main.tex`, `supplementary.tex`, `appendix/`, `refs.bib`, TMLR styles), generated macros (`generated/`), table bodies (`tables/`), figures (`figures/` and `suppl_figure/`), forecast-rank diagnostic (`hpc/ecl_forecast_rank.json`), and regeneration scripts (`analysis/*.py`). |
 | `results/` | Stored run configurations, environments, metrics, selection records, Phase 6 bootstrap sensitivity JSONs, saved-array Solar baseline verification JSON, lightweight per-origin and per-horizon `.npy` score arrays, and follow-up summaries needed to regenerate all manuscript outputs offline. (The Solar manifest records `<redacted_path>/rescore_solar_fast.py`, a thin driver that called the archived `experiments/run_paper_suite.py` scorers with clipped ACI on transferred H100 prediction caches; all reload checks passed.) |
 | `tests/` | Automated unit tests covering models, losses, conformal calibrators, inference, and follow-up scoring logic. |
 | `pyproject.toml`, `LICENSE` | Package specification and public-domain licence. |
@@ -85,13 +85,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error supplementary.tex
 ```
 
-Compiled outputs are written to `manuscript/build/main.pdf` and `manuscript/build/supplementary.pdf` (configured via `manuscript/.latexmkrc`). To compile the single all-in-one PDF (main text, references, and Appendices S1--S10 with zero `\input{}` calls and inlined bibliography):
-
-```bash
-cd manuscript
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build tmlr_all_in_one.tex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build tmlr_all_in_one.tex
-```
+Compiled outputs are written to `manuscript/build/main.pdf` and `manuscript/build/supplementary.pdf` (configured via `manuscript/.latexmkrc`).
 
 ## 5. Running the Unit Test Suite
 
@@ -110,7 +104,7 @@ pytest -q
 - **Section S7:** Complete follow-up metrics across all nine calibrators at $\alpha \in \{0.05, 0.10, 0.20\}$.
 - **Section S8:** Paired differences in absolute units and additional nested/ratio-of-means CIs.
 - **Section S9:** Per-horizon-step empirical coverage quantiles (minimum, 5th percentile, median).
-- **Section S10:** Seven full-page diagnostic figure sheets (`Figures S5--S11`).
+- Sections S4, S7 and S8 contain Figures S5--S7, S8--S9 and S10--S11, respectively.
 
 ## 7. Omitted Heavy Artefacts and Public Datasets
 
