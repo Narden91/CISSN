@@ -1,0 +1,230 @@
+\begin{thebibliography}{31}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Angelopoulos \& Bates(2023)Angelopoulos and
+  Bates]{angelopoulos2023gentle}
+Anastasios~N. Angelopoulos and Stephen Bates.
+\newblock Conformal prediction: A gentle introduction.
+\newblock \emph{Foundations and Trends in Machine Learning}, 16\penalty0
+  (4):\penalty0 494--591, 2023.
+
+\bibitem[Auer et~al.(2023)Auer, Gauch, Klotz, and
+  Hochreiter]{auer2023conformal}
+Andreas Auer, Martin Gauch, Daniel Klotz, and Sepp Hochreiter.
+\newblock Conformal prediction for time series with modern {Hopfield} networks.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, pp.\  56027--56074, 2023.
+\newblock URL
+  \url{https://proceedings.neurips.cc/paper_files/paper/2023/hash/aef75887979ae1287b5deb54a1e3cbda-Abstract-Conference.html}.
+
+\bibitem[Barber et~al.(2021)Barber, Cand{\`e}s, Ramdas, and
+  Tibshirani]{barber2021limits}
+Rina~Foygel Barber, Emmanuel~J. Cand{\`e}s, Aaditya Ramdas, and Ryan~J.
+  Tibshirani.
+\newblock The limits of distribution-free conditional predictive inference.
+\newblock \emph{Information and Inference: A Journal of the IMA}, 10\penalty0
+  (2):\penalty0 455--482, 2021.
+
+\bibitem[Barber et~al.(2023)Barber, Cand{\`e}s, Ramdas, and
+  Tibshirani]{barber2023beyond}
+Rina~Foygel Barber, Emmanuel~J. Cand{\`e}s, Aaditya Ramdas, and Ryan~J.
+  Tibshirani.
+\newblock Conformal prediction beyond exchangeability.
+\newblock \emph{The Annals of Statistics}, 51\penalty0 (2):\penalty0 816--845,
+  2023.
+
+\bibitem[Chen et~al.(2024)Chen, Ren, and Cheng]{chen2024ctssf}
+Baiting Chen, Zhimei Ren, and Lu~Cheng.
+\newblock Conformalized time series with semantic features.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37, pp.\  121449--121474, 2024.
+\newblock URL
+  \url{https://proceedings.neurips.cc/paper_files/paper/2024/hash/dbfb7b1443583fc7ab87e8b1b4f48c9c-Abstract-Conference.html}.
+
+\bibitem[Ehm et~al.(2016)Ehm, Gneiting, Jordan, and
+  Kr{\"u}ger]{ehm2016quantiles}
+Werner Ehm, Tilmann Gneiting, Alexander Jordan, and Fabian Kr{\"u}ger.
+\newblock Of quantiles and expectiles: Consistent scoring functions, {Choquet}
+  representations and forecast rankings.
+\newblock \emph{Journal of the Royal Statistical Society: Series B (Statistical
+  Methodology)}, 78\penalty0 (3):\penalty0 505--562, 2016.
+\newblock \doi{10.1111/rssb.12154}.
+
+\bibitem[Gal \& Ghahramani(2016)Gal and Ghahramani]{gal2016dropout}
+Yarin Gal and Zoubin Ghahramani.
+\newblock Dropout as a {B}ayesian approximation: Representing model uncertainty
+  in deep learning.
+\newblock In \emph{Proceedings of the 33rd International Conference on Machine
+  Learning}, volume~48, pp.\  1050--1059. PMLR, 2016.
+
+\bibitem[Gibbs \& Cand{\`e}s(2021)Gibbs and Cand{\`e}s]{gibbs2021adaptive}
+Isaac Gibbs and Emmanuel~J. Cand{\`e}s.
+\newblock Adaptive conformal inference under distribution shift.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~34, pp.\  1660--1672, 2021.
+
+\bibitem[Gneiting \& Raftery(2007)Gneiting and Raftery]{gneiting2007strictly}
+Tilmann Gneiting and Adrian~E. Raftery.
+\newblock Strictly proper scoring rules, prediction, and estimation.
+\newblock \emph{Journal of the American Statistical Association}, 102\penalty0
+  (477):\penalty0 359--378, 2007.
+
+\bibitem[Guan(2023)]{guan2023localized}
+Leying Guan.
+\newblock Localized conformal prediction: A generalized inference framework for
+  conformal prediction.
+\newblock \emph{Biometrika}, 110\penalty0 (1):\penalty0 33--50, 2023.
+\newblock \doi{10.1093/biomet/asac040}.
+\newblock URL \url{https://academic.oup.com/biomet/article/110/1/33/6647831}.
+
+\bibitem[Kim et~al.(2022)Kim, Kim, Tae, Park, Choi, and
+  Choo]{kim2022reversible}
+Taesung Kim, Jinhee Kim, Yunwon Tae, Cheonbok Park, Jang-Ho Choi, and Jaegul
+  Choo.
+\newblock Reversible instance normalization for accurate time-series
+  forecasting against distribution shift.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+\newblock URL \url{https://openreview.net/forum?id=cGDAkQo1C0p}.
+
+\bibitem[K{\"u}nsch(1989)]{kunsch1989jackknife}
+Hans~R. K{\"u}nsch.
+\newblock The jackknife and the bootstrap for general stationary observations.
+\newblock \emph{The Annals of Statistics}, 17\penalty0 (3):\penalty0
+  1217--1241, 1989.
+
+\bibitem[Lai et~al.(2018)Lai, Chang, Yang, and Liu]{lai2018modeling}
+Guokun Lai, Wei-Cheng Chang, Yiming Yang, and Hanxiao Liu.
+\newblock Modeling long- and short-term temporal patterns with deep neural
+  networks.
+\newblock In \emph{The 41st International ACM SIGIR Conference on Research and
+  Development in Information Retrieval}, pp.\  95--104, 2018.
+
+\bibitem[Lakshminarayanan et~al.(2017)Lakshminarayanan, Pritzel, and
+  Blundell]{lakshminarayanan2017simple}
+Balaji Lakshminarayanan, Alexander Pritzel, and Charles Blundell.
+\newblock Simple and scalable predictive uncertainty estimation using deep
+  ensembles.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, pp.\  6402--6413, 2017.
+
+\bibitem[Lee et~al.(2025)Lee, Xu, and Xie]{lee2025kowcpi}
+Jonghyeok Lee, Chen Xu, and Yao Xie.
+\newblock Kernel-based optimally weighted conformal time-series prediction.
+\newblock In \emph{International Conference on Learning Representations}, 2025.
+\newblock URL \url{https://openreview.net/forum?id=oP7arLOWix}.
+
+\bibitem[Lei et~al.(2018)Lei, G'Sell, Rinaldo, Tibshirani, and
+  Wasserman]{lei2018distribution}
+Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan~J. Tibshirani, and Larry
+  Wasserman.
+\newblock Distribution-free predictive inference for regression.
+\newblock \emph{Journal of the American Statistical Association}, 113\penalty0
+  (523):\penalty0 1094--1111, 2018.
+
+\bibitem[Neglia et~al.(2026)Neglia, Cini, Bronstein, and
+  Bianchi]{neglia2026rescp}
+Roberto Neglia, Andrea Cini, Michael~M. Bronstein, and Filippo~Maria Bianchi.
+\newblock {ResCP}: Reservoir conformal prediction for time series forecasting.
+\newblock In \emph{International Conference on Learning Representations}, 2026.
+\newblock URL \url{https://openreview.net/forum?id=WGqibe5H3W}.
+
+\bibitem[Nie et~al.(2023)Nie, Nguyen, Sinthong, and Kalagnanam]{nie2023time}
+Yuqi Nie, Nam~H. Nguyen, Phanwadee Sinthong, and Jayant Kalagnanam.
+\newblock A time series is worth 64 words: Long-term forecasting with
+  transformers.
+\newblock In \emph{International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=Jbdc0vTOcol}.
+
+\bibitem[Papadopoulos et~al.(2002)Papadopoulos, Proedrou, Vovk, and
+  Gammerman]{papadopoulos2002inductive}
+Harris Papadopoulos, Kostas Proedrou, Volodya Vovk, and Alex Gammerman.
+\newblock Inductive confidence machines for regression.
+\newblock In \emph{Machine Learning: ECML 2002}, volume 2430 of \emph{Lecture
+  Notes in Computer Science}, pp.\  345--356. Springer, 2002.
+
+\bibitem[Rangapuram et~al.(2018)Rangapuram, Seeger, Gasthaus, Stella, Wang, and
+  Januschowski]{rangapuram2018deep}
+Syama~Sundar Rangapuram, Matthias~W. Seeger, Jan Gasthaus, Lorenzo Stella,
+  Yuyang Wang, and Tim Januschowski.
+\newblock Deep state space models for time series forecasting.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~31, pp.\  7785--7794, 2018.
+
+\bibitem[Romano et~al.(2019)Romano, Patterson, and
+  Cand{\`e}s]{romano2019conformalized}
+Yaniv Romano, Evan Patterson, and Emmanuel~J. Cand{\`e}s.
+\newblock Conformalized quantile regression.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~32, pp.\  3538--3548, 2019.
+
+\bibitem[Stankeviciute et~al.(2021)Stankeviciute, Alaa, and van~der
+  Schaar]{stankeviciute2021conformal}
+Kamile Stankeviciute, Ahmed~M. Alaa, and Mihaela van~der Schaar.
+\newblock Conformal time-series forecasting.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~34, pp.\  6216--6228, 2021.
+
+\bibitem[Sun \& Yu(2024)Sun and Yu]{sun2024copula}
+Sophia Sun and Rose Yu.
+\newblock Copula conformal prediction for multi-step time series prediction.
+\newblock In \emph{International Conference on Learning Representations}, 2024.
+\newblock URL
+  \url{https://proceedings.iclr.cc/paper_files/paper/2024/hash/8707924df5e207fa496f729f49069446-Abstract-Conference.html}.
+
+\bibitem[Vovk et~al.(2005)Vovk, Gammerman, and Shafer]{vovk2005algorithmic}
+Vladimir Vovk, Alexander Gammerman, and Glenn Shafer.
+\newblock \emph{Algorithmic Learning in a Random World}.
+\newblock Springer, 2005.
+
+\bibitem[Wilcoxon(1945)]{wilcoxon1945individual}
+Frank Wilcoxon.
+\newblock Individual comparisons by ranking methods.
+\newblock \emph{Biometrics Bulletin}, 1\penalty0 (6):\penalty0 80--83, 1945.
+
+\bibitem[Winkler(1972)]{winkler1972decision}
+Robert~L. Winkler.
+\newblock A decision-theoretic approach to interval estimation.
+\newblock \emph{Journal of the American Statistical Association}, 67\penalty0
+  (337):\penalty0 187--191, 1972.
+
+\bibitem[Wu et~al.(2021)Wu, Xu, Wang, and Long]{wu2021autoformer}
+Haixu Wu, Jiehui Xu, Jianmin Wang, and Mingsheng Long.
+\newblock Autoformer: Decomposition transformers with auto-correlation for
+  long-term series forecasting.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~34, pp.\  22419--22430, 2021.
+
+\bibitem[Xu \& Xie(2021)Xu and Xie]{xu2021conformal}
+Chen Xu and Yao Xie.
+\newblock Conformal prediction interval for dynamic time-series.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine
+  Learning}, volume 139, pp.\  11559--11569. PMLR, 2021.
+\newblock URL \url{https://proceedings.mlr.press/v139/xu21h.html}.
+
+\bibitem[Xu \& Xie(2023)Xu and Xie]{xu2023sequential}
+Chen Xu and Yao Xie.
+\newblock Sequential predictive conformal inference for time series.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning}, volume 202, pp.\  38707--38727. PMLR, 2023.
+\newblock URL \url{https://proceedings.mlr.press/v202/xu23r.html}.
+
+\bibitem[Zeng et~al.(2023)Zeng, Chen, Zhang, and Xu]{zeng2023transformers}
+Ailing Zeng, Muxi Chen, Lei Zhang, and Qiang Xu.
+\newblock Are transformers effective for time series forecasting?
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~37, pp.\  11121--11128, 2023.
+
+\bibitem[Zhou et~al.(2021)Zhou, Zhang, Peng, Zhang, Li, Xiong, and
+  Zhang]{zhou2021informer}
+Haoyi Zhou, Shanghang Zhang, Jieqi Peng, Shuai Zhang, Jianxin Li, Hui Xiong,
+  and Wancai Zhang.
+\newblock Informer: Beyond efficient transformer for long sequence time-series
+  forecasting.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pp.\  11106--11115, 2021.
+
+\end{thebibliography}
