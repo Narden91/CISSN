@@ -1,5 +1,7 @@
 % !TeX program = pdflatex
 % Compile with pdfLaTeX and keep suppl_figure next to this file.
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
 \begin{filecontents*}{tmlr.sty}
 %%%% TMLR Macros (LaTex)
 %%%% Adapted by Hugo Larochelle and Fabian Pedregosa from the
@@ -214,7 +216,7 @@ plus      -0.5ex minus -.2ex}{0.5ex plus
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
 \usepackage{xurl}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,csquotes}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
 \usepackage{placeins}
 \usepackage[capitalise,noabbrev]{cleveref}
 \raggedbottom
@@ -3529,12 +3531,12 @@ Section & Main link & Contents \\
 \midrule
 \cref{app:model} & \mainsec{3} & Full CISSN encoder, loss, hybrid specification, and proof of \mainprop{1} \\
 \cref{sec:point} & \mainsec{5.3} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), additional Solar baselines (\cref{tab:solar_baselines}) \\
-\cref{app:secondary} & \mainsec{5.1} & Interval results (Tables~\ref{tab:exposed}--\ref{tab:mechanisms}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), Figures~\ref{fig:forest}--\ref{fig:origin_difference} \\
-\cref{app:followup} & \mainsec{5.2}--\mainsec{5.3} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (Tables~\ref{tab:supp_calendar}--\ref{tab:aci}), \cref{fig:cluster_phase} \\
+\cref{app:secondary} & \mainsec{5.1} & Interval results (Tables~\ref{tab:exposed}--\ref{tab:interval_summary}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), Figures~\ref{fig:forest}--\ref{fig:origin_difference} \\
+\cref{app:followup} & \mainsec{5.2}--\mainsec{5.3} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (Tables~\ref{tab:supp_calendar}--\ref{tab:aci}), Figures~\ref{fig:cluster_phase}--\ref{fig:supp_followup_clusters} \\
 \cref{app:ablations_root} & \mainsec{4.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
 \cref{app:provenance} & \mainsec{4.1}--\mainsec{4.2} & Test-set reuse, validation, and hardware (\cref{tab:provenance}) \\
-\cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Interval results at $\alpha\in\{0.05,0.10,0.20\}$ \\
-\cref{sec:supp_ci} & \mainsec{5.2}--\mainsec{5.3} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested or ratio CIs \\
+\cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Interval results at $\alpha\in\{0.05,0.10,0.20\}$, Figures~\ref{fig:supp_cluster_trade}--\ref{fig:supp_followup_trade} \\
+\cref{sec:supp_ci} & \mainsec{5.2}--\mainsec{5.3} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested or ratio CIs, Figures~\ref{fig:supp_cluster_ci}--\ref{fig:supp_followup_ci} \\
 \cref{sec:supp_horizon} & \mainsec{5.2}--\mainsec{5.3} & Per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
 \bottomrule
 \end{tabular}
@@ -3673,7 +3675,7 @@ Seed & Origins & Base MSE & Hybrid MSE & Change & Channels improved & Worst chan
 }
 \end{table}
 
-\Cref{tab:solar_baselines} reports an additional Solar comparison from separate H100 fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.3} use a separate set of H100 fits under a shared conditioning design.
+\Cref{tab:solar_baselines} reports an additional Solar comparison from separate NVIDIA~GeForce RTX~5080 Laptop GPU fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.3} use a separate set of NVIDIA~H100 fits under a shared conditioning design.
 
 \begin{table}[!htbp]
 \centering
@@ -3699,7 +3701,7 @@ PatchTST-lite & 336 & 0.275 & 0.243 (0.007) & 0.849 & 1.318 & 2.616 \\
 \section{Interval results and bootstrap sensitivity}
 \label{app:secondary}
 
-The dataset--horizon results in \cref{tab:exposed,tab:trade,tab:mechanisms,fig:forest,fig:trade} extend the state-versus-flat comparisons in \mainsec{5.1}. \Cref{tab:phase6_sensitivity,fig:origin_difference} show how the ECL and Solar results vary with the bootstrap specification and across the test period.
+The dataset--horizon results in \cref{tab:exposed,tab:trade,tab:interval_summary,fig:forest,fig:trade} extend the state-versus-flat comparisons in \mainsec{5.1}. \Cref{tab:phase6_sensitivity,fig:origin_difference} show how the ECL and Solar results vary with the bootstrap specification and across the test period.
 
 \begin{table}[!htbp]
 \centering
@@ -3768,7 +3770,7 @@ ETTh1$^\S$ & 720 & -2.67 & -2.18 & -0.008 & -0.003 & -0.005 & 0.012 & 0.006 \\
 \centering
 \caption{Winkler score, marginal coverage (Cov., with 95\% block-bootstrap CI for cluster SCCP),
 worst state-norm bin coverage, and forecast-to-target variance ratio (VR) of the three split calibrators per cell (mean over three seeds; scalar geometry for state-scaled CP). Solar is reported in \maintab{2}. $^\ast$Fewer than ten bootstrap blocks. $^\S$ETTh1 results informed model selection.}
-\label{tab:mechanisms}
+\label{tab:interval_summary}
 \footnotesize
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrlrrrr}
 \toprule
@@ -4188,30 +4190,31 @@ Adding RevIN (\mainsec{4.1}) changed validation MSE at $H=336$ from \SelValMseEt
 \subsection{Hardware and reproducibility}
 \label{app:provenance_runs}
 
-\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the benchmark grid. Every model across the benchmark grid, the matched ECL and Solar comparisons (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}), and the \SolarBaselineRuns{} additional Solar baselines (\cref{tab:solar_baselines}) was trained on NVIDIA~H100 GPUs. The benchmark grid includes 54 CISSN fits on ETTh1, ETTh2, Weather, and Exchange and 12 CISSN fits on ECL and Solar (\NRunsCissn{} CISSN fits in total). The matched ECL and Solar comparisons use 36 H100 fits across CISSN, DLinear, and PatchTST-lite. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} use their full calibration sets without CISSN state conditioning and are reported separately.
+\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the benchmark grid. Across the benchmark grid, 54 CISSN fits (on ETTh1, ETTh2, Weather, and Exchange) and 54 DeepState-lite fits trained on NVIDIA~GeForce RTX~5080 Laptop GPUs (Machine~A), while 12 CISSN fits (on ECL and Solar) and all 243 remaining benchmark runs trained on NVIDIA~H100 GPUs (Machine~B; \NRunsCissn{} CISSN fits in total). The 36 matched ECL and Solar comparisons (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}) used NVIDIA~H100 fits across CISSN, DLinear, and PatchTST-lite, and the 18 follow-up comparisons on ETTh2, Weather, and Exchange reloaded the Machine~A CISSN checkpoints. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} trained on Machine~A, used their full calibration sets without CISSN state conditioning, and are reported separately.
 
 \begin{table}[!htbp]
 \centering
-\caption{Training run inventory for the benchmark grid. All training runs used NVIDIA~H100 GPUs. The separate \SolarBaselineRuns{}-run Solar baseline comparison appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
+\caption{Training run inventory for the benchmark grid. Machine~A is an NVIDIA~GeForce RTX~5080 Laptop GPU (108 runs) and Machine~B is an NVIDIA~H100 (255 runs). The separate \SolarBaselineRuns{}-run Solar baseline comparison on Machine~A appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
 \label{tab:provenance}
 \footnotesize
 \begin{tabular}{lll}
 \toprule
 Model & Training GPU & Runs \\
 \midrule
-CISSN & NVIDIA~H100 & 66 \\
-Deep Ens.$^\dagger$ & NVIDIA~H100 & 60 \\
-DeepState-lite & NVIDIA~H100 & 54 \\
-DLinear & NVIDIA~H100 & 60 \\
-Hybrid & NVIDIA~H100 & 3 \\
-MC-Dropout$^\dagger$ & NVIDIA~H100 & 60 \\
-PatchTST-lite & NVIDIA~H100 & 60 \\
+CISSN (ETTh1, ETTh2, Weather, Exchange) & RTX~5080 Laptop GPU (Machine~A) & 54 \\
+CISSN (ECL, Solar) & NVIDIA~H100 (Machine~B) & 12 \\
+Deep Ens.$^\dagger$ & NVIDIA~H100 (Machine~B) & 60 \\
+DeepState-lite & RTX~5080 Laptop GPU (Machine~A) & 54 \\
+DLinear & NVIDIA~H100 (Machine~B) & 60 \\
+Hybrid & NVIDIA~H100 (Machine~B) & 3 \\
+MC-Dropout$^\dagger$ & NVIDIA~H100 (Machine~B) & 60 \\
+PatchTST-lite & NVIDIA~H100 (Machine~B) & 60 \\
 \bottomrule
 \end{tabular}
 
 \end{table}
 
-The experiments used Python 3.12, PyTorch 2.11 with CUDA 12.8, NumPy 2.3, scikit-learn 1.8 for K-means, and SciPy 1.17 for the signed-rank test. Two duplicate Weather fits at $H=192$ with the same settings differed by 1.3\% and 1.7\% in cluster SCCP Winkler score across repeated H100 runs. The reported estimates use the first complete fit in each pair.
+The experiments used Python 3.12, PyTorch 2.11 with CUDA 12.8, NumPy 2.3, scikit-learn 1.8 for K-means, and SciPy 1.17 for the signed-rank test. Two duplicate Weather fits at $H=192$ with the same settings differed by 1.3\% and 1.7\% in cluster SCCP Winkler score across repeated RTX~5080 Laptop GPU runs. The reported estimates use the first complete fit in each pair.
 
 Per-origin scores reproduced the aggregate Winkler score in all \NPerOriginChecks{} fit--calibrator pairs. ACI recomputations with no adaptation matched Flat paired within \AciMaxDrift{}. Post-training GPU recomputations reproduced the scores for ETTh2, Weather, and Exchange. Post-training CPU recomputations on ECL and Solar matched width and Winkler scores within \ClusterReproScoreDrift{} on all Solar origins and on the shared ECL origins (\ClusterEclLongReproOrigins{} at $H=336$ and \ClusterEclShortReproOrigins{} at $H=96$). Coverage differences were at most one target cell per origin (maximum relative difference \ClusterReproCoverageDrift{}).
 
