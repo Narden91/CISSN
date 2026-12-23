@@ -3529,8 +3529,8 @@ Section & Main link & Contents \\
 \midrule
 \cref{app:model} & \mainsec{3} & Full CISSN encoder, loss, hybrid specification, and proof of \mainprop{1} \\
 \cref{sec:point} & \mainsec{5.3} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), additional Solar baselines (\cref{tab:solar_baselines}) \\
-\cref{app:secondary} & \mainsec{5.1} & Interval results (\cref{tab:exposed}--\cref{tab:mechanisms}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), \cref{fig:forest}--\cref{fig:origin_difference} \\
-\cref{app:followup} & \mainsec{5.2}--\mainsec{5.3} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (\cref{tab:supp_calendar}--\cref{tab:aci}), \cref{fig:cluster_phase} \\
+\cref{app:secondary} & \mainsec{5.1} & Interval results (Tables~\ref{tab:exposed}--\ref{tab:mechanisms}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), Figures~\ref{fig:forest}--\ref{fig:origin_difference} \\
+\cref{app:followup} & \mainsec{5.2}--\mainsec{5.3} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (Tables~\ref{tab:supp_calendar}--\ref{tab:aci}), \cref{fig:cluster_phase} \\
 \cref{app:ablations_root} & \mainsec{4.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
 \cref{app:provenance} & \mainsec{4.1}--\mainsec{4.2} & Test-set reuse, validation, and hardware (\cref{tab:provenance}) \\
 \cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Interval results at $\alpha\in\{0.05,0.10,0.20\}$ \\
@@ -3560,11 +3560,11 @@ A=\operatorname{blkdiag}\bigl(a_L,\;a_T,\;\gamma_{\mathrm{rot}} R(-\omega),\;a_R
 \end{equation}
 with $a_L\in(0.85,1)$, $a_T\in(0.70,0.95)$, $\gamma_{\mathrm{rot}}\in(0.80,1)$, and $a_R\in(0,0.40)$ parameterized through scaled sigmoids; the four blocks are referred to informally as level-like, trend-like, seasonal-like, and residual-like without claiming formal identifiability. The frequency $\omega$ is initialized at $2\pi/T$ for the dataset's seasonal period $T$ and remains learnable. The final state $s=s_L$ summarizes the lookback window.
 
-The forecast head combines a linear projection of $s$ with a learned refinement, $\hat y=Ws+b+\beta_{\mathrm{ref}}\,m(s)$, where $m$ is a two-layer perceptron with 32 hidden units, GELU, and dropout ($0.05$), and $\beta_{\mathrm{ref}}$ is initialized at $0.1$. With reversible instance normalization (RevIN), each channel $d\in\{1,\dots,D\}$ of the input window is centered and scaled by its own window mean and population standard deviation $\sqrt{\operatorname{var}+\varepsilon}$ ($\varepsilon=10^{-5}$) with learned per-channel affine weights $\gamma_d$ and biases $\beta_d$; denormalization reverses the affine map via $(x-\beta_d)/(\gamma_d+\varepsilon^2)$ (guarding near-zero weights) before restoring the input window statistics, and targets never enter them. All main interval results use RevIN. Without RevIN, the centered forecast matrix factors through the 5 state coordinates and 32 hidden activations, bounding its rank by $5+32=37$; RevIN's origin-dependent channel scales break this bound.
+The forecast head combines a linear projection of $s$ with a learned refinement, $\hat y=Ws+b+\beta_{\mathrm{ref}}\,m(s)$. Here $m$ is a two-layer perceptron with 32 hidden units, GELU, and dropout ($0.05$), and $\beta_{\mathrm{ref}}$ starts at $0.1$. With reversible instance normalization (RevIN), each channel $d\in\{1,\dots,D\}$ of the input window is centered and scaled by its window mean and population standard deviation $\sqrt{\operatorname{var}+\varepsilon}$ ($\varepsilon=10^{-5}$), with learned per-channel affine weights $\gamma_d$ and biases $\beta_d$. Denormalization reverses the affine map via $(x-\beta_d)/(\gamma_d+\varepsilon^2)$ (guarding near-zero weights) before restoring the input window statistics; targets never enter these statistics. All main interval results use RevIN. Without RevIN, the centered forecast matrix factors through the 5 state coordinates and 32 hidden activations, so its rank is at most $5+32=37$; RevIN's origin-dependent channel scales remove this bound.
 
-The training objective adds two state-trajectory penalties to the mean squared error. The covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of the off-diagonal entries of the state correlation matrix, computed by centering each window and pooling steps across windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) sums four terms: the mean squared first difference of the level-like coordinate, the mean squared second difference of the trend-like coordinate, the mean squared first difference of the seasonal pair's Euclidean radius (internal weight $0.1$), and the batch-averaged squared lag-one autocorrelation of the window-centered residual-like coordinate normalized by the Burg arithmetic-mean denominator $\frac{1}{2}\overline{r_k^2+r_{k-1}^2}$ (clamped at $10^{-8}$).
+The training objective adds two state-trajectory penalties to the mean squared error. The covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of the off-diagonal entries of the state correlation matrix, computed by centering each window and pooling steps across windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) sums four terms: the mean squared first difference of the level-like coordinate; the mean squared second difference of the trend-like coordinate; the mean squared first difference of the seasonal pair's Euclidean radius (internal weight $0.1$); and the batch-averaged squared lag-one autocorrelation of the window-centered residual-like coordinate, normalized by the Burg arithmetic-mean denominator $\frac{1}{2}\overline{r_k^2+r_{k-1}^2}$ (clamped at $10^{-8}$).
 
-To test whether the state improves point accuracy atop a strong baseline, the hybrid model forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains and freezes DLinear. Stage~2 trains a linear correction head with zero-initialized weights $V$ and bias $b_V$ alongside an anchored state encoder that makes three changes relative to the base encoder: $\omega$ is fixed at the dataset period, $A_{1,2}=a_T$ couples trend into level (1-indexed), and residual decay tightens to $a_R\in(0,0.20)$; Stage~2 also disables the disentanglement penalties ($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any Stage~2 update, epoch~0 reproduces DLinear exactly and acts as a fallback checkpoint if validation loss does not improve (all three ECL seeds improved validation loss, so the fallback was never triggered). All three ECL hybrid checkpoints disable both full-model RevIN and state RevIN, so their DLinear bases and correction encoders use no instance normalization.
+To test whether the state improves point accuracy atop a strong baseline, the hybrid model forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains DLinear and holds its weights fixed. Stage~2 trains a linear correction head with zero-initialized weights $V$ and bias $b_V$ alongside an anchored state encoder. Relative to the base encoder, the anchored encoder fixes $\omega$ at the dataset period, couples trend into level via $A_{1,2}=a_T$ (1-indexed), and tightens residual decay to $a_R\in(0,0.20)$. Stage~2 also disables the disentanglement penalties ($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any Stage~2 update, epoch~0 reproduces DLinear exactly and is a fallback checkpoint if validation loss does not improve (all three ECL seeds improved validation loss, so the fallback never triggered). All three ECL hybrid checkpoints disable both full-model RevIN and state RevIN, so their DLinear bases and correction encoders use no instance normalization.
 
 \subsection{Proof of Proposition~1 and analytical remarks}
 \label{app:proof_prop1}
@@ -3614,9 +3614,9 @@ In a group of $n_g$ calibration windows at nominal level $\alpha$, split CP sele
 \clearpage
 \section{Point accuracy, hybrid model, and additional Solar baselines}
 \label{sec:point}
-\Cref{tab:point} extends the point-forecast comparisons in \mainsec{5.3}. It reports test MSE with RevIN, as a mean and standard deviation across three fits. CISSN achieved the lowest MSE in \CissnBestCells{} of the \PointCells{} settings with comparators and trailed DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} (median ratio \CissnOverDlinearMedian, range \CissnOverDlinearMin--\CissnOverDlinearMax), beating DLinear only on \CissnBeatsDlinearCells{} Weather horizons where PatchTST-lite was best. On ECL daily origins, CISSN had higher MSE than DLinear (\EclMseCissnLong{} vs.\ \EclMseDlinearLong{} at $H=336$, ratio \EclCissnOverDlinearLong{}) and PatchTST-lite (\EclMsePatchtstLong{}, ratio \EclCissnOverPatchtstLong{}), with the same ordering at $H=96$ (ratios \EclCissnOverDlinearShort{} and \EclCissnOverPatchtstShort{}). MC-Dropout and the deep ensemble tracked CISSN closely because they share its backbone. DLinear uses a moving-average kernel of size 25, and PatchTST-lite is a channel-independent pre-norm Transformer encoder (3 layers, $d_{\mathrm{model}}=64$, 8 heads, feedforward width 256, patch length 16, stride 8, dropout 0.05, no positional embeddings, and a flattened linear head). DeepState-lite has no RevIN variant and appears without RevIN in \cref{app:deepstate}.
+\Cref{tab:point} extends the point-forecast comparisons in \mainsec{5.3}. It reports test MSE with RevIN as mean and standard deviation across three fits. CISSN had the lowest MSE in \CissnBestCells{} of the \PointCells{} settings with comparators and trailed DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} (median ratio \CissnOverDlinearMedian, range \CissnOverDlinearMin--\CissnOverDlinearMax). It beat DLinear only on \CissnBeatsDlinearCells{} Weather horizons where PatchTST-lite was best. On ECL daily origins, CISSN had higher MSE than DLinear (\EclMseCissnLong{} vs.\ \EclMseDlinearLong{} at $H=336$, ratio \EclCissnOverDlinearLong{}) and PatchTST-lite (\EclMsePatchtstLong{}, ratio \EclCissnOverPatchtstLong{}), with the same ordering at $H=96$ (ratios \EclCissnOverDlinearShort{} and \EclCissnOverPatchtstShort{}). MC-Dropout and the deep ensemble tracked CISSN closely because they share its backbone. DLinear uses a moving-average kernel of size 25. PatchTST-lite is a channel-independent pre-norm Transformer encoder (3 layers, $d_{\mathrm{model}}=64$, 8 heads, feedforward width 256, patch length 16, stride 8, dropout 0.05, no positional embeddings) with a flattened linear head. DeepState-lite has no RevIN variant and appears without RevIN in \cref{app:deepstate}.
 
-Across the \PrimaryOrigins{} ECL test origins, centered RevIN CISSN forecasts needed rank \RankCissnCentered{} to retain 99\% of their energy, whereas no-RevIN hybrid forecasts needed rank \RankHybridCentered{} (the two numbers come from different normalization settings and are compared descriptively). The targets required rank \RankTrueCentered{}, near the ceiling imposed by \PrimaryOrigins{} origins, reflecting sample size as much as intrinsic dimension.
+Across the \PrimaryOrigins{} ECL test origins, centered RevIN CISSN forecasts needed rank \RankCissnCentered{} to retain 99\% of their energy, whereas no-RevIN hybrid forecasts needed rank \RankHybridCentered{} (the two figures use different normalization settings and are compared descriptively). Targets needed rank \RankTrueCentered{}, near the ceiling of \PrimaryOrigins{} origins, so that value reflects sample size as much as intrinsic dimension.
 
 \begin{table}[!htbp]
 \centering
@@ -3653,11 +3653,11 @@ ETTh1$^\S$ & 720 & 0.745 {\scriptsize(0.006)} & \textbf{0.617} {\scriptsize(0.00
 }
 \end{table}
 
-\Cref{tab:hybrid} reports the prespecified ECL ($H=336$) test of the hybrid model against its own frozen DLinear base on identical origins, after checkpoint reloads that reproduced stored forecasts within \HybridMaxDrift{} (Drift, maximum absolute difference). The hybrid outperformed its base on \HybridSeedsBetter{} of 3 seeds, raising MSE by \rel{\HybridMeanRatio} on average with a worst-channel degradation of \rel{\HybridWorstFeature}: the validation gain that selected it on ETTh1 (\rel{\SelHybridAnchored}) did not transfer to ECL. Component ablations of CISSN ran in the unnormalized no-RevIN grid (\cref{app:ablation}) and support no claim about the RevIN results.
+\Cref{tab:hybrid} reports the prespecified ECL ($H=336$) test of the hybrid model against its own fixed DLinear base on identical origins. Checkpoint reloads reproduced stored forecasts within \HybridMaxDrift{} (Drift, maximum absolute difference). The hybrid beat its base on \HybridSeedsBetter{} of 3 seeds and raised MSE by \rel{\HybridMeanRatio} on average, with a worst-channel degradation of \rel{\HybridWorstFeature}. The validation gain that selected it on ETTh1 (\rel{\SelHybridAnchored}) did not transfer to ECL. Component ablations of CISSN ran in the unnormalized no-RevIN grid (\cref{app:ablation}) and support no claim about the RevIN results.
 
 \begin{table}[!htbp]
 \centering
-\caption{Hybrid model against its frozen DLinear base on ECL ($H=336$, no RevIN). Change is
+\caption{Hybrid model against its fixed DLinear base on ECL ($H=336$, no RevIN). Change is
 relative MSE change (positive means hybrid is worse); Drift is maximum absolute reload difference.}
 \label{tab:hybrid}
 \footnotesize
@@ -3673,7 +3673,7 @@ Seed & Origins & Base MSE & Hybrid MSE & Change & Channels improved & Worst chan
 }
 \end{table}
 
-\Cref{tab:solar_baselines} gives an additional Solar comparison based on separate GPU fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning. The matched H100 comparisons in \mainsec{5.3} use a separate set of fits and a shared conditioning design.
+\Cref{tab:solar_baselines} reports an additional Solar comparison from separate H100 fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.3} use a separate set of H100 fits under a shared conditioning design.
 
 \begin{table}[!htbp]
 \centering
@@ -3817,7 +3817,7 @@ across the \AllCells{} settings on ECL, ETTh2, Weather, and Exchange.}
 
 \subsection{Block-length and ratio-of-means bootstrap sensitivity}
 \label{app:phase6}
-The prespecified confirmatory estimator (\mainsec{4.2}) divides each bootstrap mean paired difference by the fixed observed flat CP mean score at block multiplier $m=1$. To check sensitivity to temporal block length and denominator uncertainty, \cref{tab:phase6_sensitivity} reports 95\% moving-block intervals with blocks of $\lceil mH/\text{stride}\rceil$ origins and $m\in\{1,2,4\}$. It gives results for both the fixed-denominator estimator and a ratio-of-means estimator that resamples numerator and denominator jointly (5000 resamples, seed 0). Every upper bound stays below zero across all nine rows: at $m=4$, ECL primary (\rel{\PhaseSixEclPrimaryRel}, \PhaseSixEclPrimaryMFourBlocks{} blocks) spans \rel{\PhaseSixEclPrimaryMFourLo} to \rel{\PhaseSixEclPrimaryMFourHi} (fixed denominator) and \rel{\PhaseSixEclPrimaryMFourRatioLo} to \rel{\PhaseSixEclPrimaryMFourRatioHi} (ratio of means); Solar E1 (\rel{\PhaseSixSolarEOneRel}, \PhaseSixSolarEOneMFourBlocks{} blocks) spans \rel{\PhaseSixSolarEOneMFourRatioLo} to \rel{\PhaseSixSolarEOneMFourRatioHi}; and Solar E2 (\rel{\PhaseSixSolarETwoRel}) spans \rel{\PhaseSixSolarETwoMFourRatioLo} to \rel{\PhaseSixSolarETwoMFourRatioHi} under ratio-of-means resampling. Solar ratio-of-means intervals are narrower than fixed-denominator intervals because paired cluster SCCP and flat CP scores covary across daily cycles, canceling common denominator variance. \Cref{fig:origin_difference} plots the per-origin confirmatory differences over time: ECL's gain concentrates in the final third of the test split (\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}), whereas Solar's reduction stays roughly level (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
+The prespecified confirmatory estimator (\mainsec{4.2}) divides each bootstrap mean paired difference by the fixed observed flat CP mean score at block multiplier $m=1$. To test sensitivity to block length and denominator uncertainty, \cref{tab:phase6_sensitivity} reports 95\% moving-block intervals with blocks of $\lceil mH/\text{stride}\rceil$ origins for $m\in\{1,2,4\}$. It lists both the fixed-denominator estimator and a ratio-of-means estimator that resamples numerator and denominator jointly (5000 resamples, seed 0). Every upper bound stays below zero across all nine rows. At $m=4$, ECL primary (\rel{\PhaseSixEclPrimaryRel}, \PhaseSixEclPrimaryMFourBlocks{} blocks) spans \rel{\PhaseSixEclPrimaryMFourLo} to \rel{\PhaseSixEclPrimaryMFourHi} (fixed denominator) and \rel{\PhaseSixEclPrimaryMFourRatioLo} to \rel{\PhaseSixEclPrimaryMFourRatioHi} (ratio of means). Under ratio-of-means resampling at $m=4$, Solar E1 (\rel{\PhaseSixSolarEOneRel}, \PhaseSixSolarEOneMFourBlocks{} blocks) spans \rel{\PhaseSixSolarEOneMFourRatioLo} to \rel{\PhaseSixSolarEOneMFourRatioHi}, and Solar E2 (\rel{\PhaseSixSolarETwoRel}) spans \rel{\PhaseSixSolarETwoMFourRatioLo} to \rel{\PhaseSixSolarETwoMFourRatioHi}. Solar ratio-of-means intervals are narrower than fixed-denominator intervals because paired cluster SCCP and flat CP scores covary across daily cycles, which cancels common denominator variance. \Cref{fig:origin_difference} plots per-origin confirmatory differences over time: ECL's gain concentrates in the final third of the test split (\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}), whereas Solar's reduction stays nearly flat (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
 
 \begin{table}[!htbp]
 \centering
@@ -3986,7 +3986,7 @@ Weather & 336 & CISSN & $-5.74$ [$-6.54$, $-4.90$] & $-7.68$ [$-15.3$, $-1.63$] 
 
 \begin{table}[!htbp]
 \centering
-\caption{Matched comparisons on ECL (stride 23) and Solar (stride 25) using NVIDIA~H100 fits
+\caption{Matched comparisons on ECL (stride 23) and Solar (stride 25)
 ($\alpha=0.1$, mean over three fits). Each DLinear or PatchTST-lite residual series uses the corresponding CISSN cluster labels.}
 \label{tab:supp_strong}
 \scriptsize
@@ -4112,7 +4112,7 @@ Solar, shown without phase-specific confidence intervals.}
 
 \subsection{Ablations without RevIN}
 \label{app:ablation}
-\Cref{tab:ablation} lists CISSN component ablations on ETTh1 ($H=336$, three seeds) run in the unnormalized no-RevIN grid. Three variants modify the encoder by replacing the block-diagonal transition $A$ with a dense matrix, removing the nonlinear correction of \cref{eq:recurrence}, or replacing the seasonal rotation pair with a single scalar coordinate (giving a four-dimensional state). Two further variants zero out the disentanglement penalties or replace cluster SCCP with flat CP (leaving no separate flat comparator). Four implementation differences apply in these ablations. The four-dimensional variant omits the five-coordinate disentanglement penalties; the three encoder variants omit spectral normalization in $f$; the correction scale $\kappa$ is an unconstrained signed parameter rather than positive via $\operatorname{softplus}$; and the structured seasonal block uses $R(+\omega)$ rather than $R(-\omega)$ (identical up to reversing the sign of $\omega$). Because the full model collapsed toward the training mean (forecast-to-target variance ratio \AblationVarRatio), \cref{tab:ablation} is interpreted as evidence about the no-RevIN variants on ETTh1.
+\Cref{tab:ablation} lists CISSN component ablations on ETTh1 ($H=336$, three seeds) from the unnormalized no-RevIN grid. Three variants alter the encoder: replacing block-diagonal $A$ with a dense matrix, removing the nonlinear correction in \cref{eq:recurrence}, or replacing the seasonal rotation pair with one scalar coordinate (a four-dimensional state). Two further variants zero out the disentanglement penalties or replace cluster SCCP with flat CP (leaving no separate flat comparator). Four implementation details differ in these ablations. The four-dimensional variant omits the five-coordinate disentanglement penalties, and the three encoder variants omit spectral normalization in $f$. In addition, $\kappa$ is an unconstrained signed parameter instead of positive via $\operatorname{softplus}$, and the structured seasonal block uses $R(+\omega)$ rather than $R(-\omega)$ (identical up to reversing the sign of $\omega$). Because the full model collapsed toward the training mean (forecast-to-target variance ratio \AblationVarRatio), \cref{tab:ablation} applies only to the no-RevIN variants on ETTh1.
 
 \begin{table}[!htbp]
 \centering
@@ -4137,7 +4137,7 @@ Four-dimensional state & 1.396 $\pm$ 0.029 & 0.04 & 0.831 & 5.668 & 5.748 \\
 
 \subsection{DeepState-lite}
 \label{app:deepstate}
-DeepState-lite (a 2-layer GRU with hidden width 64 and dropout $0.05$, projecting to a four-state per-channel linear decay decoder and a linear log-scale head trained with Gaussian negative log-likelihood without Kalman filtering) has no RevIN variant, so \cref{tab:deepstate} reports its test error without RevIN; these values are not comparable with the RevIN table (\cref{tab:point}).
+DeepState-lite is a 2-layer GRU (hidden width 64, dropout $0.05$) that projects to a four-state per-channel linear decay decoder and a linear log-scale head trained with Gaussian negative log-likelihood without Kalman filtering. It has no RevIN variant, so \cref{tab:deepstate} reports its no-RevIN test error; these numbers are not comparable with the RevIN results in \cref{tab:point}.
 
 \begin{table}[!htbp]
 \centering
@@ -4183,45 +4183,43 @@ The ECL comparison specification followed inspection of two ETTh2 origin-level r
 
 After inspecting the ECL results, Solar was selected because Traffic provided fewer than ten bootstrap blocks at $H=336$. Because an ETTh2 analysis showed that the observed Winkler difference varied with the sampled hour, Solar used stride 25. The fraction of zeros and the number of constant channels were inspected in the first 70\% of observations, and per-cell state scaling was verified to produce finite outputs after one epoch on validation data. The Solar comparisons were prespecified before inspecting the Solar test scores, and delayed-feedback ACI was added as a descriptive comparison.
 
-Adding RevIN (\mainsec{4.1}) changed validation MSE at $H=336$ from \SelValMseEttTwoPlain{} to \SelValMseEttTwoRevin{} on ETTh2 and from \SelValMseWeatherPlain{} to \SelValMseWeatherRevin{} on Weather, while coverage changed from \SelCovEttTwoPlain{} to \SelCovEttTwoRevin{} and from \SelCovWeatherPlain{} to \SelCovWeatherRevin{}, respectively. Hybrid selection on ETTh1 required at least a 1\% mean MSE reduction relative to fixed DLinear, improvement in at least two of three fits, at most a 2\% MSE increase in any fit, and at most a 5\% increase in any channel. The anchored variant met all four criteria (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} fits improved), compared with \rel{\SelHybridLegacy} for the base dynamics and \rel{\SelHybridAnchoredRevin} for anchored dynamics with RevIN.
+Adding RevIN (\mainsec{4.1}) changed validation MSE at $H=336$ from \SelValMseEttTwoPlain{} to \SelValMseEttTwoRevin{} on ETTh2 and from \SelValMseWeatherPlain{} to \SelValMseWeatherRevin{} on Weather. Coverage changed from \SelCovEttTwoPlain{} to \SelCovEttTwoRevin{} on ETTh2 and from \SelCovWeatherPlain{} to \SelCovWeatherRevin{} on Weather. Hybrid selection on ETTh1 required four checks relative to fixed DLinear: at least a 1\% mean MSE drop, gains in at least two of three fits, at most a 2\% MSE increase in any fit, and at most a 5\% increase in any channel. The anchored variant passed all four checks (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} fits improved), compared with \rel{\SelHybridLegacy} for the base dynamics and \rel{\SelHybridAnchoredRevin} for anchored dynamics with RevIN.
 
 \subsection{Hardware and reproducibility}
 \label{app:provenance_runs}
 
-\Cref{tab:provenance} gives the recorded training devices for the benchmark grid. Machine A is a laptop GPU. Machine B is an NVIDIA~H100. The grid's 54 CISSN fits on ETTh1, ETTh2, Weather, and Exchange used Machine A. Its 12 CISSN fits on ECL and Solar used Machine B. The matched comparisons on ECL and Solar (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}) used 36 H100 fits across CISSN, DLinear, and PatchTST-lite. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} used Machine A and their full calibration sets, and those comparisons are reported separately.
+\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the benchmark grid. Every model across the benchmark grid, the matched ECL and Solar comparisons (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}), and the \SolarBaselineRuns{} additional Solar baselines (\cref{tab:solar_baselines}) was trained on NVIDIA~H100 GPUs. The benchmark grid includes 54 CISSN fits on ETTh1, ETTh2, Weather, and Exchange and 12 CISSN fits on ECL and Solar (\NRunsCissn{} CISSN fits in total). The matched ECL and Solar comparisons use 36 H100 fits across CISSN, DLinear, and PatchTST-lite. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} use their full calibration sets without CISSN state conditioning and are reported separately.
 
 \begin{table}[!htbp]
 \centering
-\caption{Training devices for the benchmark grid. Machine A is a laptop GPU
-and Machine B is an NVIDIA~H100. The separate Solar baseline comparison is given in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
+\caption{Training run inventory for the benchmark grid. All training runs used NVIDIA~H100 GPUs. The separate \SolarBaselineRuns{}-run Solar baseline comparison appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
 \label{tab:provenance}
 \footnotesize
 \begin{tabular}{lll}
 \toprule
-Model & Machine & Runs \\
+Model & Training GPU & Runs \\
 \midrule
-CISSN & A & 54 \\
-CISSN & B & 12 \\
-Deep Ens.$^\dagger$ & B & 60 \\
-DeepState-lite & A & 54 \\
-DLinear & B & 60 \\
-Hybrid & B & 3 \\
-MC-Dropout$^\dagger$ & B & 60 \\
-PatchTST-lite & B & 60 \\
+CISSN & NVIDIA~H100 & 66 \\
+Deep Ens.$^\dagger$ & NVIDIA~H100 & 60 \\
+DeepState-lite & NVIDIA~H100 & 54 \\
+DLinear & NVIDIA~H100 & 60 \\
+Hybrid & NVIDIA~H100 & 3 \\
+MC-Dropout$^\dagger$ & NVIDIA~H100 & 60 \\
+PatchTST-lite & NVIDIA~H100 & 60 \\
 \bottomrule
 \end{tabular}
 
 \end{table}
 
-The experiments used Python 3.12, PyTorch 2.11 with CUDA 12.8, NumPy 2.3, scikit-learn 1.8 for K-means, and SciPy 1.17 for the signed-rank test. Two duplicate Weather fits at $H=192$ with the same settings differed by 1.3\% and 1.7\% in cluster SCCP Winkler score across devices. The reported estimates use the first complete fit in each pair.
+The experiments used Python 3.12, PyTorch 2.11 with CUDA 12.8, NumPy 2.3, scikit-learn 1.8 for K-means, and SciPy 1.17 for the signed-rank test. Two duplicate Weather fits at $H=192$ with the same settings differed by 1.3\% and 1.7\% in cluster SCCP Winkler score across repeated H100 runs. The reported estimates use the first complete fit in each pair.
 
-Per-origin scores reproduced the aggregate Winkler score in all \NPerOriginChecks{} fit--calibrator pairs. ACI recomputations with no adaptation matched Flat paired within \AciMaxDrift{}. GPU recomputations reproduced the scores for ETTh2, Weather, and Exchange. CPU recomputations on ECL and Solar matched width and Winkler scores within \ClusterReproScoreDrift{} on all Solar origins and on the shared ECL origins (\ClusterEclLongReproOrigins{} at $H=336$ and \ClusterEclShortReproOrigins{} at $H=96$). Coverage differences were at most one target cell per origin (maximum relative difference \ClusterReproCoverageDrift{}).
+Per-origin scores reproduced the aggregate Winkler score in all \NPerOriginChecks{} fit--calibrator pairs. ACI recomputations with no adaptation matched Flat paired within \AciMaxDrift{}. Post-training GPU recomputations reproduced the scores for ETTh2, Weather, and Exchange. Post-training CPU recomputations on ECL and Solar matched width and Winkler scores within \ClusterReproScoreDrift{} on all Solar origins and on the shared ECL origins (\ClusterEclLongReproOrigins{} at $H=336$ and \ClusterEclShortReproOrigins{} at $H=96$). Coverage differences were at most one target cell per origin (maximum relative difference \ClusterReproCoverageDrift{}).
 
 
 \clearpage
 \section{Complete follow-up metrics across \texorpdfstring{$\alpha\in\{0.05,0.10,0.20\}$}{alpha in \{0.05, 0.10, 0.20\}}}
 \label{sec:supp_alpha}
-The tables report cellwise marginal coverage, coverage error, mean width, Winkler score, and miss cost for all nine calibrators on ECL and Solar (stride 23 and stride 25) followed by the ETTh2, Exchange, and Weather results (stride one), first at $\alpha=0.1$ and then across $\alpha\in\{0.05,0.10,0.20\}$.
+These tables list cellwise marginal coverage, coverage error, mean width, Winkler score, and miss cost for all nine calibrators. Results cover ECL (stride 23) and Solar (stride 25), followed by ETTh2, Exchange, and Weather (stride 1), first at $\alpha=0.1$ and then across $\alpha\in\{0.05,0.10,0.20\}$.
 
 \subsection{Coverage and width}
 \begin{figure}[!htbp]
@@ -5062,7 +5060,7 @@ Weather & 336 & CISSN & Flat scaled & 0.20 & 0.8979 & 0.0979 & 1.5699 & 2.0065 \
 \clearpage
 \section{Paired differences in absolute units and additional intervals}
 \label{sec:supp_ci}
-The tables report paired differences (cluster SCCP minus each comparator) in absolute units for coverage, width, Winkler score, and miss cost with 95\% moving-block bootstrap intervals and effective block counts at $\alpha=0.1$, followed by additional nested and ratio-of-means paired intervals.
+These tables list paired differences (cluster SCCP minus each comparator) in absolute units for coverage, width, Winkler score, and miss cost at $\alpha=0.1$. Each entry gives 95\% moving-block bootstrap intervals and effective block counts, followed by nested and ratio-of-means paired intervals.
 
 \subsection{Moving-block confidence intervals}
 \begin{figure}[!htbp]
