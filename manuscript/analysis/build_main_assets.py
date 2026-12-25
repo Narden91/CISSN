@@ -242,7 +242,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         ]["cond_coarse_resid_ami"]
         cond_text = (
             f"5D state $s_L$ & K-means $C$\n(phase NMI $\\leq$ {max_phase_nmi:.2f};\n"
-            f"within-arc AMI $\\leq$ {float(periodic_cond.max()):.2f}*)"
+            f"within-coarse-bin AMI $\\leq$ {float(periodic_cond.max()):.2f}*)"
             if not periodic_cond.empty
             else f"5D state $s_L$ & K-means $C$\n(phase NMI $\\leq$ {max_phase_nmi:.2f};\nnoisy calendar proxy)"
         )
@@ -394,7 +394,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
     axR.text(
         0.1,
         4.92,
-        "(b) Hypothesised dual-cause calendar confounding",
+        "(b) Calendar confounding under RevIN and periodic rotation",
         fontsize=9.3,
         fontweight="bold",
         color=INK,
@@ -432,7 +432,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         3.02,
         3.25,
         1.12,
-        "RevIN + $2\\pi/T$ rotation\nNormalised shape $\\tilde{x}_t$\n& block $\\gamma_{\\mathrm{rot}} R(-\\omega)$",
+        "RevIN + $2\\pi/T$ rotation\nNormalized shape $\\tilde{x}_t$\n& block $\\gamma_{\\mathrm{rot}} R(-\\omega)$",
         fc="#eef4fc",
         ec="#0072b2",
         lw=1.1,
@@ -457,7 +457,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
         1.65,
         3.10,
         1.85,
-        "Test residual\n$R_{t,h,d} = |Y - \\hat{Y}|$\n\nScaled by $\\sigma_{t,d}$\nat denormalisation",
+        "Test residual\n$R_{t,h,d} = |Y - \\hat{Y}|$\n\nScaled by $\\sigma_{t,d}$\nat denormalization",
         fc="#fff8eb",
         ec="#b45309",
         lw=1.2,
@@ -500,7 +500,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
     axR.text(
         6.85,
         0.52,
-        "Denormalisation re-applies $\\sigma_{t,d}$ directly to $R$",
+        "Denormalization re-applies $\\sigma_{t,d}$ directly to $R$",
         fontsize=7.2,
         color="#5b3b84",
         ha="center",
@@ -521,7 +521,7 @@ def make_fig_protocol_dag(fig_dir: Path, combined_diag: pd.DataFrame) -> None:
     axR.text(
         0.15,
         0.14,
-        "Hypothesis (unablated): $C$ acts as a noisy proxy for $P$ ($\\Delta_{P|C}>0$). *Solar & Weather only.",
+        "Periodic range shown for Solar & Weather; RevIN ablation tested in Section 5.2.",
         fontsize=6.85,
         color=MUTED,
     )
@@ -695,7 +695,7 @@ def make_fig_stability_and_decomp(
     axB.set_yticks(y_arr, labels)
     axB.tick_params(axis="y", labelsize=6.5, length=0)
     axB.set_xlim(0, 3.85)
-    axB.set_xlabel("Winkler score = Width + Miss cost (standardised units)")
+    axB.set_xlabel("Winkler score = Width + Miss cost (standardized units)")
     axB.set_title("(b) Winkler decomposition (CISSN, $H=336$)", fontsize=7.8, fontweight="bold", loc="left", pad=5)
     axB.grid(axis="x", color=GRID, lw=0.55)
     axB.legend(

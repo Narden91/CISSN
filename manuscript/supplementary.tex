@@ -219,6 +219,7 @@ plus      -0.5ex minus -.2ex}{0.5ex plus
 \usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
 \usepackage{placeins}
 \usepackage[capitalise,noabbrev]{cleveref}
+\setlength{\belowcaptionskip}{4pt}
 \raggedbottom
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
@@ -494,11 +495,7 @@ plus      -0.5ex minus -.2ex}{0.5ex plus
 \newcommand{\PhaseEttTwoMaxShort}{+4.0}
 \newcommand{\PhaseEttTwoAllShort}{-1.4}
 \newcommand{\PhaseEttTwoZeroShort}{-5.0}
-\newcommand{\CommitStepSeven}{3bd223a}
-\newcommand{\CommitFirstBaselines}{6711026}
 \newcommand{\NRerun}{12}
-\newcommand{\CommitEcl}{6adc24b}
-\newcommand{\CommitExposed}{fb5231d}
 
 \newcommand{\FollowupRuns}{18}
 \newcommand{\FollowupCells}{6}
@@ -3509,44 +3506,140 @@ plus      -0.5ex minus -.2ex}{0.5ex plus
 \newcommand{\SolarPhaseFirstStepResidNmiMax}{0.251}
 \newcommand{\SolarShortOrigRatioMin}{1.7}
 \newcommand{\SolarShortOrigRatioMax}{2.2}
+% --- Inlined macros from generated/extension_numbers.tex ---
+\newcommand{\SynRegOneMaxErrFlat}{0.54}
+\newcommand{\SynRegTwoStateRelPhase}{-21.3}
+\newcommand{\SynRegTwoPhaseStateFallbackPct}{79.8}
+\newcommand{\SynRegTwoPhaseNormFallbackPct}{0.0}
+\newcommand{\SynRegTwoPhaseNormRelPhase}{-38.3}
+\newcommand{\SynRegTwoPhaseNormRecoveryPct}{95.9}
+\newcommand{\SynRegThreeMaxThmErr}{0.29}
+\newcommand{\SynRegThreeDriftCoarseCross}{0.53}
+\newcommand{\SynRegThreeDriftStateCross}{0.55}
+\newcommand{\SynRegThreePoolStat}{-5.29}
+\newcommand{\SynRegThreePoolMono}{+2.76}
+\newcommand{\SynRegThreePoolRev}{-4.97}
+\newcommand{\MpWthLongRevinFlatRel}{-2.75}
+\newcommand{\MpWthLongRevinCoarseRel}{-1.10}
+\newcommand{\MpEttTwoLongRevinFlatRel}{-28.8}
+\newcommand{\MpWthLongAciUnclipMin}{-2.60}
+\newcommand{\MpWthLongAciUnclipCov}{0.895}
+\newcommand{\MpWthLongAciClipCov}{0.855}
+\newcommand{\MpWthLongAciTenClipCov}{0.805}
+\newcommand{\MpWthLongAciUnclipPct}{+49.5}
+\newcommand{\MechWthNoRevinPhaseNmi}{0.025}
+\newcommand{\MechWthRevinPhaseNmi}{0.183}
+\newcommand{\MechWthPhaseNmiRatio}{7.3}
+\newcommand{\MechWthRevinStatsRnmi}{0.078}
+\newcommand{\MechWthStateRnmi}{0.006}
+\newcommand{\MechWthRnmiRatio}{13.4}
+\newcommand{\MechWthRevinHOneNmi}{0.003}
+\newcommand{\MechWthStateHOneNmi}{0.019}
+\newcommand{\MechWthNoRevinProfR}{0.761}
+\newcommand{\MechWthRevinProfR}{0.876}
+\newcommand{\MechWthNoRevinVsCoarseRel}{-3.73}
+\newcommand{\MechWthNoRevinVsCoarseLo}{-4.52}
+\newcommand{\MechWthNoRevinVsCoarseHi}{-3.05}
+\newcommand{\MechWthRevinVsCoarseRel}{+1.54}
+\newcommand{\MechWthRevinVsCoarseLo}{+1.11}
+\newcommand{\MechWthRevinVsCoarseHi}{+1.94}
+\newcommand{\MechWthDidMean}{+0.1427}
+\newcommand{\MechWthDidLo}{+0.1203}
+\newcommand{\MechWthDidHi}{+0.1674}
+\newcommand{\MechWthDidStatePart}{+0.0451}
+\newcommand{\MechWthDidCoarsePart}{+0.0976}
+\newcommand{\MechWthDidCoarseSharePct}{68.4}
+\newcommand{\MechEttTwoDidMean}{-1.7444}
+\newcommand{\MechEttTwoRevinKmCov}{0.867}
+\newcommand{\MechEttTwoFlatCov}{0.904}
+\newcommand{\MechEttTwoRevinKmCovDropPp}{3.67}
+\newcommand{\ProspTotalRuns}{45}
+\newcommand{\ProspCells}{14}
+\newcommand{\ProspHighROutcomeA}{19/23}
+\newcommand{\ProspHighROutcomeAPct}{82.6}
+\newcommand{\ProspLowRCoarseWins}{14/18}
+\newcommand{\ProspHighRCalMean}{-12.3}
+\newcommand{\ProspLowRCalMean}{+0.52}
+\newcommand{\ProspCalVsFlatHits}{14/14}
+\newcommand{\ProspTrafficBlocks}{29.8}
+\newcommand{\ProspEttmOneShortMaxCondAmi}{0.037}
+\newcommand{\MpBlowupMinPct}{+68.4}
+\newcommand{\MpBlowupMaxSci}{+1.54\times 10^7}
+\newcommand{\ProspTrHopDlPhaseRel}{-6.30}
+\newcommand{\ProspTrHopDlPhaseHolmP}{0.0004}
+\newcommand{\ProspTrResDlCoarseRel}{-3.06}
+\newcommand{\ProspTrResDlPhaseRel}{+2.38}
+\newcommand{\ProspTrResDlPhaseHolmP}{0.0574}
+\newcommand{\ProspTrStCissnCoarseRel}{+5.84}
+\newcommand{\ProspTrStCissnPhaseRel}{+10.7}
+\newcommand{\ProspTrStCissnCoarseHolmP}{0.0004}
+\newcommand{\ProspTrDlResCov}{0.877}
+\newcommand{\ProspTrDlPhCov}{0.832}
+\newcommand{\ProspTrDlPhCovGapPp}{4.46}
+\newcommand{\ProspTrOutcomeACount}{1/5}
+\newcommand{\ProspTrOutcomeAPct}{20}
+\newcommand{\ProspTrHopCissnPhaseRel}{-6.23}
+\newcommand{\ProspTrDlCondAmi}{+0.088}
+\newcommand{\ProspTrCissnCondAmi}{+0.113}
+\newcommand{\DescEclDlProfR}{0.952}
+\newcommand{\DescEclDlPhFullWnk}{1.981}
+\newcommand{\DescEclDlPhFullCov}{0.893}
+\newcommand{\DescEclDlFlatFullFlatRel}{-5.41}
+\newcommand{\DescEclDlHopCoarseRel}{-0.86}
+\newcommand{\DescEclDlHopCoarseLo}{-1.54}
+\newcommand{\DescEclDlHopCoarseHi}{-0.14}
+\newcommand{\DescEclDlPhFullFlatRel}{-11.2}
+\newcommand{\DescEclDlHopPhRel}{-0.88}
+\newcommand{\DescEclDlHopPhLo}{-1.57}
+\newcommand{\DescEclDlHopPhHi}{-0.22}
+\newcommand{\DescEclDlAciUnclipMin}{-0.595}
+\newcommand{\DescEclDlAciTenUnclipMin}{-1.290}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
 
 \newcommand{\rel}[1]{$#1\%$}
 \newcommand{\mainsec}[1]{Main Section~#1}
 \newcommand{\maintab}[1]{Main Table~#1}
 \newcommand{\mainfig}[1]{Main Figure~#1}
 \newcommand{\mainprop}[1]{Main Proposition~#1}
-\title{Supplementary Material for\\Matched Calendar Controls for State-Conditional Conformal Prediction in Periodic Time Series}
+\title{Supplementary Material for\\Matched Calendar Controls for Localized and\\State-Conditional Conformal Prediction in Periodic Time Series}
 \author{Anonymous authors}
 \begin{document}
 \maketitle
 
-This supplement gives the CISSN specification, the proof of \mainprop{1}, and additional results for the point forecasts and prediction intervals. The calendar and level comparisons reuse evaluated test splits and are descriptive. Coverage error is the absolute deviation from $1-\alpha$. Delayed-feedback ACI ($\eta=0.005$) caps the quantile rank at the largest available calibration rank. It clips $\alpha_t$ on Solar, ETTh2, Weather, and Exchange. The ECL comparison uses the update without clipping (\mainsec{5.3}).
+This supplement gives the CISSN specification and code-parity notes, complete proofs of Lemma~1, \mainprop{1}, Main Theorem~1, Main Corollary~1, and \mainprop{2}, historical point and interval tables (Sections~S2--S9), controlled simulation tables (Section~S10), full 33-run multi-family and causal RevIN ablation results (Section~S11), full 45-run pre-registered prospective study results (Section~S12), and the uniform clipped versus unclipped delayed-feedback ACI sensitivity sweep (Section~S13). Historical calendar and level comparisons reuse evaluated test splits and are descriptive, whereas Traffic, ETTm1, and ETTm2 follow the sealed prespecification locked before test access. Coverage error is the absolute deviation from $1-\alpha$.
 
 \begin{center}
 \footnotesize
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.06}
 \begin{tabular}{llp{3.45in}}
 \toprule
 Section & Main link & Contents \\
 \midrule
-\cref{app:model} & \mainsec{3} & Full CISSN encoder, loss, hybrid specification, and proof of \mainprop{1} \\
-\cref{sec:point} & \mainsec{5.3} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), additional Solar baselines (\cref{tab:solar_baselines}) \\
+\cref{app:model} & \mainsec{3} & Full CISSN encoder, code-parity notes, and complete proofs of Lemma~1, \mainprop{1}, Main Theorem~1, Main Corollary~1, and \mainprop{2} \\
+\cref{sec:point} & \mainsec{5.1} & Point accuracy (\cref{tab:point}), ECL hybrid (\cref{tab:hybrid}), additional Solar baselines (\cref{tab:solar_baselines}) \\
 \cref{app:secondary} & \mainsec{5.1} & Interval results (Tables~\ref{tab:exposed}--\ref{tab:interval_summary}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), Figures~\ref{fig:forest}--\ref{fig:origin_difference} \\
-\cref{app:followup} & \mainsec{5.2}--\mainsec{5.3} & Calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, ACI (Tables~\ref{tab:supp_calendar}--\ref{tab:aci}), Figures~\ref{fig:cluster_phase}--\ref{fig:supp_followup_clusters} \\
-\cref{app:ablations_root} & \mainsec{4.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
-\cref{app:provenance} & \mainsec{4.1}--\mainsec{4.2} & Test-set reuse, validation, and hardware (\cref{tab:provenance}) \\
-\cref{sec:supp_alpha} & \mainsec{5.2}--\mainsec{5.3} & Interval results at $\alpha\in\{0.05,0.10,0.20\}$, Figures~\ref{fig:supp_cluster_trade}--\ref{fig:supp_followup_trade} \\
-\cref{sec:supp_ci} & \mainsec{5.2}--\mainsec{5.3} & Absolute paired differences (coverage, width, Winkler, miss cost) and nested or ratio CIs, Figures~\ref{fig:supp_cluster_ci}--\ref{fig:supp_followup_ci} \\
-\cref{sec:supp_horizon} & \mainsec{5.2}--\mainsec{5.3} & Per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
+\cref{app:followup} & \mainsec{5.1}, \mainsec{5.3} & Historical calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, historical ACI (Tables~\ref{tab:supp_calendar}--\ref{tab:aci}), Figures~\ref{fig:cluster_phase}--\ref{fig:supp_followup_clusters} \\
+\cref{app:ablations_root} & \mainsec{5.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
+\cref{app:provenance} & \mainsec{4} & Test-set reuse, validation, and hardware (\cref{tab:provenance}) \\
+\cref{sec:supp_alpha} & \mainsec{5.1} & Historical interval results at $\alpha\in\{0.05,0.10,0.20\}$, Figures~\ref{fig:supp_cluster_trade}--\ref{fig:supp_followup_trade} \\
+\cref{sec:supp_ci} & \mainsec{5.1} & Historical absolute paired differences and nested or ratio CIs, Figures~\ref{fig:supp_cluster_ci}--\ref{fig:supp_followup_ci} \\
+\cref{sec:supp_horizon} & \mainsec{5.1} & Historical per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
+\cref{sec:supp_synthetic} & \mainsec{3.2} & Controlled simulation verification of Regimes~I, II, IIIa, IIIb, and IIIc (\cref{tab:ext_synthetic}) \\
+\cref{sec:supp_multiparadigm} & \mainsec{5.1} & Complete 33-run multi-family tables and 12-run causal RevIN ablation details \\
+\cref{sec:supp_prospective} & \mainsec{4}, \mainsec{5.2} & Pre-registered SHA-256 lock, per-seed signs (\cref{tab:ext_per_seed_signs}), and full 45-run prospective and descriptive ECL DLinear tables \\
+\cref{sec:supp_aci_sens} & \mainsec{5.3} & Uniform clipped versus unclipped delayed-feedback ACI sensitivity ($\eta\in\{0.002,0.005,0.01\}$) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \clearpage
-\section{Full model specification, loss, and proof of Proposition~1}
+\section{Full model specification, code-parity notes, and complete proofs}
 \label{app:model}
 
-\subsection{CISSN architecture, disentanglement loss, and hybrid variant}
+\subsection{CISSN architecture, disentanglement loss, hybrid variant, and code-parity notes}
 \label{app:model_arch}
 CISSN maps each input step through a linear projection to dimension 64, LayerNorm, GELU, and dropout ($0.05$), producing $u_k\in\mathbb{R}^{64}$. Starting from $s_0=0$, an innovation linear layer with bias drives the five-dimensional state $s_k\in\mathbb{R}^5$ via
 \begin{equation}
@@ -3564,59 +3657,162 @@ with $a_L\in(0.85,1)$, $a_T\in(0.70,0.95)$, $\gamma_{\mathrm{rot}}\in(0.80,1)$, 
 
 The forecast head combines a linear projection of $s$ with a learned refinement, $\hat y=Ws+b+\beta_{\mathrm{ref}}\,m(s)$. Here $m$ is a two-layer perceptron with 32 hidden units, GELU, and dropout ($0.05$), and $\beta_{\mathrm{ref}}$ starts at $0.1$. With reversible instance normalization (RevIN), each channel $d\in\{1,\dots,D\}$ of the input window is centered and scaled by its window mean and population standard deviation $\sqrt{\operatorname{var}+\varepsilon}$ ($\varepsilon=10^{-5}$), with learned per-channel affine weights $\gamma_d$ and biases $\beta_d$. Denormalization reverses the affine map via $(x-\beta_d)/(\gamma_d+\varepsilon^2)$ (guarding near-zero weights) before restoring the input window statistics; targets never enter these statistics. All main interval results use RevIN. Without RevIN, the centered forecast matrix factors through the 5 state coordinates and 32 hidden activations, so its rank is at most $5+32=37$; RevIN's origin-dependent channel scales remove this bound.
 
-The training objective adds two state-trajectory penalties to the mean squared error. The covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of the off-diagonal entries of the state correlation matrix, computed by centering each window and pooling steps across windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) sums four terms: the mean squared first difference of the level-like coordinate; the mean squared second difference of the trend-like coordinate; the mean squared first difference of the seasonal pair's Euclidean radius (internal weight $0.1$); and the batch-averaged squared lag-one autocorrelation of the window-centered residual-like coordinate, normalized by the Burg arithmetic-mean denominator $\frac{1}{2}\overline{r_k^2+r_{k-1}^2}$ (clamped at $10^{-8}$).
+The training objective adds two state-trajectory penalties to the mean squared error. The covariance penalty ($\lambda_{\mathrm{cov}}=1$) is the squared Frobenius norm of the off-diagonal entries of the state correlation matrix, computed by centering each window and pooling steps across windows. The temporal penalty ($\lambda_{\mathrm{temp}}=0.5$) sums four terms: the mean squared first difference of the level-like coordinate; the mean squared second difference of the trend-like coordinate; the mean squared first difference of the seasonal pair's Euclidean radius (internal weight $0.1$); and the batch-averaged squared lag-one autocorrelation of the window-centered residual-like coordinate, normalized by the Burg arithmetic-mean denominator $\frac{1}{2}\overline{r_k^2+r_{k-1}^2}$ clamped at $5\times 10^{-9}$ on the half-sum (equivalently $10^{-8}$ on $\overline{r_k^2+r_{k-1}^2}$).
+
+Four implementation details match the released source code exactly: (1) all forecasters train under Adam with a clamped cosine learning-rate schedule decaying from $10^{-3}$ to $10^{-5}$; (2) \texttt{fit\_partition} determines the K-means cluster count $G\le 5$ using the $\alpha=0.10$ occupancy threshold ($m=10$ windows per cluster on $\mathcal{D}_{\mathrm{fit}}$) and reuses those exact centroids when calibrating at $\alpha\in\{0.05,0.20\}$; (3) \texttt{StateScaledConformal} standardizes input states to zero mean and unit variance on $\mathcal{D}_{\mathrm{fit}}$ before fitting ridge log-scale regression (unclipped in the multi-family runner; guarded at $|\log\sigma|\le 10$ in the prospective runner, matching \texttt{RevINStatsConformal}'s $|\log\sigma|\le 10$ clip in both suites); and (4) \texttt{Dataset\_Custom} computes integer split borders so its test split begins 1--2 rows earlier than reference LTSF scripts, while all calibrators share identical origins within every dataset.
+
+Seven additional code-parity notes cover the multi-family and prospective calibrators in \texttt{cissn/conformal/localized.py}: (a) \texttt{PatchTSTEmbeddingExtractor} uses \texttt{pool="channel\_mean\_flat"}, averaging across channels $D$ and flattening $(11, 64)\to 704$-D before top-5 PCA on $\mathcal{D}_{\mathrm{fit}}$ (no positional embeddings in PatchTST-lite); (b) \texttt{HopCPTLocalizedConformal} and \texttt{ReservoirLocalizedConformal} both apply \texttt{revin\_standardize\_windows} to lookbacks and compute plug-in cosine-softmax weighted quantiles using Kish effective-sample-size test self-weight $u_{n+1}(x)=(\sum_i u_i^2)/(\sum_i u_i)$ ($w_{n+1}(x)=(n_{\mathrm{eff}}(x)+1)^{-1}$), capped at $\max_{\mathcal{D}_{\mathrm{q}}} r_i$; (c) across the five fixed reservoir seeds of \emph{ResCP-style}, \texttt{run\_multiparadigm\_suite.py} averages per-origin evaluation scores ($\frac{1}{5}\sum_s S_\alpha(q^{(s)}, y)$) whereas \texttt{run\_prospective\_suite.py} averages the five half-widths before scoring ($S_\alpha(\frac{1}{5}\sum_s q^{(s)}, y)$); (d) temperature $\beta\in\{0,1,2,5,10,20\}$ is fitted per $\alpha$ on up to 512 subsampled validation origins of $\mathcal{D}_{\mathrm{fit}}$ in \texttt{run\_multiparadigm\_suite.py}, and once at $\alpha=0.10$ on all validation origins of $\mathcal{D}_{\mathrm{fit}}$ in \texttt{run\_prospective\_suite.py} (hitting the $\beta=20$ grid ceiling on Solar PatchTST-lite, ETTh2, Exchange, and ETTm2); (e) \emph{Flat scaled} selects $\rho$ by minimizing Winkler score of $\rho\cdot q(\mathcal{D}_{\mathrm{q}})$ on $\mathcal{D}_{\mathrm{fit}}$ (zero test leakage, coupling $\mathcal{D}_{\mathrm{q}}$ backward into $\mathcal{D}_{\mathrm{fit}}$ under drift); (f) \texttt{PhaseScaledConformal} fits log-space geometric scales $\hat s^{\mathrm{geom}}_{p,h,d}$ (ridge $10^{-3}$, floor $10^{-3}$, 1st-percentile log floor), whereas \texttt{PhaseNormalizedConformal} (used by \emph{Phase-norm} and \emph{Phase-ACI}) fits linear-space empirical-Bayes arithmetic means $\hat s^{\mathrm{mean}}_{p,h,d}$ (shrinkage $2.0$, floor $2\times 10^{-3}$; auxiliary scale ridge $1.0$, floor $0.1$, $|\log\sigma|\le 4$) without explicitly masking zero-irradiance Solar phases $\mathcal{P}_0$ out of $\mathcal{D}_{\mathrm{q}}$ (so nighttime zero scores enter the global quantile on Solar); and (g) delayed-feedback \texttt{aci.py} uses conservative full-horizon lag $t_i+H\le t_j$ for all leads $h\le H$.
 
 To test whether the state improves point accuracy atop a strong baseline, the hybrid model forms $\hat y=\mathrm{DLinear}(x)+Vs'+b_V$. Stage~1 trains DLinear and holds its weights fixed. Stage~2 trains a linear correction head with zero-initialized weights $V$ and bias $b_V$ alongside an anchored state encoder. Relative to the base encoder, the anchored encoder fixes $\omega$ at the dataset period, couples trend into level via $A_{1,2}=a_T$ (1-indexed), and tightens residual decay to $a_R\in(0,0.20)$. Stage~2 also disables the disentanglement penalties ($\lambda_{\mathrm{cov}}=\lambda_{\mathrm{temp}}=0$). Before any Stage~2 update, epoch~0 reproduces DLinear exactly and is a fallback checkpoint if validation loss does not improve (all three ECL seeds improved validation loss, so the fallback never triggered). All three ECL hybrid checkpoints disable both full-model RevIN and state RevIN, so their DLinear bases and correction encoders use no instance normalization.
 
-\subsection{Proof of Proposition~1 and analytical remarks}
+\subsection{Complete proofs of Lemma~1, Proposition~1, Theorem~1, Corollary~1, and Proposition~2}
 \label{app:proof_prop1}
-A self-contained proof of \mainprop{1} (\mainsec{3.2}) recalls the standard integral regret identity for quantile scoring functions (Gneiting and Raftery, 2007; Ehm et al., 2016) without continuity or density assumptions on the absolute residual $R = |Y - \hat Y| \ge 0$ with $\mathbb{E}[R]<\infty$. Because $R$ takes values in $\mathbb{R}$, a regular conditional distribution $F_{R\mid\mathcal{G}}$ exists, covering discrete point masses such as Solar's zero-irradiance atom at $R=0$.
+This section provides complete measure-theoretic proofs for all theoretical results in \mainsec{3.2}, recalling the quantile scoring identity (Gneiting \& Raftery, 2007; Ehm et al., 2016) without continuity or density assumptions on $R = |Y - \hat Y| \ge 0$ ($\mathbb{E}[R]<\infty$) unless stated explicitly.
+
+\begin{lemma}[Conditional Winkler regret identity with arbitrary atoms]
+\label{lem:cond_regret}
+Let $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space, $\alpha \in (0, 1)$, and $R \ge 0$ a random variable with $\mathbb{E}[R] < \infty$. For any sub-$\sigma$-algebra $\mathcal{G} \subseteq \mathcal{F}$, let $F_{R \mid \mathcal{G}}(u) := \kappa_{R\mid\mathcal{G}}(\cdot, [0, u])$ ($u \ge 0$) be the regular conditional CDF of $R$ given $\mathcal{G}$, and define the lower conditional $(1-\alpha)$-quantile $q^\star(\mathcal{G}) := \inf\{u \ge 0 : F_{R \mid \mathcal{G}}(u) \ge 1 - \alpha\}$. Then $q^\star(\mathcal{G})$ is $\mathcal{G}$-measurable, non-negative, and satisfies $\mathbb{E}[q^\star(\mathcal{G})] \le \alpha^{-1}\mathbb{E}[R] < \infty$. Moreover, for any $\mathcal{G}$-measurable $a, b \ge 0$ with $\mathbb{E}[a] < \infty$ and $\mathbb{E}[b] < \infty$,
+\begin{equation}
+\mathbb{E}\bigl[S_\alpha(b, R) - S_\alpha(a, R) \mid \mathcal{G}\bigr]
+= \frac{2}{\alpha}\int_{a}^{b} \bigl(F_{R \mid \mathcal{G}}(u) - (1 - \alpha)\bigr)\,du
+\qquad \text{a.s.}
+\label{eq:lem_cond_diff}
+\end{equation}
+In particular, setting $a = q^\star(\mathcal{G})$ yields $\mathbb{E}[S_\alpha(b, R) - S_\alpha(q^\star(\mathcal{G}), R) \mid \mathcal{G}] \ge 0$ a.s., with equality if and only if $F_{R\mid\mathcal{G}}(u) = 1-\alpha$ for Lebesgue-almost every $u$ between $q^\star(\mathcal{G})$ and $b$.
+\end{lemma}
+
+\begin{proof}[Proof of \cref{lem:cond_regret}]
+Because $R$ takes values in the Polish space $([0, \infty), \mathcal{B}([0, \infty)))$, a regular conditional distribution $\kappa_{R\mid\mathcal{G}} : \Omega \times \mathcal{B}([0, \infty)) \to [0, 1]$ exists. Set $F_{R\mid\mathcal{G}}(u)(\omega) := \kappa_{R\mid\mathcal{G}}(\omega, [0, u])$ for $u \ge 0$ ($0$ for $u < 0$). For every $\omega$, $u \mapsto F_{R\mid\mathcal{G}}(u)(\omega)$ is non-decreasing and right-continuous with $\lim_{u\to\infty} F_{R\mid\mathcal{G}}(u)(\omega) = 1$, and $\omega \mapsto F_{R\mid\mathcal{G}}(u)(\omega)$ is $\mathcal{G}$-measurable for every $u \ge 0$.
+
+\emph{Step 1 (Measurability and integrability of $q^\star(\mathcal{G})$).}
+For $t < 0$, $\{q^\star(\mathcal{G}) \le t\} = \emptyset \in \mathcal{G}$. For $t \ge 0$, $\{q^\star(\mathcal{G}) \le t\} = \{F_{R\mid\mathcal{G}}(t) \ge 1 - \alpha\}$ by monotonicity and right-continuity of $F_{R\mid\mathcal{G}}$, so $q^\star(\mathcal{G})$ is $\mathcal{G}$-measurable and non-negative. When $q^\star(\mathcal{G})(\omega) > 0$, every $u \in [0, q^\star(\mathcal{G})(\omega))$ satisfies $1 - F_{R\mid\mathcal{G}}(u)(\omega) > \alpha$. Integrating over $u \in [0, q^\star(\mathcal{G})(\omega))$ and applying Tonelli's theorem under $\kappa_{R\mid\mathcal{G}}(\omega, dr) \otimes du$ gives
+\[
+\alpha\,q^\star(\mathcal{G})(\omega)
+\le \int_0^{q^\star(\mathcal{G})(\omega)} \bigl(1 - F_{R\mid\mathcal{G}}(u)(\omega)\bigr)\,du
+\le \int_0^\infty \int_{[0,\infty)} \mathbf{1}\{r > u\}\,\kappa_{R\mid\mathcal{G}}(\omega, dr)\,du
+= \int_{[0,\infty)} r\,\kappa_{R\mid\mathcal{G}}(\omega, dr),
+\]
+which also holds when $q^\star(\mathcal{G})(\omega) = 0$ (any atom at $r = 0$ contributes $0$ to both sides). Taking unconditional expectations yields $\mathbb{E}[q^\star(\mathcal{G})] \le \alpha^{-1}\mathbb{E}[R] < \infty$.
+
+\emph{Step 2 (Pointwise identity and conditional Fubini).}
+For fixed $r \ge 0$, $u \mapsto (r - u)_+$ is $1$-Lipschitz, hence absolutely continuous on $[0, \infty)$, with derivative $\mathbf{1}\{r \le u\} - 1$ for $u \neq r$. By the fundamental theorem of calculus, for all $a, b \ge 0$,
+\begin{equation}
+S_\alpha(b, r) - S_\alpha(a, r)
+= 2(b - a) + \frac{2}{\alpha}\bigl[(r - b)_+ - (r - a)_+\bigr]
+= \frac{2}{\alpha}\int_a^b \bigl(\mathbf{1}\{r \le u\} - (1 - \alpha)\bigr)\,du.
+\label{eq:fubini_pointwise}
+\end{equation}
+Write $\chi_{a,b}(\omega, u) := \mathbf{1}\{a(\omega) \le u < b(\omega)\} - \mathbf{1}\{b(\omega) \le u < a(\omega)\}$, which is $\mathcal{G} \otimes \mathcal{B}([0, \infty))$-measurable. Right-continuity expresses $(\omega, u) \mapsto F_{R\mid\mathcal{G}}(u)(\omega)$ as a pointwise limit of dyadic simple functions, so it is $\mathcal{G} \otimes \mathcal{B}([0, \infty))$-measurable. Because $|\mathbf{1}\{R \le u\} - (1-\alpha)| \le 1$ and $\mathbb{E}[|b - a|] \le \mathbb{E}[a] + \mathbb{E}[b] < \infty$, for every $G \in \mathcal{G}$, applying Fubini's theorem, the tower property on the $\mathcal{G}$-measurable factor $\mathbf{1}_G \chi_{a,b}(u)$, and Fubini's theorem again yields
+\begin{align*}
+\mathbb{E}\!\left[\mathbf{1}_G\bigl(S_\alpha(b, R) - S_\alpha(a, R)\bigr)\right]
+&= \frac{2}{\alpha}\int_0^\infty \mathbb{E}\!\left[\mathbf{1}_G\,\chi_{a,b}(u)\bigl(\mathbf{1}\{R \le u\} - (1-\alpha)\bigr)\right]\,du \\
+&= \frac{2}{\alpha}\int_0^\infty \mathbb{E}\!\left[\mathbf{1}_G\,\chi_{a,b}(u)\bigl(F_{R\mid\mathcal{G}}(u) - (1-\alpha)\bigr)\right]\,du \\
+&= \mathbb{E}\!\left[\mathbf{1}_G \cdot \frac{2}{\alpha}\int_a^b \bigl(F_{R\mid\mathcal{G}}(u) - (1-\alpha)\bigr)\,du\right],
+\end{align*}
+establishing \eqref{eq:lem_cond_diff}.
+
+\emph{Step 3 (Non-negativity and equality).}
+Set $a = q^\star(\mathcal{G})$. If $b \ge q^\star(\mathcal{G})$, then $F_{R\mid\mathcal{G}}(u) \ge F_{R\mid\mathcal{G}}(q^\star(\mathcal{G})) \ge 1-\alpha$ for all $u \in [q^\star(\mathcal{G}), b]$. If $b < q^\star(\mathcal{G})$, then $F_{R\mid\mathcal{G}}(u) < 1-\alpha$ for all $u \in [b, q^\star(\mathcal{G}))$, and reversing the limits makes the integrand positive. In both cases the integral is non-negative and vanishes if and only if $F_{R\mid\mathcal{G}}(u) = 1-\alpha$ almost everywhere between $q^\star(\mathcal{G})$ and $b$.
+\end{proof}
 
 \begin{proof}[Proof of \mainprop{1}]
-For symmetric intervals $\hat Y \pm q$ with $q \ge 0$, the Winkler score is $S_\alpha(q, r) = 2q + \frac{2}{\alpha}(r - q)_+$. First, observe that for every $r \ge 0$ and all $a, b \ge 0$, the function $u \mapsto (r - u)_+$ is absolutely continuous with almost-everywhere derivative $-\mathbf{1}\{r > u\} = \mathbf{1}\{r \le u\} - 1$, so
-\begin{align}
-S_\alpha(b, r) - S_\alpha(a, r)
-&= 2(b - a) + \frac{2}{\alpha}\bigl[(r - b)_+ - (r - a)_+\bigr] \nonumber\\
-&= \frac{2}{\alpha}\int_a^b \bigl(\alpha + \mathbf{1}\{r \le u\} - 1\bigr)\,du
-= \frac{2}{\alpha}\int_a^b \bigl(\mathbf{1}\{r \le u\} - (1-\alpha)\bigr)\,du.
-\label{eq:fubini_pointwise}
-\end{align}
-Since $|\mathbf{1}\{R \le u\} - (1-\alpha)| \le 1$, $\mathbb{E}\!\left[\int_{\min(a,b)}^{\max(a,b)} |\mathbf{1}\{R \le u\} - (1-\alpha)|\,du\right] \le \mathbb{E}[|b - a|] < \infty$ whenever $\mathbb{E}[a] < \infty$ and $\mathbb{E}[b] < \infty$. For the lower $(1-\alpha)$-quantile $q^\star(\mathcal{G}) := \inf\{u \ge 0 : F_{R\mid\mathcal{G}}(u) \ge 1-\alpha\}$, every $u \in [0, q^\star(\mathcal{G}))$ satisfies $F_{R\mid\mathcal{G}}(u) < 1-\alpha$, so $\Pr(R > u \mid \mathcal{G}) > \alpha$; integrating over $u\in[0, q^\star(\mathcal{G}))$ yields $\alpha\, q^\star(\mathcal{G}) \le \int_0^{q^\star(\mathcal{G})} \Pr(R > u \mid \mathcal{G})\,du \le \mathbb{E}[R \mid \mathcal{G}]$ a.s., hence $\mathbb{E}[q^\star(\mathcal{G})] \le \alpha^{-1}\mathbb{E}[R] < \infty$.
+By \cref{lem:cond_regret}, $q^{\star,\mathrm{flat}}$, $q^\star(P)$, $q^\star(X)$, and $q^\star(P, X)$ are non-negative and integrable, and $q(X)$ is $\sigma(X)$-measurable and integrable by hypothesis, so all five expected Winkler scores are finite. Applying \cref{lem:cond_regret} across nested $\sigma$-algebras guarantees $\Delta_{\mathrm{cal}} \ge 0$, $\Delta_{X\mid P} \ge 0$, $\Delta_{P\mid X} \ge 0$, and $\mathrm{Regret}(q(X), q^\star(X)) \ge 0$ with the stated integral form. Adding and subtracting $\mathbb{E}[S_\alpha(q^\star(P), R)]$, $\mathbb{E}[S_\alpha(q^\star(P, X), R)]$, and $\mathbb{E}[S_\alpha(q^\star(X), R)]$ gives the two exact telescoping identities in \mainsec{3.2}.
 
-Applying Fubini's theorem conditional on $\mathcal{G}$ with $a = q^\star(\mathcal{G})$ and any $\mathcal{G}$-measurable $b = q \ge 0$ satisfying $\mathbb{E}[q] < \infty$ gives
+For unified rule coverage: discrete cluster rules $q(X) = \sum_{k=1}^G q_k \mathbf{1}\{c(X)=k\}$ are bounded measurable functions; multiplicative rules $q(X) = q_0 \sigma(X)$ are measurable and integrable when $\mathbb{E}[\sigma(X)] < \infty$; and similarity-weighted localized quantiles $q(x) = \inf\{u \ge 0 : \sum_{i=1}^n w_i(x)\mathbf{1}\{r_i \le u\} \ge 1-\alpha\}$ conditional on a fixed calibration set $\{(x_i, r_i)\}_{i=1}^n$ satisfy $\{x : q(x) \le t\} = \{x : \sum_{i=1}^n w_i(x)\mathbf{1}\{r_i \le t\} \ge 1-\alpha\} \in \mathcal{A}_X$ for $t \in [0, r_{\max})$ and are bounded by $r_{\max} = \max_i r_i < \infty$ when capped (or when $w_{n+1}(x) \le \alpha$ a.s.).
+
+If $R \perp X \mid P$, then for every rational $u \in \mathbb{Q}_+$, $F_{R\mid P,X}(u) = F_{R\mid P}(u)$ a.s.; intersecting over countable $\mathbb{Q}_+$ and using right-continuity gives $F_{R\mid P,X}(u) = F_{R\mid P}(u)$ simultaneously for all $u \ge 0$ a.s., so $q^\star(P, X) = q^\star(P)$ a.s.\ and $\Delta_{X\mid P} = 0$. Substituting $\Delta_{X\mid P} = 0$ proves the proxy inequality $0 < \Delta_{P\mid X} + \mathrm{Regret}(q(X), q^\star(X)) < \Delta_{\mathrm{cal}}$. For any coarse bin $B = b(P)$, $\sigma(B) \subseteq \sigma(P)$ implies $\Delta_{P\mid B} := \mathbb{E}[S_\alpha(q^\star(B), R) - S_\alpha(q^\star(P), R)] \ge 0$, and subtracting $\Delta_{P\mid B}$ from $\mathbb{E}[S_\alpha(q(X), R) - S_\alpha(q^\star(P), R)]$ gives $\Delta_{P\mid X} + \mathrm{Regret}(q(X), q^\star(X)) - \Delta_{P\mid B}$ when $\Delta_{X\mid P} = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Main Theorem~1]
+\emph{Part (a).} For either deterministic partition $\mathcal{Q} \in \{\mathcal{P}, \mathcal{P}_0\}$ with cells $\{B_1, \dots, B_K\}$ and $\mathcal{D}_{\mathrm{q}}$-measurable half-widths $\{\hat q_k\}_{k=1}^K$, condition on $(\mathcal{D}_{\mathrm{q}}, g_{\mathcal{Q}}(X) = k)$ for $\pi_k^{\mathrm{test}} > 0$. Independence of $(X, R)$ and $\mathcal{D}_{\mathrm{q}}$ plus \cref{lem:cond_regret} gives
+\[
+\mathbb{E}\bigl[S_\alpha(\hat q_k, R) - S_\alpha(q_k^{\star,\mathrm{test}}, R) \mid \mathcal{D}_{\mathrm{q}},\, g_{\mathcal{Q}}(X) = k\bigr]
+= \frac{2}{\alpha}\int_{q_k^{\star,\mathrm{test}}}^{\hat q_k} \bigl(F_k^{\mathrm{test}}(u) - (1-\alpha)\bigr)\,du \ge 0.
+\]
+Splitting the limits at $q_k^{\star,\mathrm{cal}}$ and adding and subtracting $F_k^{\mathrm{cal}}(u)$ inside the second integral yields
+\begin{align*}
+\int_{q_k^{\star,\mathrm{test}}}^{\hat q_k} \bigl(F_k^{\mathrm{test}}(u) - (1-\alpha)\bigr)\,du
+&= \int_{q_k^{\star,\mathrm{test}}}^{q_k^{\star,\mathrm{cal}}} \bigl(F_k^{\mathrm{test}}(u) - (1-\alpha)\bigr)\,du
+ + \int_{q_k^{\star,\mathrm{cal}}}^{\hat q_k} \bigl(F_k^{\mathrm{cal}}(u) - (1-\alpha)\bigr)\,du \\
+&\quad + \int_{q_k^{\star,\mathrm{cal}}}^{\hat q_k} \bigl(F_k^{\mathrm{test}}(u) - F_k^{\mathrm{cal}}(u)\bigr)\,du.
+\end{align*}
+All three integrals are dominated by finite-expectation bounds because $|F - (1-\alpha)| \le 1$, $|F_k^{\mathrm{test}} - F_k^{\mathrm{cal}}| \le 1$, $\mathbb{E}[\hat q_k] < \infty$, and $q_k^{\star,\mathrm{test}}, q_k^{\star,\mathrm{cal}} < \infty$. By \cref{lem:cond_regret}, the first two integrals are pointwise non-negative. Weighting by $\frac{2}{\alpha}\pi_k^{\mathrm{test}}$, summing over $k$, taking expectations over $\mathcal{D}_{\mathrm{q}}$, and subtracting $\mathcal{P}_0$ from $\mathcal{P}$ yields the exact identity in \mainsec{3.2}, with $\Delta_{\mathcal{P}\mid\mathcal{P}_0}^{\mathrm{test}} \ge 0$ because $\sigma(\mathcal{P}_0) \subseteq \sigma(\mathcal{P})$. Under $F_g^{\mathrm{test}} = F_g^{\mathrm{cal}}$, $q_g^{\star,\mathrm{test}} = q_g^{\star,\mathrm{cal}}$ and $\mathcal{E}_{\mathrm{shift}} = \mathcal{E}_{\mathrm{cross}} = 0$.
+
+\emph{Part (b).} Fix a group $g$ with $n = n_g \ge m = \max(5, \lceil 1/\alpha \rceil)$, so $k = k_g = \lceil(n+1)(1-\alpha)\rceil \le n$ without capping. Drop the subscript $g$ and write $F = F_g^{\mathrm{cal}}$, $q^\star = q_g^{\star,\mathrm{cal}}$, and $\hat q = R_{(k)}$. Checking the three cases $\hat q > q^\star$, $\hat q = q^\star$, and $\hat q < q^\star$ verifies the pointwise identity
+\[
+\int_{q^\star}^{\hat q} \bigl(F(v) - (1-\alpha)\bigr)\,dv
+= \int_{q^\star}^{\infty} \mathbf{1}\{\hat q > v\}\bigl(F(v) - (1-\alpha)\bigr)\,dv
++ \int_{0}^{q^\star} \mathbf{1}\{\hat q \le v\}\bigl((1-\alpha) - F(v)\bigr)\,dv.
+\]
+Both integrands are non-negative, so Tonelli's theorem gives
 \begin{equation}
-\mathbb{E}\bigl[S_\alpha(q, R) - S_\alpha(q^\star(\mathcal{G}), R) \mid \mathcal{G}\bigr]
-= \frac{2}{\alpha}\int_{q^\star(\mathcal{G})}^{q}
-\bigl(F_{R\mid\mathcal{G}}(u) - (1-\alpha)\bigr)\,du.
-\label{eq:cond_regret}
+\mathcal{E}_{\mathrm{est}, g}(n)
+= \frac{2}{\alpha}\int_{q^\star}^{\infty} I_{1 - F(v)}(n - k + 1,\, k)\bigl(F(v) - (1-\alpha)\bigr)\,dv
++ \frac{2}{\alpha}\int_{0}^{q^\star} I_{F(v)}(k,\, n - k + 1)\bigl((1-\alpha) - F(v)\bigr)\,dv,
+\label{eq:supp_tonelli}
 \end{equation}
-If $q \ge q^\star(\mathcal{G})$, right-continuity and monotonicity of $F_{R\mid\mathcal{G}}$ imply $F_{R\mid\mathcal{G}}(u) \ge F_{R\mid\mathcal{G}}(q^\star(\mathcal{G})) \ge 1-\alpha$ for all $u \in [q^\star(\mathcal{G}), q]$, so the integral is non-negative. If $q < q^\star(\mathcal{G})$, minimality of $q^\star(\mathcal{G})$ implies $F_{R\mid\mathcal{G}}(u) < 1-\alpha$ for every $u \in [q, q^\star(\mathcal{G}))$, and reversing the integration limits makes the integral non-negative again. Taking unconditional expectations proves the first claim.
+using the exact Binomial--Beta identity $\mathbb{P}(\hat q \le v) = \mathbb{P}(\mathrm{Bin}(n, F(v)) \ge k) = I_{F(v)}(k, n-k+1)$ and $1 - I_p(k, n-k+1) = I_{1-p}(n-k+1, k)$.
 
-Finally, because $q^{\mathrm{flat}} = q^\star(\{\emptyset,\Omega\})$ is measurable with respect to $\sigma(P)$ and both $q^\star(P)$ and $q^\star(C)$ are measurable with respect to $\sigma(P, C)$, applying \cref{eq:cond_regret} three times guarantees $\Delta_{\mathrm{cal}} \ge 0$, $\Delta_{C\mid P} \ge 0$, and $\Delta_{P\mid C} \ge 0$. Adding and subtracting $\mathbb{E}[S_\alpha(q^\star(P), R)]$ and $\mathbb{E}[S_\alpha(q^\star(P, C), R)]$ yields the two exact decompositions in \mainsec{3.2}.
+If $F(0) = 1$, then $q^\star = 0$ and $I_{1-F(v)}(n-k+1, k) = 0$ for all $v \ge 0$, so $\mathcal{E}_{\mathrm{est}, g}(n) = 0$. If $p_0 := F(0) > k/n$, then $q^\star = 0$ and $\frac{2}{\alpha}\int_0^{\hat q}(F(v)-(1-\alpha))\,dv \le 2\hat q\,\mathbf{1}\{\hat q > 0\}$. Since $\mathbb{E}[\hat q^2] \le \sum_{i=1}^n \mathbb{E}[R_i^2] = n\mathbb{E}[R^2]$ and $\mathbb{P}(\hat q > 0) = \mathbb{P}(\mathrm{Bin}(n, p_0) \le k-1) \le \exp(-2n(p_0 - k/n)^2)$ by Hoeffding's inequality, Cauchy--Schwarz yields $\mathcal{E}_{\mathrm{est},g}(n) \le 2\sqrt{n\mathbb{E}[R^2]}\exp(-n(p_0 - k/n)^2)$.
+
+Now suppose $F$ has a $C^1$ strictly positive density $f$ on $[q^\star - \gamma, q^\star + \gamma]$ with $f(q^\star) > 0$ and $\mathbb{E}[R^2] < \infty$. Let $Q(u) := \inf\{v \ge 0 : F(v) \ge u\}$ and $U_{(k)} \sim \mathrm{Beta}(k, n-k+1)$, so $\hat q \stackrel{d}{=} Q(U_{(k)})$. Choose $\delta \in (0, \min(\alpha, 1-\alpha))$ so that $Q(J_\delta) \subseteq [q^\star - \gamma, q^\star + \gamma]$ on $J_\delta := [1-\alpha-\delta, 1-\alpha+\delta]$, and set $\psi(u) := \frac{2}{\alpha}\int_{q^\star}^{Q(u)}(F(v)-(1-\alpha))\,dv$. On $J_\delta$, $Q$ is $C^2$ with $Q'(u) = 1/f(Q(u))$ and $Q''(u) = -f'(Q(u))/f(Q(u))^3$, giving $\psi(1-\alpha)=0$, $\psi'(u) = \frac{2}{\alpha}(u-(1-\alpha))Q'(u)$, and $\psi''(u) = \frac{2}{\alpha}[1/f(Q(u)) - (u-(1-\alpha))f'(Q(u))/f(Q(u))^3]$. With $L_Q := \sup_{J_\delta}|Q''| < \infty$, integrating $\psi'(t) - \frac{2}{\alpha}(t-(1-\alpha))Q'(1-\alpha)$ yields $|\psi(u) - \frac{(u-(1-\alpha))^2}{\alpha f(q^\star)}| \le \frac{2 L_Q}{3\alpha}|u-(1-\alpha)|^3$ on $J_\delta$.
+
+Let $A := \{|U_{(k)} - (1-\alpha)| \le \delta\}$. For $n \ge 4/\delta$, $0 < \frac{k}{n} - (1-\alpha) < \frac{2}{n} \le \delta/2$, so Hoeffding's inequality on Binomial tails gives $\mathbb{P}(A^c) \le 2 e^{-n\delta^2/2}$. Since $0 \le \psi(u) \le \frac{2}{\alpha}(Q(u) + q^\star)$ and $\mathbb{E}[\hat q^2] \le n\mathbb{E}[R^2]$, Cauchy--Schwarz gives $\mathbb{E}[\psi(U_{(k)})\mathbf{1}_{A^c}] = O(n^{-K})$ for every $K > 0$. Setting $p := \frac{k}{n+1} = (1-\alpha) + \frac{\varepsilon}{n+1}$ ($\varepsilon \in [0, 1)$) and $s := n+1 \ge 6$, exact Beta moments give
+\[
+\mathbb{E}\bigl[(U_{(k)} - (1-\alpha))^2\bigr] = \frac{p(1-p)}{n+2} + \frac{\varepsilon^2}{(n+1)^2},
+\qquad
+\mathbb{E}\bigl[(U_{(k)} - p)^4\bigr] = \frac{3 p(1-p)[p(1-p)(s-6)+2]}{(s+1)(s+2)(s+3)} < \frac{1}{2(n+1)^2},
+\]
+whence $\mathbb{E}[(U_{(k)}-(1-\alpha))^4] \le 8\mathbb{E}[(U_{(k)}-p)^4] + 8(n+1)^{-4} \le 5(n+1)^{-2}$ and $\mathbb{E}[|U_{(k)}-(1-\alpha)|^3] \le 5^{3/4}(n+1)^{-3/2}$ by Jensen's inequality. Combining $A$ and $A^c$ yields
+\[
+\mathcal{E}_{\mathrm{est}, g}(n) = \frac{1}{\alpha f(q^\star)}\!\left(\frac{p(1-p)}{n+2} + \frac{\varepsilon^2}{(n+1)^2}\right) + O(n^{-3/2}) = \frac{1-\alpha}{n f(q^\star)} + O(n^{-3/2}).
+\]
+If $\mathbb{E}[R^{2+\eta}] < \infty$ ($\eta > 0$), Hölder's inequality bounds $\mathbb{E}[(\hat q - q^\star)^2\mathbf{1}_{A^c}] = O(n^{2/(2+\eta)} e^{-\eta n\delta^2/(2(2+\eta))}) = O(n^{-K})$, giving $\mathcal{E}_{\mathrm{est}, g}(n) = \frac{1}{\alpha} f(q^\star)\mathbb{E}[(\hat q - q^\star)^2] + O(n^{-3/2})$. Differentiating $\psi''$ at $u = 1-\alpha$ gives $\psi'''(1-\alpha) = -\frac{4 f'(q^\star)}{\alpha f(q^\star)^3} > 0$ whenever $f'(q^\star) < 0$, which establishes pointwise loss asymmetry (upper-tail overshoots cost more than symmetric lower-tail undershoots). Note, however, that at $\alpha < 1/2$ the Beta variable $U_{(k)}$ is left-skewed so $\mathbb{E}[(U_{(k)}-(1-\alpha))^3]$ can be negative for small overshoot $\varepsilon$; small-$n_g$ heavy-tail amplification of $\mathbb{E}[\psi(U_{(k)})]$ above the quadratic term is therefore driven by positive higher-order tail convexity ($\psi^{(4)}(1-\alpha) > 0$ when $Q'''(1-\alpha) > 0$) together with the rapid right-tail divergence of $Q(U_{(k)})$ as $U_{(k)} \to 1$ in \eqref{eq:supp_tonelli}.
+
+\emph{Part (c).} Under $\pi_g^{\mathrm{cal}} = \pi_g^{\mathrm{test}}$ and local shifts $F_g^{\mathrm{split}}(u) = F_0(u - \delta\theta_g^{\mathrm{split}})$ (or scale shifts $F_0(u/(1+\delta\theta_g^{\mathrm{split}}))$) around $q_0^\star > 0$ with $F_0 \in C^2$ and $f_0 = F_0'(q_0^\star) > 0$, expanding $F_{\mathrm{flat}}^{\mathrm{split}}(q_{\mathrm{flat}}^{\star,\mathrm{split}}) = 1-\alpha$ gives $q_{\mathrm{flat}}^{\star,\mathrm{split}} = \bar q^{\mathrm{split}} + O(\delta^2)$. Expanding each group integral around $q_g^{\star,\mathrm{test}}$ yields $\Delta_{\mathcal{P}}^{\mathrm{test}} = \frac{f_0}{\alpha}\|\tilde q^{\mathrm{test}}\|^2 + O(\delta^3)$, $\mathcal{E}_{\mathrm{shift}}(\mathcal{P}) = \frac{f_0}{\alpha}[(\bar q^{\mathrm{cal}} - \bar q^{\mathrm{test}})^2 + \|\tilde q^{\mathrm{cal}} - \tilde q^{\mathrm{test}}\|^2] + O(\delta^3)$ by orthogonality of constants and zero-mean profiles in $L^2(\pi^{\mathrm{test}})$, and $\mathcal{E}_{\mathrm{shift}}(\mathrm{flat}) = \frac{f_0}{\alpha}(\bar q^{\mathrm{cal}} - \bar q^{\mathrm{test}})^2 + O(\delta^3)$. Combining all three cancels $(\bar q^{\mathrm{cal}} - \bar q^{\mathrm{test}})^2$ and $\|\tilde q^{\mathrm{test}}\|^2$:
+\[
+-\Delta_{\mathcal{P}}^{\mathrm{test}} + \mathcal{E}_{\mathrm{shift}}(\mathcal{P}) - \mathcal{E}_{\mathrm{shift}}(\mathrm{flat})
+= \frac{f_0}{\alpha}\|\tilde q^{\mathrm{cal}}\|\bigl(\|\tilde q^{\mathrm{cal}}\| - 2 r_{\mathrm{prof}}\|\tilde q^{\mathrm{test}}\|\bigr) + O(\delta^3).
+\]
+For finite-sample split quantiles with $\mathbb{E}[\hat q_g - q_g^{\star,\mathrm{cal}}] = O(n_g^{-1})$ and $|F_g^{\mathrm{test}} - F_g^{\mathrm{cal}}| = O(\delta)$, the cross term satisfies $\Delta\mathcal{E}_{\mathrm{cross}} = O(\delta G/n)$, which is $O(\delta^3)$ whenever $G/n = O(\delta^2)$. At equal amplitude ($\|\tilde q^{\mathrm{cal}}\| = \|\tilde q^{\mathrm{test}}\|$), adding excess estimation cost $\Delta\mathcal{E}_{\mathrm{est}}$ yields the leading-order $O(\delta^2)$ threshold $r_{\mathrm{prof}} > \frac{1}{2} + \frac{\alpha\Delta\mathcal{E}_{\mathrm{est}}}{2 f_0 \|\tilde q^{\mathrm{cal}}\|^2}$. Replacing $\tilde q^{\mathrm{cal}}$ by an attenuated proxy $\lambda \tilde q^{\mathrm{cal}}$ ($\lambda\in(0,1)$) gives proxy minus calendar difference $\frac{f_0}{\alpha}\|\tilde q^{\mathrm{cal}}\|^2(1-\lambda)(2r_{\mathrm{prof}} - (1+\lambda)) + O(\delta^3)$, positive to leading order if and only if $r_{\mathrm{prof}} > (1+\lambda)/2$, while beating Flat if and only if $r_{\mathrm{prof}} > \lambda/2$.
+
+For pooling $F_g^{\mathrm{full}} = \frac{1}{2}(F_g^{\mathrm{fit}} + F_g^{\mathrm{q}})$, $u < q_- := \min(q_g^{\star,\mathrm{fit}}, q_g^{\star,\mathrm{q}})$ implies $F_g^{\mathrm{full}}(u) < 1-\alpha$ while $u = q_+ := \max(q_g^{\star,\mathrm{fit}}, q_g^{\star,\mathrm{q}})$ implies $F_g^{\mathrm{full}}(q_+) \ge 1-\alpha$, so $q_- \le q_g^{\star,\mathrm{full}} \le q_+$. Because $h_g(q) := \frac{2}{\alpha}\int_{q_g^{\star,\mathrm{test}}}^q (F_g^{\mathrm{test}}(u) - (1-\alpha))\,du$ is non-decreasing on $[q_g^{\star,\mathrm{test}}, \infty)$ and strictly decreasing on $[0, q_g^{\star,\mathrm{test}}]$, monotone drift (defined as $q_g^{\star,\mathrm{q}}$ lying between $q_g^{\star,\mathrm{fit}}$ and $q_g^{\star,\mathrm{test}}$, so both $q_g^{\star,\mathrm{q}}$ and $q_g^{\star,\mathrm{full}}$ lie on the same side of $q_g^{\star,\mathrm{test}}$ with $|q_g^{\star,\mathrm{full}} - q_g^{\star,\mathrm{test}}| \ge |q_g^{\star,\mathrm{q}} - q_g^{\star,\mathrm{test}}|$) yields $h_g(q_g^{\star,\mathrm{full}}) \ge h_g(q_g^{\star,\mathrm{q}})$ ($\mathcal{E}_{\mathrm{shift}}^{\mathrm{full}} \ge \mathcal{E}_{\mathrm{shift}}^{\mathrm{q}}$). Conversely, full or overshooting mean-reverting drift (defined as $q_g^{\star,\mathrm{fit}}$ lying between $q_g^{\star,\mathrm{test}}$ and $q_g^{\star,\mathrm{q}}$) places $q_g^{\star,\mathrm{full}}$ between $q_g^{\star,\mathrm{test}}$ and $q_g^{\star,\mathrm{q}}$ on the same side of $q_g^{\star,\mathrm{test}}$, yielding $h_g(q_g^{\star,\mathrm{full}}) \le h_g(q_g^{\star,\mathrm{q}})$ ($\mathcal{E}_{\mathrm{shift}}^{\mathrm{full}} \le \mathcal{E}_{\mathrm{shift}}^{\mathrm{q}}$). (Under partial reversion where $q_g^{\star,\mathrm{test}}$ lies strictly between $q_g^{\star,\mathrm{fit}}$ and $q_g^{\star,\mathrm{q}}$, the sign depends on the asymmetric under- versus over-coverage slope of $h_g$.)
+\end{proof}
+
+\begin{proof}[Proof of Main Corollary~1]
+Under the idealized stationary exchangeable model of Main Theorem~1(b), because $\mathcal{P}_{\mathrm{cal}}$ fits zero parameters on $\mathcal{D}_{\mathrm{fit}}$, exchangeability of $\mathcal{D}_{\mathrm{fit}} \cup \mathcal{D}_{\mathrm{q}} \cup \{(X, R)\}$ within each calendar bin preserves split-conformal validity at sample size $n_g^{\mathrm{full}} = 2n_g$ (on overlapping stride-1 multi-step time series, temporal dependence reduces effective $n_g$ and breaks exact finite-sample exchangeability). Under stationarity, Main Theorem~1(a) gives $\mathcal{E}_{\mathrm{shift}} = \mathcal{E}_{\mathrm{cross}} = 0$, and Main Theorem~1(b) gives $\mathcal{E}_{\mathrm{est},g}(2n_g) - \mathcal{E}_{\mathrm{est},g}(n_g) = -\frac{1-\alpha}{2 n_g f_g} + O(n_g^{-3/2})$; summing over $\pi_g^{\mathrm{test}}$ halves the leading estimation cost. Moreover, $\varepsilon_g \in [0, 1)$ reduces the worst-case probability overshoot bound from $(n_g+1)^{-1}$ to $(2n_g+1)^{-1}$ and lowers the fallback occupancy requirement from $n_g \ge m$ to $n_g \ge \lceil m/2 \rceil$. Non-stationary trade-offs follow directly from Main Theorem~1(c).
+\end{proof}
+
+\begin{proof}[Proof of \mainprop{2}]
+Since $s(P) > 0$ and $\sigma(Z) > 0$, $F_{R\mid P,Z}(u) = F_{\varepsilon\mid P,Z}(u/(s(P)\sigma(Z)))$, giving Bayes-optimal quantile $q^\star(P, Z) = s(P)\sigma(Z) q_0^-$ where $[q_0^-, q_0^+]$ is the deterministic $(1-\alpha)$-quantile set of $\varepsilon$. Calibrating $\hat q_{0,n} = \hat\varepsilon_{(k_n)}$ across all $n$ windows of $\mathcal{D}_{\mathrm{q}}$ yields effective sample size $n$ and zero fallbacks whenever $n \ge m$, unlike a Cartesian $T\times G$ grid with mean count $n/(TG)$ and $\Theta(TG/n)$ quantile regret.
+
+On the event $E_n = \{\delta_n < 1\}$, let $\rho_n(p, z) := \frac{\hat s_n(p)\hat\sigma_n(z)}{c_1 c_2 s(p)\sigma(z)} \in [1-\delta_n, 1+\delta_n]$. Every standardized residual satisfies $\hat\varepsilon_i = \varepsilon_i / (c_1 c_2 \rho_n(P_i, Z_i)) \in [\frac{\varepsilon_i}{c_1 c_2(1+\delta_n)}, \frac{\varepsilon_i}{c_1 c_2(1-\delta_n)}]$. Coordinatewise monotonicity of order statistics yields $\frac{\varepsilon_{(k_n)}}{c_1 c_2(1+\delta_n)} \le \hat q_{0,n} \le \frac{\varepsilon_{(k_n)}}{c_1 c_2(1-\delta_n)}$, and multiplying by $\hat s_n(p)\hat\sigma_n(z) = c_1 c_2 \rho_n(p,z) s(p)\sigma(z)$ cancels $c_1 c_2$:
+\[
+\frac{1-\delta_n}{1+\delta_n}\,s(p)\sigma(z)\,\varepsilon_{(k_n)}
+\le \hat q_{\mathrm{PN},n}(p, z)
+\le \frac{1+\delta_n}{1-\delta_n}\,s(p)\sigma(z)\,\varepsilon_{(k_n)}.
+\]
+Conditioning on $(\mathcal{D}_{\mathrm{fit}}, \mathcal{D}_{\mathrm{q}}, P, Z)$ on $E_n$, \cref{lem:cond_regret} and the substitution $u = s(P)\sigma(Z) w$ give regret $\frac{2}{\alpha} s(P)\sigma(Z)\int_{q_0^-}^{a_n(P,Z)}(F_{\varepsilon\mid P,Z}(w)-(1-\alpha))\,dw$, where $a_n(P,Z) := \hat q_{\mathrm{PN},n}(P,Z)/(s(P)\sigma(Z))$. Because the integrand vanishes on $[q_0^-, q_0^+)$ and has magnitude at most $1$ elsewhere, the integral is bounded by $\operatorname{dist}(a_n(P,Z), [q_0^-, q_0^+]) \le \operatorname{dist}(\varepsilon_{(k_n)}, [q_0^-, q_0^+]) + \frac{2\delta_n}{1-\delta_n}\varepsilon_{(k_n)}$. Taking expectations over $(P, Z)$ yields
+\begin{align*}
+0 &\le \mathbb{E}_{\mathrm{test}}\bigl[S_\alpha(\hat q_{\mathrm{PN},n}(P,Z), R) - S_\alpha(q^\star(P,Z), R) \mid \mathcal{D}_{\mathrm{fit}}, \mathcal{D}_{\mathrm{q}}\bigr] \\
+&\le \frac{2}{\alpha}\mathbb{E}_{\mathrm{test}}[s(P)\sigma(Z)]\left(\operatorname{dist}\bigl(\varepsilon_{(k_n)}, [q_0^-, q_0^+]\bigr) + \frac{2\delta_n}{1-\delta_n}\varepsilon_{(k_n)}\right).
+\end{align*}
+By the strong law of large numbers for the empirical CDF of $\{\varepsilon_i\}_{i=1}^n$ and the defining quantile-set inequalities $F_\varepsilon(q_0^- - \eta) < 1-\alpha < F_\varepsilon(q_0^+ + \eta)$ for every $\eta > 0$ (which hold for arbitrary discrete or continuous CDFs), $\operatorname{dist}(\varepsilon_{(k_n)}, [q_0^-, q_0^+]) \xrightarrow{\text{a.s.}} 0$ and $\varepsilon_{(k_n)} = O_{\mathbb{P}}(1)$. Hence $\delta_n \xrightarrow{\mathbb{P}} 0$ forces the conditional test regret to $0$ in probability, so $\mathbb{E}_{\mathrm{test}}[S_\alpha(q^\star(P), R) - S_\alpha(\hat q_{\mathrm{PN},n}(P,Z), R) \mid \mathcal{D}_{\mathrm{fit}}, \mathcal{D}_{\mathrm{q}}] \xrightarrow{\mathbb{P}} \Delta_{Z\mid P}$. On any zero-irradiance subset $\mathcal{P}_0$ with $s(p) = 0$, setting $\hat q_{\mathrm{PN},n}(p, z) = 0$ incurs zero regret on $\mathcal{P}_0$ and applies the bound unchanged on active windows $\{P \notin \mathcal{P}_0\}$ (note that \texttt{PhaseNormalizedConformal} in the empirical code clamps $\hat s^{\mathrm{mean}}_{p,h,d} \ge 2\times 10^{-3}$ without masking $\mathcal{P}_0$, as detailed in \cref{app:model_arch}).
 \end{proof}
 
 \paragraph{Convex subdifferential coverage slope under arbitrary shift and atoms.}
-For any test distribution $P_{\mathrm{test}}$ with $\mathbb{E}_{\mathrm{test}}[R] < \infty$, the map $q \mapsto S_\alpha(q, r)$ is convex for every $r \ge 0$, so $g(q) := \mathbb{E}_{\mathrm{test}}[S_\alpha(q, R)]$ is finite and convex on $[0,\infty)$. By \cref{eq:fubini_pointwise} and dominated convergence as $\delta \downarrow 0$,
-\[
-\frac{g(q+\delta)-g(q)}{\delta}
-= \frac{2}{\alpha}\int_0^1 \bigl(F_{\mathrm{test}}(q + s \delta) - (1-\alpha)\bigr)\,ds
-\xrightarrow[\delta\downarrow 0]{} \frac{2}{\alpha}\bigl(F_{\mathrm{test}}(q) - (1-\alpha)\bigr),
-\]
-using right-continuity of $F_{\mathrm{test}}$, which yields the exact right derivative $\partial_+ g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R \le q) - (1-\alpha))$ for all $q \ge 0$. For $q > 0$, taking $\delta \uparrow 0$ similarly uses left-limits to yield $\partial_- g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R < q) - (1-\alpha))$. For Flat scaled, which multiplies fixed cell half-widths $q_{h,d} \ge 0$ by one scalar $\rho > 0$, summing the chain rule across all $H D$ cells gives
+For any test distribution $P_{\mathrm{test}}$ with $\mathbb{E}_{\mathrm{test}}[R] < \infty$, $g(q) := \mathbb{E}_{\mathrm{test}}[S_\alpha(q, R)]$ is finite and convex on $[0,\infty)$. By \eqref{eq:fubini_pointwise} and dominated convergence as $\delta \downarrow 0$, right-continuity of $F_{\mathrm{test}}$ yields $\partial_+ g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R \le q) - (1-\alpha))$ (and $\partial_- g(q) = \frac{2}{\alpha}(\Pr_{\mathrm{test}}(R < q) - (1-\alpha))$ for $q > 0$). For Flat scaled, multiplying fixed cell half-widths $q_{h,d} \ge 0$ by one scalar $\rho > 0$ gives
 \[
 \partial_+ \bar S_\alpha(\rho)
 = \frac{2}{\alpha H D}\sum_{h=1}^H \sum_{d=1}^D q_{h,d}
 \bigl(\Pr_{\mathrm{test}}(R_{h,d} \le \rho\,q_{h,d}) - (1-\alpha)\bigr).
 \]
-Each cell enters the sum with weight $q_{h,d}$, and zero-width cells contribute zero. If the sum is negative at $\rho=1$, convexity implies $\partial_-\bar S_\alpha(1)\le\partial_+\bar S_\alpha(1)<0$, so uniform narrowing ($\rho<1$) raises the expected test Winkler score. Unweighted marginal coverage alone does not determine the sign of the sum.
-
-\paragraph{Finite-sample cost of fine bins in split CP.}
-In a group of $n_g$ calibration windows at nominal level $\alpha$, split CP selects order statistic $k = \lceil (n_g + 1)(1 - \alpha) \rceil$ (capped at $n_g$). At $\alpha = 0.1$ and $n_g = 24$ (matching Weather's 144-bin Phase partition, which holds 24--25 windows per slot in $\mathcal{D}_{\mathrm{q}}$), $k = \lceil 25 \times 0.9 \rceil = 23$. This rank selects the $23/24 = 95.8\%$ in-sample empirical rank and gives a $23/25 = 92.0\%$ expected coverage bound under exchangeability. Within a fixed calibration sample, a higher rank can only increase the half-width or leave it unchanged. The effect on the test score depends on the test residuals. With five coarse bins ($n_g\approx 700$), the rank exceeds $90\%$ by $100(631/700-0.90)=0.14$ percentage points in the calibration sample and $100(631/701-0.90)=0.014$ percentage points in the exchangeable bound. At $H=336$, 144-bin Phase changed the score relative to Flat paired by \rel{\FollowupWeatherLongPhaseRelFlat} on Weather and \rel{\ClusterSolarLongPhaseRelFlat} on Solar. The two datasets have similar calibration counts per phase.
+Each cell enters with weight $q_{h,d}$, and zero-width cells contribute zero. When the sum is negative at $\rho=1$, uniform narrowing ($\rho<1$) raises the expected test Winkler score; unweighted marginal coverage alone does not determine the sign.
 
 \clearpage
 \section{Point accuracy, hybrid model, and additional Solar baselines}
 \label{sec:point}
-\Cref{tab:point} extends the point-forecast comparisons in \mainsec{5.3}. It reports test MSE with RevIN as mean and standard deviation across three fits. CISSN had the lowest MSE in \CissnBestCells{} of the \PointCells{} settings with comparators and trailed DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} (median ratio \CissnOverDlinearMedian, range \CissnOverDlinearMin--\CissnOverDlinearMax). It beat DLinear only on \CissnBeatsDlinearCells{} Weather horizons where PatchTST-lite was best. On ECL daily origins, CISSN had higher MSE than DLinear (\EclMseCissnLong{} vs.\ \EclMseDlinearLong{} at $H=336$, ratio \EclCissnOverDlinearLong{}) and PatchTST-lite (\EclMsePatchtstLong{}, ratio \EclCissnOverPatchtstLong{}), with the same ordering at $H=96$ (ratios \EclCissnOverDlinearShort{} and \EclCissnOverPatchtstShort{}). MC-Dropout and the deep ensemble tracked CISSN closely because they share its backbone. DLinear uses a moving-average kernel of size 25. PatchTST-lite is a channel-independent pre-norm Transformer encoder (3 layers, $d_{\mathrm{model}}=64$, 8 heads, feedforward width 256, patch length 16, stride 8, dropout 0.05, no positional embeddings) with a flattened linear head. DeepState-lite has no RevIN variant and appears without RevIN in \cref{app:deepstate}.
+\Cref{tab:point} extends the point-forecast comparisons in \mainsec{5.1}. It reports test MSE with RevIN as mean and standard deviation across three fits. CISSN had the lowest MSE in \CissnBestCells{} of the \PointCells{} settings with comparators and trailed DLinear in \CissnTrailsDlinearCells{} of \CissnDlinearCells{} (median ratio \CissnOverDlinearMedian, range \CissnOverDlinearMin--\CissnOverDlinearMax). It beat DLinear only on \CissnBeatsDlinearCells{} Weather horizons where PatchTST-lite was best. On ECL daily origins, CISSN had higher MSE than DLinear (\EclMseCissnLong{} vs.\ \EclMseDlinearLong{} at $H=336$, ratio \EclCissnOverDlinearLong{}) and PatchTST-lite (\EclMsePatchtstLong{}, ratio \EclCissnOverPatchtstLong{}), with the same ordering at $H=96$ (ratios \EclCissnOverDlinearShort{} and \EclCissnOverPatchtstShort{}). MC-Dropout and the deep ensemble tracked CISSN closely because they share its backbone. DLinear uses a moving-average kernel of size 25. PatchTST-lite is a channel-independent pre-norm Transformer encoder (3 layers, $d_{\mathrm{model}}=64$, 8 heads, feedforward width 256, patch length 16, stride 8, dropout 0.05, no positional embeddings) with a flattened linear head. DeepState-lite has no RevIN variant and appears without RevIN in \cref{app:deepstate}.
 
 Across the \PrimaryOrigins{} ECL test origins, centered RevIN CISSN forecasts needed rank \RankCissnCentered{} to retain 99\% of their energy, whereas no-RevIN hybrid forecasts needed rank \RankHybridCentered{} (the two figures use different normalization settings and are compared descriptively). Targets needed rank \RankTrueCentered{}, near the ceiling of \PrimaryOrigins{} origins, so that value reflects sample size as much as intrinsic dimension.
 
@@ -3675,7 +3871,7 @@ Seed & Origins & Base MSE & Hybrid MSE & Change & Channels improved & Worst chan
 }
 \end{table}
 
-\Cref{tab:solar_baselines} reports an additional Solar comparison from separate NVIDIA~GeForce RTX~5080 Laptop GPU fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.3} use a separate set of NVIDIA~H100 fits under a shared conditioning design.
+\Cref{tab:solar_baselines} reports an additional Solar comparison from separate NVIDIA~GeForce RTX~5080 Laptop GPU fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.1} use a separate set of NVIDIA~H100 fits under a shared conditioning design.
 
 \begin{table}[!htbp]
 \centering
@@ -3769,7 +3965,7 @@ ETTh1$^\S$ & 720 & -2.67 & -2.18 & -0.008 & -0.003 & -0.005 & 0.012 & 0.006 \\
 \begin{table}[!htbp]
 \centering
 \caption{Winkler score, marginal coverage (Cov., with 95\% block-bootstrap CI for cluster SCCP),
-worst state-norm bin coverage, and forecast-to-target variance ratio (VR) of the three split calibrators per cell (mean over three seeds; scalar geometry for state-scaled CP). Solar is reported in \maintab{2}. $^\ast$Fewer than ten bootstrap blocks. $^\S$ETTh1 results informed model selection.}
+worst state-norm bin coverage, and forecast-to-target variance ratio (VR) of the three split calibrators per cell (mean over three seeds; scalar geometry for state-scaled CP). Historical Solar Stage-1 intervals appear in \cref{tab:phase6_sensitivity} and \mainsec{5.1}. $^\ast$Fewer than ten bootstrap blocks. $^\S$ETTh1 results informed model selection.}
 \label{tab:interval_summary}
 \footnotesize
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrlrrrr}
@@ -3805,7 +4001,7 @@ ETTh1$^\S$ & 720 & 3.769 & 3.668 & 3.778 & 0.891 & [0.885, 0.899]$^\ast$ & 0.899
 \centering
 \includegraphics[width=0.92\linewidth]{suppl_figure/forest_winkler.pdf}
 \caption{Relative Winkler change of cluster SCCP against flat CP (95\% moving-block CIs) across
-ECL, ETTh2, Weather, and Exchange. Hollow markers indicate fewer than ten bootstrap blocks. The dashed line marks the $-1\%$ margin. The Solar difference (\rel{\SolarOneRel}) is reported in \maintab{2}.}
+ECL, ETTh2, Weather, and Exchange. Hollow markers indicate fewer than ten bootstrap blocks. The dashed line marks the $-1\%$ margin. The Solar difference (\rel{\SolarOneRel}) is reported in \mainsec{5.1}.}
 \label{fig:forest}
 \end{figure}
 
@@ -3819,7 +4015,7 @@ across the \AllCells{} settings on ECL, ETTh2, Weather, and Exchange.}
 
 \subsection{Block-length and ratio-of-means bootstrap sensitivity}
 \label{app:phase6}
-The prespecified confirmatory estimator (\mainsec{4.2}) divides each bootstrap mean paired difference by the fixed observed flat CP mean score at block multiplier $m=1$. To test sensitivity to block length and denominator uncertainty, \cref{tab:phase6_sensitivity} reports 95\% moving-block intervals with blocks of $\lceil mH/\text{stride}\rceil$ origins for $m\in\{1,2,4\}$. It lists both the fixed-denominator estimator and a ratio-of-means estimator that resamples numerator and denominator jointly (5000 resamples, seed 0). Every upper bound stays below zero across all nine rows. At $m=4$, ECL primary (\rel{\PhaseSixEclPrimaryRel}, \PhaseSixEclPrimaryMFourBlocks{} blocks) spans \rel{\PhaseSixEclPrimaryMFourLo} to \rel{\PhaseSixEclPrimaryMFourHi} (fixed denominator) and \rel{\PhaseSixEclPrimaryMFourRatioLo} to \rel{\PhaseSixEclPrimaryMFourRatioHi} (ratio of means). Under ratio-of-means resampling at $m=4$, Solar E1 (\rel{\PhaseSixSolarEOneRel}, \PhaseSixSolarEOneMFourBlocks{} blocks) spans \rel{\PhaseSixSolarEOneMFourRatioLo} to \rel{\PhaseSixSolarEOneMFourRatioHi}, and Solar E2 (\rel{\PhaseSixSolarETwoRel}) spans \rel{\PhaseSixSolarETwoMFourRatioLo} to \rel{\PhaseSixSolarETwoMFourRatioHi}. Solar ratio-of-means intervals are narrower than fixed-denominator intervals because paired cluster SCCP and flat CP scores covary across daily cycles, which cancels common denominator variance. \Cref{fig:origin_difference} plots per-origin confirmatory differences over time: ECL's gain concentrates in the final third of the test split (\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}), whereas Solar's reduction stays nearly flat (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
+The prespecified confirmatory estimator (\mainsec{4}) divides each bootstrap mean paired difference by the fixed observed flat CP mean score at block multiplier $m=1$. To test sensitivity to block length and denominator uncertainty, \cref{tab:phase6_sensitivity} reports 95\% moving-block intervals with blocks of $\lceil mH/\text{stride}\rceil$ origins for $m\in\{1,2,4\}$. It lists both the fixed-denominator estimator and a ratio-of-means estimator that resamples numerator and denominator jointly (5000 resamples, seed 0). Every upper bound stays below zero across all nine rows. At $m=4$, ECL primary (\rel{\PhaseSixEclPrimaryRel}, \PhaseSixEclPrimaryMFourBlocks{} blocks) spans \rel{\PhaseSixEclPrimaryMFourLo} to \rel{\PhaseSixEclPrimaryMFourHi} (fixed denominator) and \rel{\PhaseSixEclPrimaryMFourRatioLo} to \rel{\PhaseSixEclPrimaryMFourRatioHi} (ratio of means). Under ratio-of-means resampling at $m=4$, Solar E1 (\rel{\PhaseSixSolarEOneRel}, \PhaseSixSolarEOneMFourBlocks{} blocks) spans \rel{\PhaseSixSolarEOneMFourRatioLo} to \rel{\PhaseSixSolarEOneMFourRatioHi}, and Solar E2 (\rel{\PhaseSixSolarETwoRel}) spans \rel{\PhaseSixSolarETwoMFourRatioLo} to \rel{\PhaseSixSolarETwoMFourRatioHi}. Solar ratio-of-means intervals are narrower than fixed-denominator intervals because paired cluster SCCP and flat CP scores covary across daily cycles, which cancels common denominator variance. \Cref{fig:origin_difference} plots per-origin confirmatory differences over time: ECL's gain concentrates in the final third of the test split (\rel{\OriginEclThirdOne}, \rel{\OriginEclThirdTwo}, \rel{\OriginEclThirdThree}), whereas Solar's reduction stays nearly flat (\rel{\OriginSolarThirdOne}, \rel{\OriginSolarThirdTwo}, \rel{\OriginSolarThirdThree}).
 
 \begin{table}[!htbp]
 \centering
@@ -3858,7 +4054,7 @@ CP mean) across confirmatory test origins at $H=336$ (gray), with a one-block mo
 \section{Calendar diagnostics, paired forecasters, and adaptive conformal inference}
 \label{app:followup}
 
-These tables extend \mainsec{5.2}--\mainsec{5.3} with calendar diagnostics, calibration group counts, paired forecaster results, and adaptive conformal inference (ACI) with and without clipping. The comparisons reuse evaluated test splits and are descriptive.
+These tables extend \mainsec{5.1} and \mainsec{5.3} with calendar diagnostics, calibration group counts, paired forecaster results, and adaptive conformal inference (ACI) with and without clipping. The comparisons reuse evaluated test splits and are descriptive.
 
 \begin{table}[!htbp]
 \centering
@@ -4045,8 +4241,8 @@ $H$ & Model & Method & MSE & Cov. & Width & Winkler & MSE & Cov. & Width & Winkl
 
 \begin{table}[!htbp]
 \centering
-\caption{Delayed-feedback ACI ($\eta=0.005$) versus Flat paired on shared CISSN residuals.
-The reported relative difference and CI use the clipped update, except for ECL. Capped is the percentage of origin--cell pairs whose requested rank exceeded the number of calibration residuals. $^\dagger$ECL uses unclipped updates, with $\max\alpha_t\le 0.21$. At $H=336$, capping occurred in 2\% of origin--cell pairs at stride 24 and in 1.80\%--1.88\% across the nine fits at stride 23. $^\ast$Fewer than ten bootstrap blocks.}
+\caption{Delayed-feedback ACI ($\eta=0.005$) versus Flat paired on shared CISSN residuals (historical runs).
+The reported relative difference and CI use the clipped update, except for historical ECL. Capped is the percentage of origin--cell pairs whose requested rank exceeded the number of calibration residuals. $^\dagger$Historical ECL used unclipped updates without logging $\alpha_t$ extrema (capping occurred in 2\% of origin--cell pairs at stride 24 and in 1.80\%--1.88\% across the nine fits at stride 23); \cref{sec:supp_aci_sens} reports the complete uniform clipped versus unclipped sensitivity sweep across $\eta\in\{0.002,0.005,0.01\}$ including descriptive ECL DLinear. $^\ast$Fewer than ten bootstrap blocks.}
 \label{tab:aci}
 \footnotesize
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrlrrrrrr}
@@ -4185,16 +4381,16 @@ The ECL comparison specification followed inspection of two ETTh2 origin-level r
 
 After inspecting the ECL results, Solar was selected because Traffic provided fewer than ten bootstrap blocks at $H=336$. Because an ETTh2 analysis showed that the observed Winkler difference varied with the sampled hour, Solar used stride 25. The fraction of zeros and the number of constant channels were inspected in the first 70\% of observations, and per-cell state scaling was verified to produce finite outputs after one epoch on validation data. The Solar comparisons were prespecified before inspecting the Solar test scores, and delayed-feedback ACI was added as a descriptive comparison.
 
-Adding RevIN (\mainsec{4.1}) changed validation MSE at $H=336$ from \SelValMseEttTwoPlain{} to \SelValMseEttTwoRevin{} on ETTh2 and from \SelValMseWeatherPlain{} to \SelValMseWeatherRevin{} on Weather. Coverage changed from \SelCovEttTwoPlain{} to \SelCovEttTwoRevin{} on ETTh2 and from \SelCovWeatherPlain{} to \SelCovWeatherRevin{} on Weather. Hybrid selection on ETTh1 required four checks relative to fixed DLinear: at least a 1\% mean MSE drop, gains in at least two of three fits, at most a 2\% MSE increase in any fit, and at most a 5\% increase in any channel. The anchored variant passed all four checks (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} fits improved), compared with \rel{\SelHybridLegacy} for the base dynamics and \rel{\SelHybridAnchoredRevin} for anchored dynamics with RevIN.
+Adding RevIN (\mainsec{5.1}) changed validation MSE at $H=336$ from \SelValMseEttTwoPlain{} to \SelValMseEttTwoRevin{} on ETTh2 and from \SelValMseWeatherPlain{} to \SelValMseWeatherRevin{} on Weather. Coverage changed from \SelCovEttTwoPlain{} to \SelCovEttTwoRevin{} on ETTh2 and from \SelCovWeatherPlain{} to \SelCovWeatherRevin{} on Weather. Hybrid selection on ETTh1 required four checks relative to fixed DLinear: at least a 1\% mean MSE drop, gains in at least two of three fits, at most a 2\% MSE increase in any fit, and at most a 5\% increase in any channel. The anchored variant passed all four checks (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} fits improved), compared with \rel{\SelHybridLegacy} for the base dynamics and \rel{\SelHybridAnchoredRevin} for anchored dynamics with RevIN.
 
 \subsection{Hardware and reproducibility}
 \label{app:provenance_runs}
 
-\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the benchmark grid. Across the benchmark grid, 54 CISSN fits (on ETTh1, ETTh2, Weather, and Exchange) and 54 DeepState-lite fits trained on NVIDIA~GeForce RTX~5080 Laptop GPUs (Machine~A), while 12 CISSN fits (on ECL and Solar) and all 243 remaining benchmark runs trained on NVIDIA~H100 GPUs (Machine~B; \NRunsCissn{} CISSN fits in total). The 36 matched ECL and Solar comparisons (\maintab{4}, \maintab{5}, and \cref{tab:supp_strong}) used NVIDIA~H100 fits across CISSN, DLinear, and PatchTST-lite, and the 18 follow-up comparisons on ETTh2, Weather, and Exchange reloaded the Machine~A CISSN checkpoints. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} trained on Machine~A, used their full calibration sets without CISSN state conditioning, and are reported separately.
+\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the historical benchmark grid. Across that grid, 54 CISSN fits (on ETTh1, ETTh2, Weather, and Exchange) and 54 DeepState-lite fits trained on NVIDIA~GeForce RTX~5080 Laptop GPUs (Machine~A), while 12 CISSN fits (on ECL and Solar) and all 243 remaining benchmark runs trained on NVIDIA~H100 GPUs (Machine~B; \NRunsCissn{} CISSN fits in total). The 36 matched ECL and Solar comparisons (\cref{tab:supp_calendar,tab:supp_strong}) used NVIDIA~H100 fits across CISSN, DLinear, and PatchTST-lite, and the 18 follow-up comparisons on ETTh2, Weather, and Exchange reloaded the Machine~A CISSN checkpoints. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} trained on Machine~A, used their full calibration sets without CISSN state conditioning, and are reported separately. In addition, the extension study evaluated 33 multi-family runs on fixed checkpoints, 12 RevIN/no-RevIN ablation checkpoints, and \ProspTotalRuns{} prospective and descriptive extension runs on Machine~A (\cref{sec:supp_multiparadigm,sec:supp_prospective}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Training run inventory for the benchmark grid. Machine~A is an NVIDIA~GeForce RTX~5080 Laptop GPU (108 runs) and Machine~B is an NVIDIA~H100 (255 runs). The separate \SolarBaselineRuns{}-run Solar baseline comparison on Machine~A appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
+\caption{Training run inventory for the historical benchmark grid. Machine~A is an NVIDIA~GeForce RTX~5080 Laptop GPU (108 grid runs; extension runs detailed in \cref{app:provenance_runs}) and Machine~B is an NVIDIA~H100 (255 runs). The separate \SolarBaselineRuns{}-run Solar baseline comparison on Machine~A appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
 \label{tab:provenance}
 \footnotesize
 \begin{tabular}{lll}
@@ -4489,6 +4685,7 @@ Weather & 336 & CISSN & Flat scaled & 0.9545 & 2.1945 & 2.6885 & 0.4940 \\
 
 \endgroup
 \subsection{Results at nominal miscoverage 0.05, 0.10, and 0.20}
+\label{sec:supp_alpha_all}
 \begingroup\tiny\renewcommand{\arraystretch}{0.88}
 \begin{center}
 \begin{tabular}{lrllrrrrr}
@@ -6493,6 +6690,810 @@ Weather & 336 & CISSN & State & 0.20 & 0.8671 & 0.8680 & 0.8745 \\
 \end{tabular}
 \end{center}
 
+\endgroup
+
+\clearpage
+\section{Controlled simulation verification of the theory}
+\label{sec:supp_synthetic}
+
+\Cref{tab:ext_synthetic} reports the full quantitative metrics behind \mainsec{3.2} (Monte Carlo replications: 30 in Regimes~I--II, 60 in Regime~IIIa, 25 in Regime~IIIb, and 40 in Regime~IIIc at $\alpha=0.10$, generated by \texttt{experiments/synthetic\_regimes.py}). Regime~I verifies \mainprop{1} under pure phase-proxy states ($\Delta_{X\mid P}=0$, matching population predictions within \rel{\SynRegOneMaxErrFlat}). Regime~II verifies \mainprop{2} under genuine within-phase volatility ($T=144, G=5, n=3600$), showing 100\% Outcome~B power for State K-means (\rel{\SynRegTwoStateRelPhase} vs.\ Phase) and showing that non-sparse phase-normalized scaling (\rel{\SynRegTwoPhaseNormRelPhase}, \SynRegTwoPhaseNormFallbackPct\% fallbacks) recovers \SynRegTwoPhaseNormRecoveryPct\% of oracle $\Delta_{Z\mid P}$ at $n=14400$ while Cartesian Phase+State suffers \SynRegTwoPhaseStateFallbackPct\% fallbacks. Regime~IIIa verifies Main Theorem~1(b) and Main Corollary~1 across 24 $(G, \text{tail}, \text{budget})$ cells to \rel{\SynRegThreeMaxThmErr} maximum discrepancy, reproducing the Solar-versus-Weather $G=144$ reversal. Regimes~IIIb--IIIc confirm the Main Theorem~1(c) profile-drift crossover at $r\approx\SynRegThreeDriftCoarseCross$--\SynRegThreeDriftStateCross{} and pooling gains under stationary (\rel{\SynRegThreePoolStat}) and mean-reverting (\rel{\SynRegThreePoolRev}) drift versus loss under monotone drift (\rel{\SynRegThreePoolMono}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Controlled simulation checks across Regimes~I (30 replications), II (30 replications), and IIIa (60 replications) at $\alpha=0.10$. All entries come directly from \texttt{results/tmlr\_extension\_20261224/synthetic/}.}
+\label{tab:ext_synthetic}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrr}
+\toprule
+Regime & Calibrator / Setting & Coverage & Width & Winkler & vs.\ Flat (\%) & vs.\ Phase (\%) \\
+\midrule
+I (Pure proxy) & Flat paired & 0.900 & 4.898 & 7.109 & $+0.00$ & $+37.0$ \\
+I (Pure proxy) & K-means proxy & 0.901 & 4.338 & 5.871 & $-17.4$ & $+13.2$ \\
+I (Pure proxy) & Kernel proxy & 0.910 & 4.345 & 5.681 & $-20.1$ & $+9.49$ \\
+I (Pure proxy) & Scaled proxy & 0.899 & 4.218 & 5.666 & $-20.3$ & $+9.21$ \\
+I (Pure proxy) & Coarse phase & 0.902 & 4.215 & 5.451 & $-23.3$ & $+5.07$ \\
+I (Pure proxy) & Phase & 0.905 & 4.199 & 5.188 & $-27.0$ & $+0.00$ \\
+\midrule
+II (Within-phase) & Flat paired & 0.898 & 5.610 & 10.129 & $+0.00$ & $-5.50$ \\
+II (Within-phase) & Coarse phase & 0.898 & 5.608 & 9.744 & $-3.80$ & $-9.10$ \\
+II (Within-phase) & Phase & 0.921 & 7.578 & 10.720 & $+5.84$ & $+0.00$ \\
+II (Within-phase) & State K-means & 0.898 & 5.312 & 8.432 & $-16.8$ & $-21.3$ \\
+II (Within-phase) & Phase+State (79.8\% fb) & 0.917 & 7.544 & 10.470 & $+3.38$ & $-2.33$ \\
+II (Within-phase) & Phase-norm scale (0\% fb) & 0.898 & 5.117 & 6.619 & $-34.7$ & $-38.3$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Regime IIIa (Theorem~1 heavy-tail $G$-sweep)}} & \multicolumn{1}{r}{MC vs.\ Flat (\%)} & \multicolumn{1}{r}{Thm.\ 1 vs.\ Flat (\%)} \\
+\midrule
+IIIa (Thm.~1) & Solar-like $G=5$ (paired) & -- & -- & 4.641 & $-36.9$ & $-37.0$ \\
+IIIa (Thm.~1) & Solar-like $G=144$ (paired) & -- & -- & 4.020 & $-45.4$ & $-45.5$ \\
+IIIa (Thm.~1) & Weather $|t_3|$ $G=5$ (paired) & -- & -- & 4.497 & $-2.00$ & $-2.00$ \\
+IIIa (Thm.~1) & Weather $|t_3|$ $G=144$ (paired) & -- & -- & 4.938 & $+7.62$ & $+7.32$ \\
+IIIa (Thm.~1) & Weather $|t_3|$ $G=144$ (full, Cor. 1) & -- & -- & 4.627 & $+0.87$ & $+0.81$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\section{Full 33-run multi-family and 12-run causal RevIN ablation results}
+\label{sec:supp_multiparadigm}
+
+This section provides the complete 12-run causal RevIN ablation table (\cref{tab:ext_mechanistic_full}) and 33-run multi-family tables across fixed Solar (PatchTST-lite and DLinear), Weather (CISSN), ETTh2 (CISSN), Exchange (CISSN), and ETTh1 (CISSN diagnostic) checkpoints at $\alpha=0.10$ (\mainsec{5.1}). Each table block evaluates all adaptive conformal families, matched zero-parameter calendar controls, and constructive calendar calibrators on identical residual tensors, reporting coverage, width, miss penalty ($S_\alpha - \text{width}$), Winkler score, and relative change vs.\ Flat paired. Per-cell wide-range log-linear scaling (\texttt{state\_scaled\_per\_cell}, \texttt{revin\_scaled}, clipped at $|\log\sigma|\le 10$ where overflow-guarded) is omitted from the table blocks where covariate shift drives exponential blowup (\rel{\MpBlowupMinPct} to $\MpBlowupMaxSci\%$ across shifted ETTh2, Exchange, Solar PatchTST-lite, and ETTm2 cells, peaking at $+1.54\times 10^7\%$ on Exchange $H=336$ \texttt{revin\_scaled}, and also degrading $+52.1\%$--$+64.9\%$ on stationary Traffic and Weather); bounded \emph{Phase scaled} and discrete \emph{RevIN K-means} remain finite and stable in every cell.
+
+In the 12-run causal RevIN ablation (\mainsec{5.1}, \maintab{3}, \cref{tab:ext_mechanistic_full}), paired difference-in-differences on Weather ($H=336$, 30.4 horizon blocks) confirms that adding RevIN shifts State minus Coarse phase from \rel{\MechWthNoRevinVsCoarseRel} (95\% CI \rel{\MechWthNoRevinVsCoarseLo} to \rel{\MechWthNoRevinVsCoarseHi}) to \rel{\MechWthRevinVsCoarseRel} (95\% CI \rel{\MechWthRevinVsCoarseLo} to \rel{\MechWthRevinVsCoarseHi}), with difference-in-differences $\MechWthDidMean$ standardized Winkler units (95\% CI $\MechWthDidLo$ to $\MechWthDidHi$; decomposed as $\MechWthDidStatePart$ from State minus Flat weakening plus $\MechWthDidCoarsePart$, or \MechWthDidCoarseSharePct\%, from Coarse minus Flat improving as Prof.\ $r$ rises from \MechWthNoRevinProfR{} to \MechWthRevinProfR{}), while multiplying state--phase NMI \MechWthPhaseNmiRatio$\times$ (\MechWthNoRevinPhaseNmi$\to$\MechWthRevinPhaseNmi). On ETTh2 ($H=336$), removing RevIN destabilizes MSE ($7.837$) and reverses the difference-in-differences sign ($\MechEttTwoDidMean$ standardized Winkler units). Restoring the stripped 4-D causal input window statistics via \emph{RevIN K-means} yields \MechWthRnmiRatio$\times$ higher origin-mean residual NMI (\MechWthRevinStatsRnmi{} vs.\ \MechWthStateRnmi{}, whereas $h=1$ residual NMI reverses to \MechWthRevinHOneNmi{} vs.\ \MechWthStateHOneNmi), improves over Flat paired on Weather $H=336$ (\rel{\MpWthLongRevinFlatRel}, unseparated from Coarse at \rel{\MpWthLongRevinCoarseRel}) and ETTh2 $H=336$ (\rel{\MpEttTwoLongRevinFlatRel}, with a \MechEttTwoRevinKmCovDropPp-pp coverage drop from \MechEttTwoFlatCov{} to \MechEttTwoRevinKmCov).
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete 12-run causal RevIN ablation metrics on Weather and ETTh2 ($H=336$, 3 seeds, $\alpha=0.10$, CISSN saved checkpoints).}
+\label{tab:ext_mechanistic_full}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{llrlrrrrr}
+\toprule
+Dataset & Regime & Prof.\ $r$ & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Weather & No RevIN & 0.761 & Flat paired & 0.898 & 2.035 & 0.694 & 2.729 & $+0.00$ \\
+ &  &  & State (CISSN) & 0.888 & 1.974 & 0.706 & 2.680 & $-1.79$ \\
+ &  &  & Coarse phase & 0.879 & 1.993 & 0.792 & 2.784 & $+2.01$ \\
+ &  &  & Phase & 0.905 & 2.354 & 0.605 & 2.959 & $+8.42$ \\
+ &  &  & RevIN K-means & 0.894 & 1.974 & 0.707 & 2.681 & $-1.77$ \\
+\midrule
+Weather & With RevIN & 0.876 & Flat paired & 0.938 & 1.959 & 0.600 & 2.559 & $+0.00$ \\
+ &  &  & State (CISSN) & 0.933 & 1.936 & 0.620 & 2.556 & $-0.15$ \\
+ &  &  & Coarse phase & 0.933 & 1.894 & 0.623 & 2.517 & $-1.67$ \\
+ &  &  & Phase & 0.949 & 2.333 & 0.446 & 2.779 & $+8.58$ \\
+ &  &  & RevIN K-means & 0.933 & 1.862 & 0.627 & 2.489 & $-2.75$ \\
+\midrule
+ETTh2 & No RevIN & 0.650 & Flat paired & 0.719 & 7.099 & 5.693 & 12.792 & $+0.00$ \\
+ &  &  & State (CISSN) & 0.662 & 6.082 & 8.022 & 14.104 & $+10.3$ \\
+ &  &  & Coarse phase & 0.719 & 7.110 & 5.659 & 12.770 & $-0.17$ \\
+ &  &  & Phase & 0.730 & 7.158 & 5.501 & 12.659 & $-1.04$ \\
+ &  &  & RevIN K-means & 0.653 & 5.456 & 7.477 & 12.933 & $+1.10$ \\
+\midrule
+ETTh2 & With RevIN & 0.389 & Flat paired & 0.904 & 6.514 & 1.141 & 7.655 & $+0.00$ \\
+ &  &  & State (CISSN) & 0.893 & 6.159 & 1.327 & 7.485 & $-2.21$ \\
+ &  &  & Coarse phase & 0.904 & 6.786 & 1.110 & 7.896 & $+3.15$ \\
+ &  &  & Phase & 0.905 & 6.927 & 1.089 & 8.016 & $+4.72$ \\
+ &  &  & RevIN K-means & 0.867 & 3.781 & 1.670 & 5.451 & $-28.8$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTh1 & 336 & CISSN & Flat paired & 0.891 & 2.587 & 1.381 & 3.968 & $+0.00$ \\
+ETTh1 & 336 & CISSN & Flat full & 0.905 & 2.588 & 1.212 & 3.801 & $-4.21$ \\
+ETTh1 & 336 & CISSN & State (CISSN) & 0.888 & 2.528 & 1.296 & 3.825 & $-3.61$ \\
+ETTh1 & 336 & CISSN & HopCPT-style & 0.891 & 2.524 & 1.108 & 3.632 & $-8.46$ \\
+ETTh1 & 336 & CISSN & ResCP-style & 0.893 & 2.550 & 1.260 & 3.810 & $-3.98$ \\
+ETTh1 & 336 & CISSN & Untrained CISSN & 0.888 & 2.529 & 1.346 & 3.875 & $-2.33$ \\
+ETTh1 & 336 & CISSN & RevIN K-means & 0.892 & 2.662 & 1.384 & 4.047 & $+1.99$ \\
+ETTh1 & 336 & CISSN & Phase scaled & 0.898 & 2.801 & 0.798 & 3.599 & $-9.30$ \\
+ETTh1 & 336 & CISSN & Coarse phase & 0.889 & 2.523 & 1.112 & 3.635 & $-8.39$ \\
+ETTh1 & 336 & CISSN & Phase & 0.884 & 2.521 & 1.080 & 3.600 & $-9.26$ \\
+ETTh1 & 336 & CISSN & Coarse phase full & 0.901 & 2.503 & 0.953 & 3.456 & $-12.9$ \\
+ETTh1 & 336 & CISSN & Phase full & 0.910 & 2.643 & 0.792 & 3.435 & $-13.4$ \\
+ETTh1 & 336 & CISSN & CalSelect & 0.910 & 2.643 & 0.792 & 3.435 & $-13.4$ \\
+ETTh1 & 336 & CISSN & ACI (clipped) & 0.880 & 2.624 & 1.206 & 3.829 & $-3.50$ \\
+ETTh1 & 336 & CISSN & Phase-ACI & 0.880 & 2.613 & 0.864 & 3.478 & $-12.4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTh2 & 96 & CISSN & Flat paired & 0.913 & 4.034 & 0.951 & 4.985 & $+0.00$ \\
+ETTh2 & 96 & CISSN & Flat full & 0.980 & 5.981 & 0.182 & 6.163 & $+23.6$ \\
+ETTh2 & 96 & CISSN & State (CISSN) & 0.899 & 3.766 & 1.152 & 4.918 & $-1.35$ \\
+ETTh2 & 96 & CISSN & HopCPT-style & 0.896 & 3.958 & 1.222 & 5.180 & $+3.90$ \\
+ETTh2 & 96 & CISSN & ResCP-style & 0.896 & 3.739 & 1.229 & 4.968 & $-0.35$ \\
+ETTh2 & 96 & CISSN & Untrained CISSN & 0.901 & 3.872 & 1.121 & 4.992 & $+0.15$ \\
+ETTh2 & 96 & CISSN & RevIN K-means & 0.904 & 3.864 & 1.036 & 4.900 & $-1.71$ \\
+ETTh2 & 96 & CISSN & Phase scaled & 0.913 & 4.064 & 0.958 & 5.022 & $+0.73$ \\
+ETTh2 & 96 & CISSN & Coarse phase & 0.911 & 4.048 & 0.968 & 5.016 & $+0.61$ \\
+ETTh2 & 96 & CISSN & Phase & 0.928 & 4.542 & 0.787 & 5.329 & $+6.89$ \\
+ETTh2 & 96 & CISSN & Coarse phase full & 0.979 & 6.131 & 0.188 & 6.319 & $+26.8$ \\
+ETTh2 & 96 & CISSN & Phase full & 0.986 & 7.414 & 0.117 & 7.531 & $+51.1$ \\
+ETTh2 & 96 & CISSN & CalSelect & 0.980 & 5.981 & 0.182 & 6.163 & $+23.6$ \\
+ETTh2 & 96 & CISSN & ACI (clipped) & 0.880 & 3.233 & 1.381 & 4.613 & $-7.46$ \\
+ETTh2 & 96 & CISSN & Phase-ACI & 0.880 & 3.258 & 1.377 & 4.636 & $-7.01$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTh2 & 336 & CISSN & Flat paired & 0.904 & 6.514 & 1.141 & 7.655 & $+0.00$ \\
+ETTh2 & 336 & CISSN & Flat full & 0.987 & 9.147 & 0.091 & 9.238 & $+20.7$ \\
+ETTh2 & 336 & CISSN & State (CISSN) & 0.893 & 6.159 & 1.327 & 7.485 & $-2.21$ \\
+ETTh2 & 336 & CISSN & HopCPT-style & 0.889 & 6.384 & 1.341 & 7.725 & $+0.91$ \\
+ETTh2 & 336 & CISSN & ResCP-style & 0.922 & 7.548 & 0.969 & 8.517 & $+11.3$ \\
+ETTh2 & 336 & CISSN & Untrained CISSN & 0.895 & 6.187 & 1.276 & 7.463 & $-2.51$ \\
+ETTh2 & 336 & CISSN & RevIN K-means & 0.867 & 3.781 & 1.670 & 5.451 & $-28.8$ \\
+ETTh2 & 336 & CISSN & Phase scaled & 0.899 & 6.606 & 1.172 & 7.778 & $+1.61$ \\
+ETTh2 & 336 & CISSN & Coarse phase & 0.904 & 6.786 & 1.110 & 7.896 & $+3.15$ \\
+ETTh2 & 336 & CISSN & Phase & 0.905 & 6.927 & 1.089 & 8.016 & $+4.72$ \\
+ETTh2 & 336 & CISSN & Coarse phase full & 0.983 & 9.236 & 0.105 & 9.341 & $+22.0$ \\
+ETTh2 & 336 & CISSN & Phase full & 0.988 & 10.274 & 0.066 & 10.339 & $+35.1$ \\
+ETTh2 & 336 & CISSN & CalSelect & 0.987 & 9.147 & 0.091 & 9.238 & $+20.7$ \\
+ETTh2 & 336 & CISSN & ACI (clipped) & 0.835 & 4.925 & 2.333 & 7.258 & $-5.19$ \\
+ETTh2 & 336 & CISSN & Phase-ACI & 0.834 & 4.996 & 2.329 & 7.325 & $-4.31$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Exchange & 96 & CISSN & Flat paired & 0.918 & 2.342 & 0.134 & 2.476 & $+0.00$ \\
+Exchange & 96 & CISSN & Flat full & 0.972 & 1.981 & 0.137 & 2.118 & $-14.4$ \\
+Exchange & 96 & CISSN & State (CISSN) & 0.895 & 2.250 & 0.263 & 2.512 & $+1.48$ \\
+Exchange & 96 & CISSN & HopCPT-style & 0.918 & 2.352 & 0.142 & 2.494 & $+0.75$ \\
+Exchange & 96 & CISSN & ResCP-style & 0.904 & 2.391 & 0.235 & 2.626 & $+6.07$ \\
+Exchange & 96 & CISSN & Untrained CISSN & 0.904 & 2.257 & 0.226 & 2.483 & $+0.28$ \\
+Exchange & 96 & CISSN & RevIN K-means & 0.946 & 2.926 & 0.136 & 3.063 & $+23.7$ \\
+Exchange & 96 & CISSN & Phase scaled & 0.918 & 2.348 & 0.134 & 2.483 & $+0.29$ \\
+Exchange & 96 & CISSN & Coarse phase & 0.922 & 2.377 & 0.127 & 2.505 & $+1.17$ \\
+Exchange & 96 & CISSN & Phase & 0.922 & 2.377 & 0.128 & 2.505 & $+1.17$ \\
+Exchange & 96 & CISSN & Coarse phase full & 0.974 & 2.029 & 0.127 & 2.156 & $-12.9$ \\
+Exchange & 96 & CISSN & Phase full & 0.975 & 2.049 & 0.123 & 2.172 & $-12.3$ \\
+Exchange & 96 & CISSN & CalSelect & 0.974 & 2.029 & 0.127 & 2.156 & $-12.9$ \\
+Exchange & 96 & CISSN & ACI (clipped) & 0.887 & 1.577 & 0.362 & 1.939 & $-21.7$ \\
+Exchange & 96 & CISSN & Phase-ACI & 0.887 & 1.578 & 0.362 & 1.940 & $-21.6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Exchange & 336 & CISSN & Flat paired & 0.981 & 3.931 & 0.121 & 4.052 & $+0.00$ \\
+Exchange & 336 & CISSN & Flat full & 0.985 & 3.800 & 0.105 & 3.905 & $-3.62$ \\
+Exchange & 336 & CISSN & State (CISSN) & 0.939 & 3.607 & 0.318 & 3.925 & $-3.13$ \\
+Exchange & 336 & CISSN & HopCPT-style & 0.980 & 3.917 & 0.124 & 4.042 & $-0.25$ \\
+Exchange & 336 & CISSN & ResCP-style & 0.898 & 3.587 & 0.428 & 4.015 & $-0.90$ \\
+Exchange & 336 & CISSN & Untrained CISSN & 0.939 & 3.639 & 0.272 & 3.910 & $-3.49$ \\
+Exchange & 336 & CISSN & RevIN K-means & 0.874 & 3.156 & 0.696 & 3.852 & $-4.93$ \\
+Exchange & 336 & CISSN & Phase scaled & 0.980 & 3.937 & 0.122 & 4.060 & $+0.20$ \\
+Exchange & 336 & CISSN & Coarse phase & 0.982 & 3.993 & 0.116 & 4.108 & $+1.39$ \\
+Exchange & 336 & CISSN & Phase & 0.982 & 4.011 & 0.114 & 4.124 & $+1.79$ \\
+Exchange & 336 & CISSN & Coarse phase full & 0.986 & 3.846 & 0.099 & 3.945 & $-2.65$ \\
+Exchange & 336 & CISSN & Phase full & 0.986 & 3.857 & 0.097 & 3.955 & $-2.40$ \\
+Exchange & 336 & CISSN & CalSelect & 0.986 & 3.857 & 0.097 & 3.955 & $-2.40$ \\
+Exchange & 336 & CISSN & ACI (clipped) & 0.933 & 3.265 & 0.271 & 3.536 & $-12.7$ \\
+Exchange & 336 & CISSN & Phase-ACI & 0.933 & 3.266 & 0.271 & 3.537 & $-12.7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Solar & 96 & DLinear & Flat paired & 0.884 & 1.551 & 1.196 & 2.747 & $+0.00$ \\
+Solar & 96 & DLinear & Flat full & 0.884 & 1.544 & 1.200 & 2.744 & $-0.10$ \\
+Solar & 96 & DLinear & HopCPT-style & 0.863 & 1.252 & 0.697 & 1.948 & $-29.1$ \\
+Solar & 96 & DLinear & ResCP-style & 0.878 & 1.471 & 0.865 & 2.336 & $-14.9$ \\
+Solar & 96 & DLinear & RevIN K-means & 0.869 & 1.479 & 1.174 & 2.653 & $-3.42$ \\
+Solar & 96 & DLinear & Phase scaled & 0.834 & 1.237 & 0.868 & 2.105 & $-23.4$ \\
+Solar & 96 & DLinear & Coarse phase & 0.853 & 1.289 & 0.773 & 2.062 & $-24.9$ \\
+Solar & 96 & DLinear & Phase & 0.858 & 1.366 & 0.541 & 1.907 & $-30.6$ \\
+Solar & 96 & DLinear & Coarse phase full & 0.858 & 1.295 & 0.767 & 2.062 & $-24.9$ \\
+Solar & 96 & DLinear & Phase full & 0.842 & 1.268 & 0.660 & 1.927 & $-29.8$ \\
+Solar & 96 & DLinear & CalSelect & 0.842 & 1.268 & 0.660 & 1.927 & $-29.8$ \\
+Solar & 96 & DLinear & ACI (clipped) & 0.897 & 1.656 & 1.072 & 2.728 & $-0.69$ \\
+Solar & 96 & DLinear & Phase-ACI & 0.889 & 1.268 & 0.770 & 2.039 & $-25.8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Solar & 96 & PatchTST-lite & Flat paired & 0.876 & 1.271 & 1.043 & 2.314 & $+0.00$ \\
+Solar & 96 & PatchTST-lite & Flat full & 0.876 & 1.270 & 1.043 & 2.313 & $-0.05$ \\
+Solar & 96 & PatchTST-lite & PatchTST K-means & 0.879 & 1.013 & 0.585 & 1.598 & $-30.9$ \\
+Solar & 96 & PatchTST-lite & PatchTST kernel & 0.882 & 0.947 & 0.421 & 1.369 & $-40.9$ \\
+Solar & 96 & PatchTST-lite & HopCPT-style & 0.882 & 0.940 & 0.449 & 1.389 & $-40.0$ \\
+Solar & 96 & PatchTST-lite & ResCP-style & 0.894 & 1.189 & 0.668 & 1.857 & $-19.8$ \\
+Solar & 96 & PatchTST-lite & RevIN K-means & 0.880 & 1.181 & 1.003 & 2.184 & $-5.62$ \\
+Solar & 96 & PatchTST-lite & Phase scaled & 0.860 & 0.889 & 0.606 & 1.496 & $-35.4$ \\
+Solar & 96 & PatchTST-lite & Coarse phase & 0.871 & 0.979 & 0.572 & 1.551 & $-33.0$ \\
+Solar & 96 & PatchTST-lite & Phase & 0.890 & 1.046 & 0.342 & 1.388 & $-40.0$ \\
+Solar & 96 & PatchTST-lite & Coarse phase full & 0.875 & 0.978 & 0.578 & 1.556 & $-32.8$ \\
+Solar & 96 & PatchTST-lite & Phase full & 0.873 & 0.950 & 0.448 & 1.399 & $-39.6$ \\
+Solar & 96 & PatchTST-lite & CalSelect & 0.873 & 0.950 & 0.448 & 1.399 & $-39.6$ \\
+Solar & 96 & PatchTST-lite & ACI (clipped) & 0.891 & 1.377 & 0.913 & 2.290 & $-1.03$ \\
+Solar & 96 & PatchTST-lite & Phase-ACI & 0.887 & 0.839 & 0.678 & 1.517 & $-34.4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Solar & 336 & DLinear & Flat paired & 0.863 & 1.608 & 1.623 & 3.231 & $+0.00$ \\
+Solar & 336 & DLinear & Flat full & 0.865 & 1.615 & 1.609 & 3.224 & $-0.22$ \\
+Solar & 336 & DLinear & HopCPT-style & 0.845 & 1.245 & 0.901 & 2.147 & $-33.6$ \\
+Solar & 336 & DLinear & ResCP-style & 0.850 & 1.410 & 1.281 & 2.691 & $-16.7$ \\
+Solar & 336 & DLinear & RevIN K-means & 0.845 & 1.521 & 1.561 & 3.082 & $-4.61$ \\
+Solar & 336 & DLinear & Phase scaled & 0.812 & 1.240 & 1.055 & 2.295 & $-29.0$ \\
+Solar & 336 & DLinear & Coarse phase & 0.834 & 1.289 & 1.010 & 2.300 & $-28.8$ \\
+Solar & 336 & DLinear & Phase & 0.838 & 1.342 & 0.685 & 2.027 & $-37.3$ \\
+Solar & 336 & DLinear & Coarse phase full & 0.843 & 1.312 & 0.974 & 2.286 & $-29.2$ \\
+Solar & 336 & DLinear & Phase full & 0.829 & 1.283 & 0.783 & 2.067 & $-36.0$ \\
+Solar & 336 & DLinear & CalSelect & 0.829 & 1.283 & 0.783 & 2.067 & $-36.0$ \\
+Solar & 336 & DLinear & ACI (clipped) & 0.886 & 1.871 & 1.312 & 3.183 & $-1.49$ \\
+Solar & 336 & DLinear & Phase-ACI & 0.881 & 1.300 & 0.934 & 2.234 & $-30.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Solar & 336 & PatchTST-lite & Flat paired & 0.847 & 1.303 & 1.328 & 2.630 & $+0.00$ \\
+Solar & 336 & PatchTST-lite & Flat full & 0.849 & 1.318 & 1.298 & 2.616 & $-0.54$ \\
+Solar & 336 & PatchTST-lite & PatchTST K-means & 0.855 & 1.013 & 0.728 & 1.741 & $-33.8$ \\
+Solar & 336 & PatchTST-lite & PatchTST kernel & 0.861 & 0.958 & 0.544 & 1.502 & $-42.9$ \\
+Solar & 336 & PatchTST-lite & HopCPT-style & 0.860 & 0.948 & 0.571 & 1.519 & $-42.2$ \\
+Solar & 336 & PatchTST-lite & ResCP-style & 0.857 & 1.122 & 0.970 & 2.092 & $-20.5$ \\
+Solar & 336 & PatchTST-lite & RevIN K-means & 0.845 & 1.198 & 1.238 & 2.436 & $-7.38$ \\
+Solar & 336 & PatchTST-lite & Phase scaled & 0.842 & 0.932 & 0.674 & 1.606 & $-39.0$ \\
+Solar & 336 & PatchTST-lite & Coarse phase & 0.853 & 0.989 & 0.715 & 1.704 & $-35.2$ \\
+Solar & 336 & PatchTST-lite & Phase & 0.875 & 1.047 & 0.437 & 1.484 & $-43.6$ \\
+Solar & 336 & PatchTST-lite & Coarse phase full & 0.861 & 1.003 & 0.688 & 1.692 & $-35.7$ \\
+Solar & 336 & PatchTST-lite & Phase full & 0.861 & 0.984 & 0.510 & 1.495 & $-43.2$ \\
+Solar & 336 & PatchTST-lite & CalSelect & 0.861 & 0.984 & 0.510 & 1.495 & $-43.2$ \\
+Solar & 336 & PatchTST-lite & ACI (clipped) & 0.881 & 1.555 & 1.003 & 2.559 & $-2.72$ \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.880 & 0.906 & 0.733 & 1.638 & $-37.7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Weather & 96 & CISSN & Flat paired & 0.942 & 1.540 & 0.447 & 1.988 & $+0.00$ \\
+Weather & 96 & CISSN & Flat full & 0.940 & 1.624 & 0.474 & 2.098 & $+5.56$ \\
+Weather & 96 & CISSN & State (CISSN) & 0.936 & 1.512 & 0.465 & 1.978 & $-0.50$ \\
+Weather & 96 & CISSN & HopCPT-style & 0.928 & 1.464 & 0.515 & 1.979 & $-0.45$ \\
+Weather & 96 & CISSN & ResCP-style & 0.936 & 1.499 & 0.474 & 1.974 & $-0.70$ \\
+Weather & 96 & CISSN & Untrained CISSN & 0.936 & 1.558 & 0.469 & 2.027 & $+1.96$ \\
+Weather & 96 & CISSN & RevIN K-means & 0.935 & 1.437 & 0.493 & 1.930 & $-2.89$ \\
+Weather & 96 & CISSN & Phase scaled & 0.934 & 1.598 & 0.480 & 2.078 & $+4.55$ \\
+Weather & 96 & CISSN & Coarse phase & 0.937 & 1.485 & 0.468 & 1.953 & $-1.72$ \\
+Weather & 96 & CISSN & Phase & 0.954 & 1.906 & 0.309 & 2.215 & $+11.5$ \\
+Weather & 96 & CISSN & Coarse phase full & 0.935 & 1.566 & 0.491 & 2.057 & $+3.50$ \\
+Weather & 96 & CISSN & Phase full & 0.936 & 1.635 & 0.465 & 2.100 & $+5.64$ \\
+Weather & 96 & CISSN & CalSelect & 0.935 & 1.566 & 0.491 & 2.057 & $+3.50$ \\
+Weather & 96 & CISSN & ACI (clipped) & 0.888 & 1.317 & 0.608 & 1.924 & $-3.18$ \\
+Weather & 96 & CISSN & Phase-ACI & 0.888 & 1.743 & 0.585 & 2.328 & $+17.1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Weather & 336 & CISSN & Flat paired & 0.938 & 1.959 & 0.600 & 2.559 & $+0.00$ \\
+Weather & 336 & CISSN & Flat full & 0.932 & 2.053 & 0.658 & 2.711 & $+5.93$ \\
+Weather & 336 & CISSN & State (CISSN) & 0.933 & 1.936 & 0.620 & 2.556 & $-0.15$ \\
+Weather & 336 & CISSN & HopCPT-style & 0.935 & 1.919 & 0.624 & 2.544 & $-0.61$ \\
+Weather & 336 & CISSN & ResCP-style & 0.931 & 1.920 & 0.644 & 2.565 & $+0.21$ \\
+Weather & 336 & CISSN & Untrained CISSN & 0.931 & 1.964 & 0.632 & 2.596 & $+1.41$ \\
+Weather & 336 & CISSN & RevIN K-means & 0.933 & 1.862 & 0.627 & 2.489 & $-2.75$ \\
+Weather & 336 & CISSN & Phase scaled & 0.931 & 2.037 & 0.633 & 2.670 & $+4.33$ \\
+Weather & 336 & CISSN & Coarse phase & 0.933 & 1.894 & 0.623 & 2.517 & $-1.67$ \\
+Weather & 336 & CISSN & Phase & 0.949 & 2.333 & 0.446 & 2.779 & $+8.58$ \\
+Weather & 336 & CISSN & Coarse phase full & 0.927 & 1.978 & 0.678 & 2.656 & $+3.78$ \\
+Weather & 336 & CISSN & Phase full & 0.930 & 2.045 & 0.646 & 2.691 & $+5.12$ \\
+Weather & 336 & CISSN & CalSelect & 0.927 & 1.978 & 0.678 & 2.656 & $+3.78$ \\
+Weather & 336 & CISSN & ACI (clipped) & 0.855 & 1.837 & 0.931 & 2.768 & $+8.16$ \\
+Weather & 336 & CISSN & Phase-ACI & 0.859 & 2.629 & 0.897 & 3.525 & $+37.7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\endgroup
+
+\clearpage
+\section{Pre-registered prospective study and descriptive ECL DLinear results}
+\label{sec:supp_prospective}
+
+Before inspecting or scoring any test value of Traffic, ETTm1, or ETTm2, we sealed the dated prespecification \texttt{docs/prespecification\_prospective\_20261224.md} with verified SHA-256 hash \texttt{d6a126f3946c41b1748d04e4411a211206d4835a6607c3a9279654587ea7dd87}. All \ProspTotalRuns{} runs (6 independent Traffic $H=96$ runs, 36 period-96 ETTm1/ETTm2 runs at $H\in\{96,336\}$, and 3 descriptive non-prospective ECL $H=336$ DLinear runs) passed structural validity checks on the first execution with zero exclusions (advisory non-blocking quality flags appeared on 34/45 runs, permitted by prespecification Section~3; \texttt{protocol.json} logs \texttt{deterministic\_algorithms: false} only because the environment snapshot ran prior to per-seed \texttt{strict\_determinism=True} activation inside \texttt{run\_single\_seed}). As disclosed in \mainsec{4}, ETTm1 and ETTm2 record the same two transformer plants as ETTh1 and ETTh2 at 15-minute resolution ($T=96$), so only Traffic ($H=96$, 862 freeway sensors, $T=24$, \ProspTrafficBlocks{} blocks) provides domain-independent prospective confirmation.
+
+Under the strict pre-registered H1 clauses, both H1a (\ProspHighROutcomeA{} = \ProspHighROutcomeAPct\% high-$r$ Outcome~A vs.\ Coarse; \ProspTrOutcomeACount{} = \ProspTrOutcomeAPct\% on Traffic) and H1b (\ProspLowRCoarseWins{} strict Coarse wins on drifting ETTm2) read \emph{refuted}; in exploratory inspection across all \ProspCells{} prospective cells, calibration profile stability $r\ge 0.80$ separated Coarse phase vs.\ Flat paired in \ProspCalVsFlatHits{} settings (8/8 high-$r$ cells below zero, mean \rel{\ProspHighRCalMean}; 6/6 low-$r$ ETTm2 cells above zero, mean \rel{\ProspLowRCalMean}). On independent Traffic $H=96$, \textbf{H2.3} (State-CISSN) confirmed Outcome~A-strong (\rel{\ProspTrStCissnCoarseRel} vs.\ Coarse phase, \rel{\ProspTrStCissnPhaseRel} vs.\ Phase, $p_{\mathrm{Holm}}=\ProspTrStCissnCoarseHolmP$), \textbf{H2.2} (ResCP-style on DLinear) confirmed Outcome~A-weak (\rel{\ProspTrResDlPhaseRel} vs.\ Phase, $p_{\mathrm{Holm}}=\ProspTrResDlPhaseHolmP$; \rel{\ProspTrResDlCoarseRel} vs.\ Coarse, noting 24-hour Phase under-covered ResCP-style by \ProspTrDlPhCovGapPp~pp: \ProspTrDlPhCov{} vs.\ \ProspTrDlResCov), and \textbf{H2.1} (HopCPT-style on DLinear) achieved Outcome~B (\rel{\ProspTrHopDlPhaseRel} vs.\ 24-hour Phase, $p_{\mathrm{Holm}}=\ProspTrHopDlPhaseHolmP$; replicated on CISSN at \rel{\ProspTrHopCissnPhaseRel}) via multi-day structure beyond 24 hours (within-phase residual AMI $\ProspTrDlCondAmi$/$\ProspTrCissnCondAmi$ vs.\ $\le\ProspEttmOneShortMaxCondAmi$ across ETTm1 $H=96$). All three primary Winkler constructive hypotheses (\textbf{H3.1} Phase full, \textbf{H3.2} CalSelect, \textbf{H3.3} Phase-ACI vs.\ ACI) were confirmed on Traffic ($p_{\mathrm{Holm}}=0.0006$ on both DLinear and CISSN) and replicated in 6/6 ETTm1 cells; the paired H3.3 coverage-error reduction vs.\ static Phase was confirmed on Traffic (2/2) and neutral (0/6) on already well-calibrated ETTm1.
+
+\paragraph{Post-seal H3.3 Holm verification addendum.} The sealed prespecification (\texttt{docs/prespecification\_prospective\_20261224.md}, Section~6) specified a 2-test $97.5\%\to 95.0\%$ Holm step-down for the paired H3.3 checks (\emph{Phase-ACI $-$ Phase} on Winkler and on $|\text{Cov}-0.90|$), whereas \texttt{run\_prospective\_suite.py} emitted unadjusted 95\% CIs for those two checks. Recomputing the exact 2-test $97.5\%\to 95.0\%$ Holm step-down from the saved per-origin \texttt{.npy} arrays confirms \emph{zero verdict changes} across all 14 prospective cells: on Traffic DLinear, coverage error passes rank~1 at 97.5\% ($[-4.64, -2.60]$~pp, $p=0.0002$) and Winkler passes rank~2 at 95.0\% ($[-6.16\%, -0.59\%]$, $p=0.0166$); on Traffic CISSN, coverage error passes rank~1 at 97.5\% ($[-5.13, -3.00]$~pp, $p=0.0002$) and Winkler passes rank~2 at 95.0\% ($[-6.00\%, -0.94\%]$, $p=0.0058$); on all 12 ETTm1/ETTm2 cells, Winkler passes rank~1 at 97.5\% while coverage error does not reject at 95.0\%.
+
+On descriptive ECL DLinear ($H=336$, Prof.\ $r$ \DescEclDlProfR), paired HopCPT-style beat paired Phase (\rel{\DescEclDlHopPhRel} [\rel{\DescEclDlHopPhLo}, \rel{\DescEclDlHopPhHi}]) and Coarse (\rel{\DescEclDlHopCoarseRel} [\rel{\DescEclDlHopCoarseLo}, \rel{\DescEclDlHopCoarseHi}]), whereas $2n$-budget Phase full / CalSelect achieved the lowest score overall (\DescEclDlPhFullWnk, \rel{\DescEclDlPhFullFlatRel} vs.\ Flat paired, coverage \DescEclDlPhFullCov; Flat full alone shifted \rel{\DescEclDlFlatFullFlatRel}). \Cref{tab:ext_per_seed_signs} summarizes per-seed sign agreement and seed min/max ranges across primary multi-family and prospective comparisons, including all seed sign-flip cells.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-seed sign agreement and relative Winkler range across the three random seeds ($42, 123, 456$) at $\alpha=0.10$ for primary multi-family and prospective comparisons, including cells with per-seed sign flips (negative favors the first method). \emph{Mean (\%)} is the unweighted arithmetic mean of the three per-seed relative changes, which can differ by $0.01$--$0.05$~pp from the pooled-origin ratio-of-means in \maintab{2}--\maintab{4}.}
+\label{tab:ext_per_seed_signs}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{lccrrr}
+\toprule
+Comparison (Dataset $H$, Model) & Seeds $<0$ & Seeds $>0$ & Min (\%) & Max (\%) & Mean (\%) \\
+\midrule
+Solar 336 (PatchTST): Emb. K-means $-$ Coarse & 0/3 & 3/3 & $+1.17$ & $+3.66$ & $+2.16$ \\
+Solar 336 (PatchTST): ResCP-st. $-$ Coarse & 0/3 & 3/3 & $+21.9$ & $+23.6$ & $+22.8$ \\
+Solar 336 (DLinear): HopCPT-st. $-$ Phase & 0/3 & 3/3 & $+5.89$ & $+5.91$ & $+5.90$ \\
+Weather 336 (CISSN): State $-$ Flat (flip) & 2/3 & 1/3 & $-0.86$ & $+0.97$ & $-0.15$ \\
+Weather 336 (CISSN): State $-$ Coarse & 0/3 & 3/3 & $+0.90$ & $+2.72$ & $+1.54$ \\
+Weather 336 (CISSN): HopCPT-st. $-$ Coarse & 0/3 & 3/3 & $+0.98$ & $+1.18$ & $+1.08$ \\
+Weather 336 (CISSN): RevIN-KM $-$ Flat & 3/3 & 0/3 & $-2.88$ & $-2.55$ & $-2.75$ \\
+Weather 336 (CISSN): RevIN-KM $-$ Coarse & 3/3 & 0/3 & $-1.28$ & $-0.86$ & $-1.10$ \\
+ETTh2 336 (CISSN): State $-$ Flat (flip) & 2/3 & 1/3 & $-7.06$ & $+1.84$ & $-2.22$ \\
+ETTh2 96 (CISSN): RevIN-KM $-$ Flat (flip) & 2/3 & 1/3 & $-4.13$ & $+2.55$ & $-1.84$ \\
+Traffic 96 (CISSN, H2.3): State $-$ Coarse & 0/3 & 3/3 & $+4.14$ & $+8.83$ & $+5.82$ \\
+Traffic 96 (DLinear, H2.2): ResCP-st. $-$ Phase & 0/3 & 3/3 & $+2.37$ & $+2.38$ & $+2.38$ \\
+Traffic 96 (DLinear, H2.1): HopCPT-st. $-$ Phase & 3/3 & 0/3 & $-6.30$ & $-6.30$ & $-6.30$ \\
+Traffic 96 (DLinear, H3.1): Phase full $-$ Phase & 3/3 & 0/3 & $-4.46$ & $-4.45$ & $-4.46$ \\
+Traffic 96 (DLinear, H3.2): CalSelect $-$ Flat & 3/3 & 0/3 & $-25.1$ & $-25.1$ & $-25.1$ \\
+Traffic 96 (DLinear, H3.3): Phase-ACI $-$ ACI & 3/3 & 0/3 & $-23.6$ & $-23.6$ & $-23.6$ \\
+ETTm1 96 (CISSN): HopCPT-st. $-$ Coarse (flip) & 1/3 & 2/3 & $-0.11$ & $+2.10$ & $+1.10$ \\
+ETTm1 336 (PatchTST): Emb. K-means $-$ Coarse & 0/3 & 3/3 & $+13.0$ & $+16.2$ & $+14.1$ \\
+ETTm1 336 (PatchTST): HopCPT-st. $-$ Phase (flip) & 1/3 & 2/3 & $-0.53$ & $+2.29$ & $+0.96$ \\
+ETTm1 336 (DLinear): Phase full $-$ Phase & 3/3 & 0/3 & $-5.08$ & $-5.00$ & $-5.04$ \\
+ETTm2 336 (CISSN, drift): Phase full $-$ Phase & 0/3 & 3/3 & $+5.46$ & $+6.61$ & $+5.85$ \\
+ECL 336 (DLinear, desc.): HopCPT-st. $-$ Phase & 3/3 & 0/3 & $-0.88$ & $-0.88$ & $-0.88$ \\
+ECL 336 (DLinear, desc.): Phase full $-$ Phase & 3/3 & 0/3 & $-8.59$ & $-8.58$ & $-8.59$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ECL & 336 & DLinear & Flat paired & 0.893 & 1.471 & 0.759 & 2.230 & $+0.00$ \\
+ECL & 336 & DLinear & Flat full & 0.894 & 1.382 & 0.727 & 2.109 & $-5.41$ \\
+ECL & 336 & DLinear & HopCPT-style & 0.875 & 1.372 & 0.775 & 2.147 & $-3.69$ \\
+ECL & 336 & DLinear & ResCP-style & 0.892 & 1.437 & 0.725 & 2.161 & $-3.08$ \\
+ECL & 336 & DLinear & RevIN K-means & 0.892 & 1.470 & 0.763 & 2.233 & $+0.15$ \\
+ECL & 336 & DLinear & Coarse phase & 0.887 & 1.431 & 0.735 & 2.166 & $-2.85$ \\
+ECL & 336 & DLinear & Phase & 0.884 & 1.439 & 0.727 & 2.167 & $-2.84$ \\
+ECL & 336 & DLinear & Coarse phase full & 0.894 & 1.344 & 0.663 & 2.008 & $-9.96$ \\
+ECL & 336 & DLinear & Phase full & 0.893 & 1.337 & 0.644 & 1.981 & $-11.2$ \\
+ECL & 336 & DLinear & CalSelect & 0.893 & 1.337 & 0.644 & 1.981 & $-11.2$ \\
+ECL & 336 & DLinear & ACI (clipped) & 0.906 & 1.483 & 0.670 & 2.154 & $-3.42$ \\
+ECL & 336 & DLinear & Phase-ACI & 0.906 & 1.456 & 0.588 & 2.044 & $-8.33$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm1 & 96 & CISSN & Flat paired & 0.886 & 1.883 & 1.271 & 3.154 & $+0.00$ \\
+ETTm1 & 96 & CISSN & Flat full & 0.898 & 1.997 & 1.124 & 3.121 & $-1.05$ \\
+ETTm1 & 96 & CISSN & State (CISSN) & 0.875 & 1.809 & 1.209 & 3.018 & $-4.32$ \\
+ETTm1 & 96 & CISSN & HopCPT-style & 0.869 & 1.780 & 1.143 & 2.923 & $-7.35$ \\
+ETTm1 & 96 & CISSN & ResCP-style & 0.880 & 1.855 & 1.184 & 3.040 & $-3.63$ \\
+ETTm1 & 96 & CISSN & RevIN K-means & 0.886 & 1.958 & 1.220 & 3.178 & $+0.75$ \\
+ETTm1 & 96 & CISSN & Coarse phase & 0.868 & 1.764 & 1.127 & 2.891 & $-8.37$ \\
+ETTm1 & 96 & CISSN & Phase & 0.885 & 1.942 & 0.913 & 2.854 & $-9.52$ \\
+ETTm1 & 96 & CISSN & Coarse phase full & 0.885 & 1.892 & 0.939 & 2.831 & $-10.3$ \\
+ETTm1 & 96 & CISSN & Phase full & 0.884 & 1.914 & 0.888 & 2.802 & $-11.2$ \\
+ETTm1 & 96 & CISSN & CalSelect & 0.885 & 1.892 & 0.939 & 2.831 & $-10.3$ \\
+ETTm1 & 96 & CISSN & Phase-norm state & 0.865 & 1.792 & 1.076 & 2.868 & $-9.07$ \\
+ETTm1 & 96 & CISSN & ACI (clipped) & 0.904 & 2.052 & 0.971 & 3.023 & $-4.16$ \\
+ETTm1 & 96 & CISSN & Phase-ACI & 0.896 & 2.022 & 0.730 & 2.752 & $-12.8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm1 & 96 & DLinear & Flat paired & 0.903 & 1.735 & 1.085 & 2.820 & $+0.00$ \\
+ETTm1 & 96 & DLinear & Flat full & 0.920 & 1.905 & 0.916 & 2.821 & $+0.05$ \\
+ETTm1 & 96 & DLinear & HopCPT-style & 0.883 & 1.654 & 0.882 & 2.536 & $-10.1$ \\
+ETTm1 & 96 & DLinear & ResCP-style & 0.900 & 1.743 & 0.956 & 2.698 & $-4.31$ \\
+ETTm1 & 96 & DLinear & RevIN K-means & 0.910 & 1.935 & 0.950 & 2.884 & $+2.27$ \\
+ETTm1 & 96 & DLinear & Coarse phase & 0.888 & 1.679 & 0.795 & 2.474 & $-12.3$ \\
+ETTm1 & 96 & DLinear & Phase & 0.902 & 1.811 & 0.635 & 2.447 & $-13.2$ \\
+ETTm1 & 96 & DLinear & Coarse phase full & 0.902 & 1.765 & 0.712 & 2.477 & $-12.2$ \\
+ETTm1 & 96 & DLinear & Phase full & 0.899 & 1.766 & 0.660 & 2.426 & $-14.0$ \\
+ETTm1 & 96 & DLinear & CalSelect & 0.902 & 1.765 & 0.712 & 2.477 & $-12.2$ \\
+ETTm1 & 96 & DLinear & ACI (clipped) & 0.906 & 1.830 & 0.953 & 2.783 & $-1.30$ \\
+ETTm1 & 96 & DLinear & Phase-ACI & 0.899 & 1.747 & 0.654 & 2.401 & $-14.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm1 & 96 & PatchTST-lite & Flat paired & 0.898 & 1.719 & 1.037 & 2.756 & $+0.00$ \\
+ETTm1 & 96 & PatchTST-lite & Flat full & 0.912 & 1.820 & 0.934 & 2.754 & $-0.07$ \\
+ETTm1 & 96 & PatchTST-lite & PatchTST K-means & 0.895 & 1.696 & 1.025 & 2.722 & $-1.26$ \\
+ETTm1 & 96 & PatchTST-lite & PatchTST kernel & 0.896 & 1.700 & 1.003 & 2.703 & $-1.92$ \\
+ETTm1 & 96 & PatchTST-lite & HopCPT-style & 0.897 & 1.645 & 0.821 & 2.466 & $-10.5$ \\
+ETTm1 & 96 & PatchTST-lite & ResCP-style & 0.899 & 1.709 & 0.934 & 2.644 & $-4.09$ \\
+ETTm1 & 96 & PatchTST-lite & RevIN K-means & 0.907 & 1.827 & 0.978 & 2.805 & $+1.78$ \\
+ETTm1 & 96 & PatchTST-lite & Coarse phase & 0.896 & 1.647 & 0.749 & 2.396 & $-13.1$ \\
+ETTm1 & 96 & PatchTST-lite & Phase & 0.912 & 1.795 & 0.585 & 2.381 & $-13.6$ \\
+ETTm1 & 96 & PatchTST-lite & Coarse phase full & 0.908 & 1.732 & 0.670 & 2.402 & $-12.8$ \\
+ETTm1 & 96 & PatchTST-lite & Phase full & 0.908 & 1.746 & 0.608 & 2.354 & $-14.6$ \\
+ETTm1 & 96 & PatchTST-lite & CalSelect & 0.908 & 1.732 & 0.670 & 2.402 & $-12.8$ \\
+ETTm1 & 96 & PatchTST-lite & Phase-norm state & 0.893 & 1.678 & 0.707 & 2.385 & $-13.5$ \\
+ETTm1 & 96 & PatchTST-lite & ACI (clipped) & 0.906 & 1.797 & 0.925 & 2.722 & $-1.26$ \\
+ETTm1 & 96 & PatchTST-lite & Phase-ACI & 0.902 & 1.680 & 0.650 & 2.330 & $-15.5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm1 & 336 & CISSN & Flat paired & 0.896 & 2.180 & 1.238 & 3.418 & $+0.00$ \\
+ETTm1 & 336 & CISSN & Flat full & 0.909 & 2.278 & 1.079 & 3.356 & $-1.80$ \\
+ETTm1 & 336 & CISSN & State (CISSN) & 0.887 & 2.111 & 1.170 & 3.281 & $-4.00$ \\
+ETTm1 & 336 & CISSN & HopCPT-style & 0.873 & 2.030 & 1.140 & 3.170 & $-7.25$ \\
+ETTm1 & 336 & CISSN & ResCP-style & 0.892 & 2.156 & 1.154 & 3.309 & $-3.18$ \\
+ETTm1 & 336 & CISSN & RevIN K-means & 0.893 & 2.410 & 1.187 & 3.598 & $+5.26$ \\
+ETTm1 & 336 & CISSN & Coarse phase & 0.880 & 2.034 & 1.058 & 3.093 & $-9.51$ \\
+ETTm1 & 336 & CISSN & Phase & 0.892 & 2.261 & 0.875 & 3.136 & $-8.25$ \\
+ETTm1 & 336 & CISSN & Coarse phase full & 0.896 & 2.111 & 0.893 & 3.003 & $-12.1$ \\
+ETTm1 & 336 & CISSN & Phase full & 0.898 & 2.153 & 0.811 & 2.964 & $-13.3$ \\
+ETTm1 & 336 & CISSN & CalSelect & 0.896 & 2.121 & 0.871 & 2.991 & $-12.5$ \\
+ETTm1 & 336 & CISSN & Phase-norm state & 0.880 & 2.113 & 0.935 & 3.048 & $-10.8$ \\
+ETTm1 & 336 & CISSN & ACI (clipped) & 0.906 & 2.237 & 1.040 & 3.277 & $-4.12$ \\
+ETTm1 & 336 & CISSN & Phase-ACI & 0.896 & 2.174 & 0.735 & 2.909 & $-14.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm1 & 336 & DLinear & Flat paired & 0.904 & 2.028 & 1.207 & 3.235 & $+0.00$ \\
+ETTm1 & 336 & DLinear & Flat full & 0.926 & 2.198 & 1.003 & 3.201 & $-1.07$ \\
+ETTm1 & 336 & DLinear & HopCPT-style & 0.886 & 1.892 & 1.001 & 2.894 & $-10.6$ \\
+ETTm1 & 336 & DLinear & ResCP-style & 0.901 & 2.027 & 1.084 & 3.111 & $-3.83$ \\
+ETTm1 & 336 & DLinear & RevIN K-means & 0.907 & 2.331 & 1.063 & 3.394 & $+4.91$ \\
+ETTm1 & 336 & DLinear & Coarse phase & 0.889 & 1.905 & 0.912 & 2.817 & $-12.9$ \\
+ETTm1 & 336 & DLinear & Phase & 0.902 & 2.105 & 0.717 & 2.823 & $-12.8$ \\
+ETTm1 & 336 & DLinear & Coarse phase full & 0.907 & 2.002 & 0.763 & 2.765 & $-14.5$ \\
+ETTm1 & 336 & DLinear & Phase full & 0.909 & 2.022 & 0.659 & 2.680 & $-17.2$ \\
+ETTm1 & 336 & DLinear & CalSelect & 0.909 & 2.022 & 0.659 & 2.680 & $-17.2$ \\
+ETTm1 & 336 & DLinear & ACI (clipped) & 0.906 & 2.055 & 1.097 & 3.152 & $-2.56$ \\
+ETTm1 & 336 & DLinear & Phase-ACI & 0.898 & 1.947 & 0.686 & 2.633 & $-18.6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm1 & 336 & PatchTST-lite & Flat paired & 0.902 & 2.045 & 1.124 & 3.169 & $+0.00$ \\
+ETTm1 & 336 & PatchTST-lite & Flat full & 0.924 & 2.228 & 0.911 & 3.139 & $-0.95$ \\
+ETTm1 & 336 & PatchTST-lite & PatchTST K-means & 0.896 & 2.038 & 1.154 & 3.192 & $+0.73$ \\
+ETTm1 & 336 & PatchTST-lite & PatchTST kernel & 0.898 & 2.018 & 1.118 & 3.135 & $-1.07$ \\
+ETTm1 & 336 & PatchTST-lite & HopCPT-style & 0.888 & 1.896 & 0.967 & 2.863 & $-9.66$ \\
+ETTm1 & 336 & PatchTST-lite & ResCP-style & 0.901 & 2.041 & 1.026 & 3.067 & $-3.22$ \\
+ETTm1 & 336 & PatchTST-lite & RevIN K-means & 0.905 & 2.297 & 1.047 & 3.344 & $+5.54$ \\
+ETTm1 & 336 & PatchTST-lite & Coarse phase & 0.893 & 1.899 & 0.899 & 2.799 & $-11.7$ \\
+ETTm1 & 336 & PatchTST-lite & Phase & 0.907 & 2.125 & 0.711 & 2.836 & $-10.5$ \\
+ETTm1 & 336 & PatchTST-lite & Coarse phase full & 0.911 & 2.013 & 0.741 & 2.755 & $-13.1$ \\
+ETTm1 & 336 & PatchTST-lite & Phase full & 0.915 & 2.039 & 0.645 & 2.684 & $-15.3$ \\
+ETTm1 & 336 & PatchTST-lite & CalSelect & 0.911 & 2.013 & 0.741 & 2.755 & $-13.1$ \\
+ETTm1 & 336 & PatchTST-lite & Phase-norm state & 0.890 & 1.974 & 0.790 & 2.765 & $-12.7$ \\
+ETTm1 & 336 & PatchTST-lite & ACI (clipped) & 0.906 & 2.080 & 1.027 & 3.107 & $-1.95$ \\
+ETTm1 & 336 & PatchTST-lite & Phase-ACI & 0.900 & 1.948 & 0.686 & 2.634 & $-16.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm2 & 96 & CISSN & Flat paired & 0.894 & 2.179 & 1.169 & 3.348 & $+0.00$ \\
+ETTm2 & 96 & CISSN & Flat full & 0.917 & 2.814 & 0.851 & 3.665 & $+9.46$ \\
+ETTm2 & 96 & CISSN & State (CISSN) & 0.888 & 2.249 & 1.205 & 3.453 & $+3.14$ \\
+ETTm2 & 96 & CISSN & HopCPT-style & 0.875 & 2.407 & 1.233 & 3.640 & $+8.72$ \\
+ETTm2 & 96 & CISSN & ResCP-style & 0.895 & 2.273 & 1.077 & 3.349 & $+0.04$ \\
+ETTm2 & 96 & CISSN & RevIN K-means & 0.887 & 2.093 & 1.251 & 3.344 & $-0.12$ \\
+ETTm2 & 96 & CISSN & Coarse phase & 0.890 & 2.206 & 1.152 & 3.358 & $+0.29$ \\
+ETTm2 & 96 & CISSN & Phase & 0.919 & 2.786 & 0.799 & 3.584 & $+7.06$ \\
+ETTm2 & 96 & CISSN & Coarse phase full & 0.913 & 2.807 & 0.856 & 3.663 & $+9.42$ \\
+ETTm2 & 96 & CISSN & Phase full & 0.919 & 2.960 & 0.786 & 3.746 & $+11.9$ \\
+ETTm2 & 96 & CISSN & CalSelect & 0.917 & 2.814 & 0.851 & 3.665 & $+9.46$ \\
+ETTm2 & 96 & CISSN & Phase-norm state & 0.892 & 2.313 & 1.134 & 3.448 & $+2.97$ \\
+ETTm2 & 96 & CISSN & ACI (clipped) & 0.900 & 2.156 & 1.061 & 3.217 & $-3.92$ \\
+ETTm2 & 96 & CISSN & Phase-ACI & 0.899 & 2.221 & 1.047 & 3.268 & $-2.40$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm2 & 96 & DLinear & Flat paired & 0.899 & 2.069 & 1.040 & 3.110 & $+0.00$ \\
+ETTm2 & 96 & DLinear & Flat full & 0.914 & 2.582 & 0.821 & 3.403 & $+9.41$ \\
+ETTm2 & 96 & DLinear & HopCPT-style & 0.880 & 2.306 & 1.085 & 3.391 & $+9.05$ \\
+ETTm2 & 96 & DLinear & ResCP-style & 0.900 & 2.152 & 0.967 & 3.119 & $+0.29$ \\
+ETTm2 & 96 & DLinear & RevIN K-means & 0.891 & 1.965 & 1.141 & 3.106 & $-0.12$ \\
+ETTm2 & 96 & DLinear & Coarse phase & 0.892 & 2.091 & 1.036 & 3.127 & $+0.55$ \\
+ETTm2 & 96 & DLinear & Phase & 0.921 & 2.605 & 0.706 & 3.312 & $+6.49$ \\
+ETTm2 & 96 & DLinear & Coarse phase full & 0.910 & 2.571 & 0.824 & 3.395 & $+9.16$ \\
+ETTm2 & 96 & DLinear & Phase full & 0.916 & 2.715 & 0.751 & 3.467 & $+11.5$ \\
+ETTm2 & 96 & DLinear & CalSelect & 0.914 & 2.582 & 0.821 & 3.403 & $+9.41$ \\
+ETTm2 & 96 & DLinear & ACI (clipped) & 0.901 & 2.027 & 0.972 & 2.998 & $-3.59$ \\
+ETTm2 & 96 & DLinear & Phase-ACI & 0.899 & 2.088 & 0.958 & 3.046 & $-2.04$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm2 & 96 & PatchTST-lite & Flat paired & 0.891 & 1.999 & 1.134 & 3.133 & $+0.00$ \\
+ETTm2 & 96 & PatchTST-lite & Flat full & 0.907 & 2.535 & 0.879 & 3.415 & $+9.00$ \\
+ETTm2 & 96 & PatchTST-lite & PatchTST K-means & 0.885 & 2.024 & 1.189 & 3.212 & $+2.55$ \\
+ETTm2 & 96 & PatchTST-lite & PatchTST kernel & 0.887 & 2.038 & 1.150 & 3.188 & $+1.76$ \\
+ETTm2 & 96 & PatchTST-lite & HopCPT-style & 0.874 & 2.224 & 1.197 & 3.420 & $+9.19$ \\
+ETTm2 & 96 & PatchTST-lite & ResCP-style & 0.893 & 2.059 & 1.083 & 3.142 & $+0.31$ \\
+ETTm2 & 96 & PatchTST-lite & RevIN K-means & 0.884 & 1.909 & 1.225 & 3.135 & $+0.07$ \\
+ETTm2 & 96 & PatchTST-lite & Coarse phase & 0.886 & 2.023 & 1.124 & 3.147 & $+0.45$ \\
+ETTm2 & 96 & PatchTST-lite & Phase & 0.915 & 2.533 & 0.806 & 3.339 & $+6.58$ \\
+ETTm2 & 96 & PatchTST-lite & Coarse phase full & 0.904 & 2.530 & 0.885 & 3.415 & $+9.02$ \\
+ETTm2 & 96 & PatchTST-lite & Phase full & 0.910 & 2.664 & 0.819 & 3.483 & $+11.2$ \\
+ETTm2 & 96 & PatchTST-lite & CalSelect & 0.907 & 2.535 & 0.879 & 3.415 & $+9.00$ \\
+ETTm2 & 96 & PatchTST-lite & Phase-norm state & 0.876 & 2.396 & 1.162 & 3.557 & $+13.6$ \\
+ETTm2 & 96 & PatchTST-lite & ACI (clipped) & 0.900 & 1.998 & 0.988 & 2.986 & $-4.69$ \\
+ETTm2 & 96 & PatchTST-lite & Phase-ACI & 0.899 & 2.149 & 0.966 & 3.115 & $-0.56$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm2 & 336 & CISSN & Flat paired & 0.904 & 3.236 & 1.173 & 4.409 & $+0.00$ \\
+ETTm2 & 336 & CISSN & Flat full & 0.948 & 4.234 & 0.569 & 4.803 & $+8.93$ \\
+ETTm2 & 336 & CISSN & State (CISSN) & 0.895 & 3.286 & 1.311 & 4.597 & $+4.25$ \\
+ETTm2 & 336 & CISSN & HopCPT-style & 0.864 & 3.118 & 1.664 & 4.783 & $+8.47$ \\
+ETTm2 & 336 & CISSN & ResCP-style & 0.905 & 3.379 & 1.222 & 4.601 & $+4.34$ \\
+ETTm2 & 336 & CISSN & RevIN K-means & 0.899 & 3.305 & 1.223 & 4.528 & $+2.70$ \\
+ETTm2 & 336 & CISSN & Coarse phase & 0.902 & 3.267 & 1.176 & 4.444 & $+0.78$ \\
+ETTm2 & 336 & CISSN & Phase & 0.928 & 4.046 & 0.820 & 4.865 & $+10.3$ \\
+ETTm2 & 336 & CISSN & Coarse phase full & 0.946 & 4.238 & 0.590 & 4.828 & $+9.49$ \\
+ETTm2 & 336 & CISSN & Phase full & 0.956 & 4.687 & 0.463 & 5.150 & $+16.8$ \\
+ETTm2 & 336 & CISSN & CalSelect & 0.948 & 4.237 & 0.575 & 4.812 & $+9.14$ \\
+ETTm2 & 336 & CISSN & Phase-norm state & 0.902 & 3.366 & 1.192 & 4.558 & $+3.37$ \\
+ETTm2 & 336 & CISSN & ACI (clipped) & 0.896 & 3.003 & 1.381 & 4.383 & $-0.59$ \\
+ETTm2 & 336 & CISSN & Phase-ACI & 0.896 & 3.027 & 1.370 & 4.396 & $-0.29$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm2 & 336 & DLinear & Flat paired & 0.907 & 3.161 & 1.094 & 4.255 & $+0.00$ \\
+ETTm2 & 336 & DLinear & Flat full & 0.946 & 4.081 & 0.567 & 4.648 & $+9.23$ \\
+ETTm2 & 336 & DLinear & HopCPT-style & 0.866 & 3.058 & 1.591 & 4.650 & $+9.27$ \\
+ETTm2 & 336 & DLinear & ResCP-style & 0.905 & 3.265 & 1.180 & 4.445 & $+4.47$ \\
+ETTm2 & 336 & DLinear & RevIN K-means & 0.898 & 3.107 & 1.208 & 4.316 & $+1.42$ \\
+ETTm2 & 336 & DLinear & Coarse phase & 0.903 & 3.182 & 1.093 & 4.275 & $+0.46$ \\
+ETTm2 & 336 & DLinear & Phase & 0.930 & 3.951 & 0.747 & 4.698 & $+10.4$ \\
+ETTm2 & 336 & DLinear & Coarse phase full & 0.943 & 4.079 & 0.584 & 4.663 & $+9.58$ \\
+ETTm2 & 336 & DLinear & Phase full & 0.954 & 4.495 & 0.459 & 4.954 & $+16.4$ \\
+ETTm2 & 336 & DLinear & CalSelect & 0.943 & 4.079 & 0.584 & 4.663 & $+9.58$ \\
+ETTm2 & 336 & DLinear & ACI (clipped) & 0.896 & 2.905 & 1.350 & 4.255 & $+0.00$ \\
+ETTm2 & 336 & DLinear & Phase-ACI & 0.895 & 2.936 & 1.338 & 4.273 & $+0.42$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+ETTm2 & 336 & PatchTST-lite & Flat paired & 0.897 & 3.132 & 1.219 & 4.351 & $+0.00$ \\
+ETTm2 & 336 & PatchTST-lite & Flat full & 0.938 & 4.035 & 0.642 & 4.677 & $+7.51$ \\
+ETTm2 & 336 & PatchTST-lite & PatchTST K-means & 0.887 & 3.000 & 1.365 & 4.366 & $+0.34$ \\
+ETTm2 & 336 & PatchTST-lite & PatchTST kernel & 0.880 & 3.034 & 1.483 & 4.517 & $+3.83$ \\
+ETTm2 & 336 & PatchTST-lite & HopCPT-style & 0.858 & 2.980 & 1.715 & 4.696 & $+7.93$ \\
+ETTm2 & 336 & PatchTST-lite & ResCP-style & 0.893 & 3.157 & 1.320 & 4.477 & $+2.89$ \\
+ETTm2 & 336 & PatchTST-lite & RevIN K-means & 0.890 & 3.135 & 1.300 & 4.435 & $+1.93$ \\
+ETTm2 & 336 & PatchTST-lite & Coarse phase & 0.892 & 3.152 & 1.225 & 4.377 & $+0.61$ \\
+ETTm2 & 336 & PatchTST-lite & Phase & 0.920 & 3.829 & 0.864 & 4.693 & $+7.87$ \\
+ETTm2 & 336 & PatchTST-lite & Coarse phase full & 0.936 & 4.069 & 0.655 & 4.724 & $+8.58$ \\
+ETTm2 & 336 & PatchTST-lite & Phase full & 0.947 & 4.493 & 0.510 & 5.003 & $+15.0$ \\
+ETTm2 & 336 & PatchTST-lite & CalSelect & 0.937 & 4.061 & 0.651 & 4.712 & $+8.31$ \\
+ETTm2 & 336 & PatchTST-lite & Phase-norm state & 0.885 & 4.830 & 1.302 & 6.132 & $+41.0$ \\
+ETTm2 & 336 & PatchTST-lite & ACI (clipped) & 0.894 & 2.853 & 1.368 & 4.221 & $-2.98$ \\
+ETTm2 & 336 & PatchTST-lite & Phase-ACI & 0.893 & 2.904 & 1.358 & 4.262 & $-2.03$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Traffic & 96 & CISSN & Flat paired & 0.868 & 1.813 & 2.178 & 3.991 & $+0.00$ \\
+Traffic & 96 & CISSN & Flat full & 0.875 & 1.837 & 2.141 & 3.978 & $-0.32$ \\
+Traffic & 96 & CISSN & State (CISSN) & 0.861 & 1.819 & 1.857 & 3.677 & $-7.87$ \\
+Traffic & 96 & CISSN & HopCPT-style & 0.869 & 1.697 & 1.416 & 3.113 & $-22.0$ \\
+Traffic & 96 & CISSN & ResCP-style & 0.873 & 1.777 & 1.580 & 3.356 & $-15.9$ \\
+Traffic & 96 & CISSN & RevIN K-means & 0.872 & 1.885 & 2.098 & 3.984 & $-0.19$ \\
+Traffic & 96 & CISSN & Coarse phase & 0.850 & 1.748 & 1.726 & 3.474 & $-13.0$ \\
+Traffic & 96 & CISSN & Phase & 0.829 & 1.602 & 1.719 & 3.320 & $-16.8$ \\
+Traffic & 96 & CISSN & Coarse phase full & 0.862 & 1.739 & 1.695 & 3.433 & $-14.0$ \\
+Traffic & 96 & CISSN & Phase full & 0.861 & 1.681 & 1.523 & 3.204 & $-19.7$ \\
+Traffic & 96 & CISSN & CalSelect & 0.861 & 1.681 & 1.523 & 3.204 & $-19.7$ \\
+Traffic & 96 & CISSN & Phase-norm state & 0.849 & 1.662 & 1.676 & 3.338 & $-16.4$ \\
+Traffic & 96 & CISSN & ACI (clipped) & 0.879 & 1.912 & 2.024 & 3.936 & $-1.38$ \\
+Traffic & 96 & CISSN & Phase-ACI & 0.869 & 1.732 & 1.477 & 3.210 & $-19.6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllrrrrr}
+\toprule
+Dataset & $H$ & Model & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+\midrule
+Traffic & 96 & DLinear & Flat paired & 0.871 & 1.754 & 2.085 & 3.839 & $+0.00$ \\
+Traffic & 96 & DLinear & Flat full & 0.880 & 1.780 & 2.039 & 3.819 & $-0.52$ \\
+Traffic & 96 & DLinear & HopCPT-style & 0.873 & 1.538 & 1.281 & 2.820 & $-26.6$ \\
+Traffic & 96 & DLinear & ResCP-style & 0.877 & 1.636 & 1.445 & 3.081 & $-19.7$ \\
+Traffic & 96 & DLinear & RevIN K-means & 0.876 & 1.840 & 2.000 & 3.840 & $+0.02$ \\
+Traffic & 96 & DLinear & Coarse phase & 0.849 & 1.573 & 1.605 & 3.178 & $-17.2$ \\
+Traffic & 96 & DLinear & Phase & 0.832 & 1.440 & 1.569 & 3.009 & $-21.6$ \\
+Traffic & 96 & DLinear & Coarse phase full & 0.867 & 1.601 & 1.525 & 3.126 & $-18.6$ \\
+Traffic & 96 & DLinear & Phase full & 0.869 & 1.538 & 1.337 & 2.875 & $-25.1$ \\
+Traffic & 96 & DLinear & CalSelect & 0.869 & 1.538 & 1.337 & 2.875 & $-25.1$ \\
+Traffic & 96 & DLinear & ACI (clipped) & 0.881 & 1.843 & 1.967 & 3.810 & $-0.76$ \\
+Traffic & 96 & DLinear & Phase-ACI & 0.868 & 1.512 & 1.399 & 2.911 & $-24.2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\endgroup
+
+\clearpage
+\section{Uniform clipped versus unclipped delayed-feedback ACI sensitivity}
+\label{sec:supp_aci_sens}
+
+The tables below report the uniform clipped ($\alpha_t\in[0,1]$) versus unclipped delayed-feedback ACI sensitivity sweep across step sizes $\eta\in\{0.002, 0.005, 0.01\}$ for both standard ACI and Phase-ACI on Weather $H=336$ (CISSN), Solar $H=336$ (PatchTST-lite), Traffic $H=96$ (DLinear), and descriptive ECL $H=336$ (DLinear) (\mainsec{5.3}). Every table logs minimum and maximum realized $\alpha_t$ across all test origins and cells alongside mean capped cell counts per fit. Because finite-score capping at $\max_{\mathcal{D}_{\mathrm{q}}} r_i$ permits miscoverage even when $\alpha_t \le 0$, unclipped updates experience severe lower wind-up ($\alpha_t < 0$) under persistent horizon-lagged bursts on Weather ($\min\alpha_t=\MpWthLongAciUnclipMin$ at $\eta=0.005$, inflating Winkler by \rel{\MpWthLongAciUnclipPct}) and descriptive ECL DLinear ($\min\alpha_t=\DescEclDlAciUnclipMin$ at $\eta=0.005$; $\DescEclDlAciTenUnclipMin$ at $\eta=0.01$). Clipping to $[0,1]$ removes wind-up cleanly, but forfeits the unclipped asymptotic coverage guarantee of Gibbs \& Candès (2021), reducing Weather $H=336$ empirical coverage from \MpWthLongAciUnclipCov{} to \MpWthLongAciClipCov{} ($\eta=0.005$) and \MpWthLongAciTenClipCov{} ($\eta=0.010$).
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\begin{center}
+\begin{tabular}{lrllccrrrrr}
+\toprule
+Dataset & $H$ & Model & Method & $\eta$ & Clip & Cov. & Winkler & $\min \alpha_t$ & $\max \alpha_t$ & Capped (k) \\
+\midrule
+Weather & 336 & CISSN & ACI & 0.002 & No & 0.898 & 3.038 & $-0.986$ & $0.925$ & 11559.9 \\
+Weather & 336 & CISSN & ACI & 0.002 & Yes & 0.883 & 2.495 & $0.000$ & $0.929$ & 1815.2 \\
+Weather & 336 & CISSN & ACI & 0.005 & No & 0.895 & 4.139 & $-2.600$ & $1.107$ & 23884.1 \\
+Weather & 336 & CISSN & ACI & 0.005 & Yes & 0.855 & 2.768 & $0.000$ & $1.000$ & 3850.8 \\
+Weather & 336 & CISSN & ACI & 0.010 & No & 0.894 & 5.245 & $-6.471$ & $1.315$ & 38985.0 \\
+Weather & 336 & CISSN & ACI & 0.010 & Yes & 0.805 & 3.332 & $0.000$ & $1.000$ & 7844.8 \\
+Weather & 336 & CISSN & Phase-ACI & 0.002 & No & 0.898 & 4.717 & $-0.870$ & $0.917$ & 11508.4 \\
+Weather & 336 & CISSN & Phase-ACI & 0.002 & Yes & 0.884 & 2.966 & $0.000$ & $0.908$ & 1736.1 \\
+Weather & 336 & CISSN & Phase-ACI & 0.005 & No & 0.896 & 7.418 & $-2.800$ & $1.115$ & 23077.3 \\
+Weather & 336 & CISSN & Phase-ACI & 0.005 & Yes & 0.859 & 3.525 & $0.000$ & $1.000$ & 3578.3 \\
+Weather & 336 & CISSN & Phase-ACI & 0.010 & No & 0.894 & 10.242 & $-5.821$ & $1.301$ & 38470.7 \\
+Weather & 336 & CISSN & Phase-ACI & 0.010 & Yes & 0.809 & 4.619 & $0.000$ & $1.000$ & 7539.4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllccrrrrr}
+\toprule
+Dataset & $H$ & Model & Method & $\eta$ & Clip & Cov. & Winkler & $\min \alpha_t$ & $\max \alpha_t$ & Capped (k) \\
+\midrule
+Solar & 336 & PatchTST-lite & ACI & 0.002 & No & 0.867 & 2.571 & $0.019$ & $0.153$ & 0.0 \\
+Solar & 336 & PatchTST-lite & ACI & 0.002 & Yes & 0.867 & 2.571 & $0.019$ & $0.153$ & 0.0 \\
+Solar & 336 & PatchTST-lite & ACI & 0.005 & No & 0.881 & 2.559 & $-0.008$ & $0.192$ & 0.1 \\
+Solar & 336 & PatchTST-lite & ACI & 0.005 & Yes & 0.881 & 2.559 & $0.000$ & $0.192$ & 0.0 \\
+Solar & 336 & PatchTST-lite & ACI & 0.010 & No & 0.888 & 2.579 & $-0.041$ & $0.228$ & 37.9 \\
+Solar & 336 & PatchTST-lite & ACI & 0.010 & Yes & 0.888 & 2.577 & $0.000$ & $0.228$ & 7.9 \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.002 & No & 0.864 & 1.676 & $-0.005$ & $0.157$ & 0.0 \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.002 & Yes & 0.864 & 1.676 & $0.000$ & $0.157$ & 0.0 \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.005 & No & 0.880 & 1.639 & $-0.049$ & $0.212$ & 17.4 \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.005 & Yes & 0.880 & 1.638 & $0.000$ & $0.212$ & 3.8 \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.010 & No & 0.888 & 1.639 & $-0.118$ & $0.270$ & 221.5 \\
+Solar & 336 & PatchTST-lite & Phase-ACI & 0.010 & Yes & 0.887 & 1.630 & $0.000$ & $0.270$ & 41.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllccrrrrr}
+\toprule
+Dataset & $H$ & Model & Method & $\eta$ & Clip & Cov. & Winkler & $\min \alpha_t$ & $\max \alpha_t$ & Capped (k) \\
+\midrule
+Traffic & 96 & DLinear & ACI & 0.002 & No & 0.876 & 3.816 & $-0.105$ & $0.129$ & 6.9 \\
+Traffic & 96 & DLinear & ACI & 0.002 & Yes & 0.876 & 3.816 & $0.000$ & $0.129$ & 6.3 \\
+Traffic & 96 & DLinear & ACI & 0.005 & No & 0.881 & 3.811 & $-0.404$ & $0.172$ & 24.7 \\
+Traffic & 96 & DLinear & ACI & 0.005 & Yes & 0.881 & 3.810 & $0.000$ & $0.172$ & 11.7 \\
+Traffic & 96 & DLinear & ACI & 0.010 & No & 0.886 & 3.855 & $-0.897$ & $0.244$ & 83.2 \\
+Traffic & 96 & DLinear & ACI & 0.010 & Yes & 0.886 & 3.846 & $0.000$ & $0.244$ & 20.0 \\
+Traffic & 96 & DLinear & Phase-ACI & 0.002 & No & 0.858 & 2.948 & $-0.137$ & $0.129$ & 9.4 \\
+Traffic & 96 & DLinear & Phase-ACI & 0.002 & Yes & 0.858 & 2.948 & $0.000$ & $0.129$ & 9.0 \\
+Traffic & 96 & DLinear & Phase-ACI & 0.005 & No & 0.869 & 2.913 & $-0.478$ & $0.172$ & 54.9 \\
+Traffic & 96 & DLinear & Phase-ACI & 0.005 & Yes & 0.868 & 2.911 & $0.000$ & $0.172$ & 25.3 \\
+Traffic & 96 & DLinear & Phase-ACI & 0.010 & No & 0.879 & 2.929 & $-1.056$ & $0.244$ & 177.0 \\
+Traffic & 96 & DLinear & Phase-ACI & 0.010 & Yes & 0.878 & 2.911 & $0.000$ & $0.244$ & 43.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lrllccrrrrr}
+\toprule
+Dataset & $H$ & Model & Method & $\eta$ & Clip & Cov. & Winkler & $\min \alpha_t$ & $\max \alpha_t$ & Capped (k) \\
+\midrule
+ECL & 336 & DLinear & ACI & 0.002 & No & 0.901 & 2.191 & $-0.178$ & $0.140$ & 170.1 \\
+ECL & 336 & DLinear & ACI & 0.002 & Yes & 0.901 & 2.184 & $0.000$ & $0.140$ & 83.5 \\
+ECL & 336 & DLinear & ACI & 0.005 & No & 0.906 & 2.161 & $-0.595$ & $0.200$ & 417.1 \\
+ECL & 336 & DLinear & ACI & 0.005 & Yes & 0.906 & 2.154 & $0.000$ & $0.200$ & 158.4 \\
+ECL & 336 & DLinear & ACI & 0.010 & No & 0.906 & 2.184 & $-1.290$ & $0.300$ & 795.0 \\
+ECL & 336 & DLinear & ACI & 0.010 & Yes & 0.905 & 2.152 & $0.000$ & $0.300$ & 202.0 \\
+ECL & 336 & DLinear & Phase-ACI & 0.002 & No & 0.902 & 2.082 & $-0.260$ & $0.140$ & 191.9 \\
+ECL & 336 & DLinear & Phase-ACI & 0.002 & Yes & 0.902 & 2.074 & $0.000$ & $0.140$ & 118.3 \\
+ECL & 336 & DLinear & Phase-ACI & 0.005 & No & 0.906 & 2.052 & $-0.800$ & $0.200$ & 437.3 \\
+ECL & 336 & DLinear & Phase-ACI & 0.005 & Yes & 0.906 & 2.044 & $0.000$ & $0.200$ & 199.5 \\
+ECL & 336 & DLinear & Phase-ACI & 0.010 & No & 0.905 & 2.082 & $-1.700$ & $0.300$ & 761.3 \\
+ECL & 336 & DLinear & Phase-ACI & 0.010 & Yes & 0.904 & 2.044 & $0.000$ & $0.300$ & 238.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \endgroup
 
 \end{document}

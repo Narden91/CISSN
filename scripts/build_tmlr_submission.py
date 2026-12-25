@@ -32,6 +32,7 @@ DETERMINISTIC_ZIP_TIME = (2026, 11, 28, 0, 0, 0)
 ALLOWED_DOCS = (
     "prespecification.md",
     "prespecification_solar.md",
+    "prespecification_prospective_20261224.md",
     "architecture.md",
     "datasets.md",
     "flow.md",
@@ -50,6 +51,7 @@ EXCLUDED_SCRIPT_FILES = {
 EXCLUDED_MANUSCRIPT_ROOT_FILES = {
     "submission_metadata.md",
     "SUPPLEMENTARY_README.md",
+    "README.md",
     "main.pdf",
     "main.aux",
     "main.bbl",
@@ -323,12 +325,18 @@ def stage_supplementary_archive(
                 continue
             _copy_file(p, ms_dst / p.name)
             ms_count += 1
-    for sub in ("sections", "appendix", "analysis", "generated", "tables"):
+    for sub in ("analysis", "generated", "tables"):
         if (ms_src / sub).is_dir():
             ms_count += _stage_tree(ms_src / sub, ms_dst / sub)
     for sub in ("figures", "suppl_figure"):
         if (ms_src / sub).is_dir():
-            ms_count += _stage_tree(ms_src / sub, ms_dst / sub, allowed_suffixes={".pdf"})
+            allowed = {".pdf", ".tex"} if sub == "figures" else {".pdf"}
+            ms_count += _stage_tree(
+                ms_src / sub,
+                ms_dst / sub,
+                exclude_names={"fig_stability_and_decomp.pdf"},
+                allowed_suffixes=allowed,
+            )
     rank_json = ms_src / "hpc" / "ecl_forecast_rank.json"
     if rank_json.is_file():
         _copy_file(rank_json, ms_dst / "hpc" / "ecl_forecast_rank.json")
@@ -434,6 +442,28 @@ def stage_supplementary_archive(
                 _copy_file(p, dst_file)
             stren_count += 1
     counts["results_strengthening"] = stren_count
+
+    # 10. TMLR extension summary artifacts (top-level CSV/JSON under synthetic, multiparadigm, mechanistic, prospective)
+    ext_root = root / "results" / "tmlr_extension_20261224"
+    ext_count = 0
+    if ext_root.is_dir():
+        for sub_name in ("synthetic", "multiparadigm", "mechanistic", "prospective"):
+            sub_src = ext_root / sub_name
+            if not sub_src.is_dir():
+                continue
+            for p in sorted(sub_src.iterdir()):
+                if not p.is_file():
+                    continue
+                suf = p.suffix.lower()
+                if suf not in {".csv", ".json", ".yaml", ".yml"}:
+                    continue
+                dst_file = stage / "results" / "tmlr_extension_20261224" / sub_name / p.name
+                if suf == ".json":
+                    _write_sanitized_json(p, dst_file)
+                else:
+                    _write_sanitized_text(p, dst_file)
+                ext_count += 1
+    counts["results_extension"] = ext_count
 
     return counts
 
@@ -617,8 +647,8 @@ def verify_cross_doc_parity(root: Path) -> list[str]:
     main_nums = _parse_aux_numbers(main_aux)
     supp_nums = _parse_aux_numbers(supp_aux)
 
-    main_sources = [root / "manuscript" / "main.tex", *sorted((root / "manuscript" / "sections").glob("*.tex"))]
-    supp_sources = [root / "manuscript" / "supplementary.tex", *sorted((root / "manuscript" / "appendix").glob("*.tex"))]
+    main_sources = [root / "manuscript" / "main.tex"]
+    supp_sources = [root / "manuscript" / "supplementary.tex"]
 
     main_macros = (
         (r"\\suppsec\{([^}]+)\}", "section", supp_nums),
@@ -743,6 +773,8 @@ def smoke_test_repro(
         ],
         [sys.executable, "manuscript/analysis/plot_origin_difference.py"],
         [sys.executable, "manuscript/analysis/build_main_assets.py"],
+        [sys.executable, "manuscript/analysis/build_extension_assets.py"],
+        [sys.executable, "manuscript/analysis/verify_manuscript_numbers.py", "--skip-pdf-freshness"],
     ]
     with tempfile.TemporaryDirectory(prefix="tmlr_repro_") as tmp:
         tmp_root = Path(tmp)
@@ -775,11 +807,25 @@ def smoke_test_repro(
             "manuscript/generated/solar_baseline_numbers.tex",
             "manuscript/generated/origin_numbers.tex",
             "manuscript/generated/main_assets_numbers.tex",
+            "manuscript/generated/extension_numbers.tex",
+            "manuscript/tables/tab_datasets_all.tex",
+            "manuscript/tables/tab_multiparadigm_main.tex",
+            "manuscript/tables/tab_mechanistic_revin.tex",
+            "manuscript/tables/tab_prospective_verdicts.tex",
+            "manuscript/tables/tab_ext_synthetic.tex",
+            "manuscript/tables/tab_ext_multiparadigm_full.tex",
+            "manuscript/tables/tab_ext_mechanistic_full.tex",
+            "manuscript/tables/tab_ext_prospective_full.tex",
+            "manuscript/tables/tab_ext_aci_sensitivity.tex",
+            "manuscript/tables/tab_ext_per_seed_signs.tex",
             "manuscript/tables/tab_confirmatory_merged.tex",
             "manuscript/tables/tab_cluster_scores_wide.tex",
             "manuscript/tables/tab_controls_merged.tex",
             "manuscript/tables/tab_phase6_sensitivity.tex",
             "manuscript/figures/fig_protocol_dag.pdf",
+            "manuscript/figures/fig_theory_synthetic.pdf",
+            "manuscript/figures/fig_multiparadigm_prospective.pdf",
+            "manuscript/figures/fig_constructive_remedies.pdf",
             "manuscript/figures/fig_stability_and_decomp.pdf",
             "manuscript/suppl_figure/forest_winkler.pdf",
             "manuscript/suppl_figure/coverage_width_trade.pdf",
@@ -788,7 +834,7 @@ def smoke_test_repro(
         missing = [rel for rel in expected_outputs if not (tmp_root / rel).is_file()]
         if missing:
             raise RuntimeError(f"Offline regeneration missing expected outputs: {missing}")
-    print("[smoke-test] PASS: all 8 regeneration scripts succeeded offline inside extracted ZIP.")
+    print("[smoke-test] PASS: all 10 regeneration and verification scripts succeeded offline inside extracted ZIP.")
 
 
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:

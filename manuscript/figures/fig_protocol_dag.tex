@@ -1,0 +1,308 @@
+% Standalone TikZ Figure 1: Matched-Control Protocol & Causal RevIN Effect
+% Exact 1:1 TMLR textwidth (16.5 cm = 6.5 in). Palette A (CVD-safe).
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns}
+
+% Palette A (Dusty teal / sky / sand / coral / olive)
+\definecolor{palTeal}{HTML}{46788E}
+\definecolor{palTealBg}{HTML}{EAF2F5}
+\definecolor{palSky}{HTML}{78B7C9}
+\definecolor{palSkyBg}{HTML}{EFF7FA}
+\definecolor{palSand}{HTML}{F6E093}
+\definecolor{palSandDark}{HTML}{8A6D1C}
+\definecolor{palSandBg}{HTML}{FDF8E4}
+\definecolor{palCoral}{HTML}{E58B7B}
+\definecolor{palCoralDark}{HTML}{B84A39}
+\definecolor{palCoralBg}{HTML}{FDF1EE}
+\definecolor{palOlive}{HTML}{97B319}
+\definecolor{palOliveDark}{HTML}{586B0C}
+\definecolor{palOliveBg}{HTML}{F4F7E6}
+\definecolor{inkDark}{HTML}{1F2933}
+\definecolor{inkMuted}{HTML}{52606D}
+\definecolor{lineGray}{HTML}{9AA5B1}
+\definecolor{bgNeutral}{HTML}{F4F6F8}
+
+% Reusable icon macros
+% Feature stack: #1=cx, #2=cy, #3=w, #4=h, #5=n, #6=fill, #7=draw
+\newcommand{\drawFeatureStack}[7]{%
+  \foreach \k in {1,...,#5} {%
+    \pgfmathsetmacro{\dx}{(\k - (#5+1)/2)*0.075}%
+    \pgfmathsetmacro{\dy}{-((\k - (#5+1)/2)*0.055)}%
+    \filldraw[fill=#6, draw=#7, line width=0.5pt, rounded corners=0.6pt]
+      ({#1 - #3/2 + \dx}, {#2 - #4/2 + \dy}) rectangle ({#1 + #3/2 + \dx}, {#2 + #4/2 + \dy});%
+  }%
+}
+
+% Segmented vector bar: #1=cx, #2=cy, #3=w, #4=h, #5=cells, #6=fill, #7=draw
+\newcommand{\drawVectorBar}[7]{%
+  \filldraw[fill=#6, draw=#7, line width=0.6pt, rounded corners=0.8pt]
+    ({#1 - #3/2}, {#2 - #4/2}) rectangle ({#1 + #3/2}, {#2 + #4/2});%
+  \pgfmathtruncatemacro{\nlines}{#5 - 1}%
+  \foreach \i in {1,...,\nlines} {%
+    \pgfmathsetmacro{\yy}{#2 - #4/2 + \i*(#4/#5)}%
+    \draw[white, line width=0.45pt] ({#1 - #3/2 + 0.015}, \yy) -- ({#1 + #3/2 - 0.015}, \yy);%
+  }%
+}
+
+% Mini padlock (frozen weights): #1=cx, #2=cy, #3=color
+\newcommand{\drawPadlock}[3]{%
+  \draw[#3, line width=0.6pt] ({#1 - 0.075}, {#2 + 0.02}) arc[start angle=180, end angle=0, radius=0.075];%
+  \filldraw[fill=#3!25, draw=#3, line width=0.55pt, rounded corners=0.6pt]
+    ({#1 - 0.115}, {#2 - 0.12}) rectangle ({#1 + 0.115}, {#2 + 0.025});%
+  \fill[#3] (#1, {#2 - 0.05}) circle (0.024);%
+}
+
+% Mini clock dial: #1=cx, #2=cy, #3=radius, #4=color
+\newcommand{\drawClock}[4]{%
+  \filldraw[fill=white, draw=#4, line width=0.7pt] (#1, #2) circle (#3);%
+  \foreach \ang in {0,90,180,270} {%
+    \draw[#4, line width=0.4pt] ({#1 + 0.72*#3*cos(\ang)}, {#2 + 0.72*#3*sin(\ang)})
+      -- ({#1 + 0.96*#3*cos(\ang)}, {#2 + 0.96*#3*sin(\ang)});%
+  }%
+  \draw[#4, line width=0.75pt, line cap=round] (#1, #2) -- ({#1}, {#2 + 0.62*#3});%
+  \draw[#4, line width=0.65pt, line cap=round] (#1, #2) -- ({#1 + 0.48*#3}, {#2 - 0.20*#3});%
+  \fill[#4] (#1, #2) circle (0.025);%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  arr/.style={-{Stealth[length=1.45mm,width=1.05mm]}, line width=0.75pt, draw=inkMuted},
+  lbl/.style={font=\fontsize{6.6}{7.6}\selectfont, text=inkDark},
+  sub/.style={font=\fontsize{5.8}{6.8}\selectfont, text=inkMuted},
+  hdr/.style={font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=inkDark},
+  pan/.style={font=\fontsize{9.2}{10.0}\selectfont\bfseries, text=inkDark},
+  badge/.style={rounded corners=2.0pt, inner xsep=3.0pt, inner ysep=1.5pt, font=\fontsize{5.8}{6.6}\selectfont\bfseries},
+]
+
+% Subtle bounding frame guide (invisible, locks exact 16.5 cm print width)
+\path (0.0, 0.0) rectangle (16.5, 6.25);
+
+% =========================================================================
+% PANEL a: Matched-Control Protocol (x = 0.0 .. 8.06)
+% =========================================================================
+\node[pan, anchor=west] at (0.00, 6.00) {a};
+\node[hdr, anchor=west] at (0.38, 6.00) {Matched-control evaluation protocol};
+
+% --- Chronological split ribbon (y = 5.08 .. 5.54) ---
+\filldraw[fill=bgNeutral, draw=lineGray, line width=0.55pt, rounded corners=1.2pt] (0.06, 5.08) rectangle (1.40, 5.54);
+\node[lbl, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (0.73, 5.31) {Train};
+
+\filldraw[fill=palSkyBg, draw=palTeal, line width=0.55pt, rounded corners=1.2pt] (1.47, 5.08) rectangle (3.06, 5.54);
+\node[lbl, text=palTeal, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (2.265, 5.31) {Cal.\ $\mathcal{D}_{\mathrm{fit}}$};
+
+\filldraw[fill=palSky!45, draw=palTeal, line width=0.65pt, rounded corners=1.2pt] (3.13, 5.08) rectangle (4.72, 5.54);
+\node[lbl, text=inkDark, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (3.925, 5.31) {Cal.\ $\mathcal{D}_{\mathrm{q}}$};
+
+\filldraw[fill=bgNeutral, draw=lineGray, line width=0.55pt, rounded corners=1.2pt] (4.79, 5.08) rectangle (5.82, 5.54);
+\node[lbl, font=\fontsize{6.3}{7.1}\selectfont] at (5.305, 5.31) {Val};
+
+\filldraw[fill=palSand!80, draw=palSandDark, line width=0.75pt, rounded corners=1.2pt] (5.89, 5.08) rectangle (8.02, 5.54);
+\node[lbl, text=inkDark, font=\fontsize{6.4}{7.1}\selectfont\bfseries] at (6.955, 5.31) {Held-out test};
+
+% Timeline flow chevrons
+\foreach \xx in {1.435, 3.095, 4.755, 5.855} {
+  \fill[inkMuted] (\xx-0.025, 5.36) -- (\xx+0.03, 5.31) -- (\xx-0.025, 5.26) -- cycle;
+}
+\node[sub] at (2.265, 4.89) {Fit params};
+\node[sub] at (3.925, 4.89) {Quantiles ($n$)};
+\node[sub, text=palSandDark] at (6.955, 4.89) {Shared $r_t$};
+
+% --- Column 1: Input trace + Frozen Forecaster (x = 0.06 .. 1.98) ---
+\filldraw[fill=white, draw=palSandDark, line width=0.8pt, rounded corners=2.5pt] (0.06, 1.15) rectangle (1.98, 4.30);
+
+% Mini waveform thumbnail (lookback x_t) — wave cleanly above label
+\filldraw[fill=bgNeutral, draw=lineGray!70, line width=0.45pt, rounded corners=1.2pt] (0.20, 3.28) rectangle (1.84, 4.12);
+\draw[palTeal, line width=0.8pt, smooth]
+  plot coordinates {(0.28,3.74) (0.44,3.96) (0.60,4.02) (0.76,3.76) (0.92,3.62) (1.08,3.84) (1.24,4.01) (1.40,3.80) (1.56,3.64) (1.74,3.82)};
+\node[sub, font=\fontsize{5.5}{6.1}\selectfont] at (1.02, 3.43) {Lookback $x_t$};
+
+% Forecaster icon + padlock (generous separation)
+\draw[arr] (1.02, 3.24) -- (1.02, 2.94);
+\filldraw[fill=palSandBg, draw=palSandDark, line width=0.65pt, rounded corners=2pt] (0.20, 2.08) rectangle (1.84, 2.90);
+\node[lbl, font=\fontsize{5.9}{6.7}\selectfont\bfseries, anchor=west] at (0.25, 2.61) {Forecaster};
+\node[sub, font=\fontsize{5.5}{6.3}\selectfont, anchor=west] at (0.25, 2.31) {$f_\theta$ (fixed)};
+\drawPadlock{1.65}{2.49}{palSandDark}
+
+% Residual formula output
+\draw[arr] (1.02, 2.05) -- (1.02, 1.76);
+\filldraw[fill=palSand!45, draw=palSandDark, line width=0.55pt, rounded corners=1.5pt] (0.20, 1.28) rectangle (1.84, 1.73);
+\node[lbl, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (1.02, 1.505) {$r_t = |y_t - \hat y_t|$};
+
+% Down arrow from Train into Forecaster
+\draw[arr, draw=lineGray] (0.73, 5.05) -- (0.73, 4.35);
+
+% --- Column 2: 3 Calibrator Branches (x = 2.40 .. 5.56, width 3.16 cm) ---
+% Branch 1: Flat CP (neutral, dotted)
+\filldraw[fill=bgNeutral, draw=inkMuted, dotted, line width=0.8pt, rounded corners=2.2pt] (2.40, 3.55) rectangle (5.56, 4.30);
+% Icon: flat constant band
+\draw[inkMuted, line width=0.9pt] (2.58, 4.04) -- (3.04, 4.04);
+\draw[inkMuted, line width=0.9pt] (2.58, 3.80) -- (3.04, 3.80);
+\fill[lineGray!45] (2.58, 3.80) rectangle (3.04, 4.04);
+\node[lbl, font=\fontsize{6.4}{7.2}\selectfont\bfseries, anchor=west] at (3.18, 4.03) {Flat CP};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (3.18, 3.76) {Constant width ($q_0$)};
+
+% Branch 2: 6 Adaptive CP families (Coral, densely dashed)
+\filldraw[fill=palCoralBg, draw=palCoralDark, densely dashed, line width=0.9pt, rounded corners=2.2pt] (2.40, 2.34) rectangle (5.56, 3.24);
+% Icon: clusters / localized weights
+\fill[palCoralDark] (2.64, 2.93) circle (0.058) (2.75, 2.84) circle (0.058) (2.68, 2.74) circle (0.058);
+\fill[palCoral] (2.94, 2.94) circle (0.058) (3.01, 2.80) circle (0.058) (2.89, 2.67) circle (0.058);
+\draw[palCoralDark, line width=0.45pt, densely dotted] (2.69, 2.84) circle (0.15);
+\draw[palCoralDark, line width=0.45pt, densely dotted] (2.95, 2.80) circle (0.15);
+\node[lbl, text=palCoralDark, font=\fontsize{6.4}{7.2}\selectfont\bfseries, anchor=west] at (3.18, 2.93) {6 Adaptive families};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (3.18, 2.62) {State $\cdot$ Emb.\ $\cdot$ Localized};
+
+% Branch 3: Matched Clocks & Remedies (Teal, solid)
+\filldraw[fill=palTealBg, draw=palTeal, line width=0.95pt, rounded corners=2.2pt] (2.40, 1.15) rectangle (5.56, 2.05);
+\drawClock{2.81}{1.60}{0.22}{palTeal}
+\node[lbl, text=palTeal, font=\fontsize{6.4}{7.2}\selectfont\bfseries, anchor=west] at (3.18, 1.74) {Matched Clocks};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (3.18, 1.43) {Coarse $\cdot$ Phase $\cdot$ Full};
+
+% Routing arrows from Shared r_t (Col 1) to Col 2
+\draw[arr] (2.02, 2.79) -- (2.36, 2.79);
+\draw[arr] (2.19, 2.79) |- (2.36, 3.92);
+\draw[arr] (2.19, 2.79) |- (2.36, 1.60);
+
+% Routing down from D_q to Calibrators
+\draw[arr, draw=palTeal] (3.925, 4.74) -- (3.925, 4.35);
+
+% --- Column 3: Paired CI & Outcomes card (x = 5.96 .. 8.04, width 2.08 cm) ---
+\filldraw[fill=white, draw=inkDark, line width=0.75pt, rounded corners=2.5pt] (5.96, 1.15) rectangle (8.04, 4.30);
+\node[lbl, font=\fontsize{6.5}{7.3}\selectfont\bfseries] at (7.00, 4.05) {Paired CI test};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont] at (7.00, 3.79) {Method $-$ Clock};
+
+% Mini forest-plot icon inside Outcomes card
+\draw[inkMuted, line width=0.55pt, dashed] (7.00, 1.54) -- (7.00, 3.40);
+\node[sub, font=\fontsize{5.4}{6.0}\selectfont] at (7.00, 3.53) {$0$};
+
+% Outcome A (Clock wins: Coral right of 0)
+\draw[palCoralDark, line width=1.1pt] (7.16, 3.04) -- (7.84, 3.04);
+\fill[palCoralDark] (7.50, 3.04) circle (0.062);
+\node[lbl, text=palCoralDark, font=\fontsize{5.3}{6.1}\selectfont\bfseries, anchor=east] at (6.94, 3.04) {A: Clock};
+
+% Outcome B (Beyond 24h: Olive left of 0, vertically centered square marker)
+\draw[palOliveDark, line width=1.1pt] (6.16, 2.38) -- (6.84, 2.38);
+\filldraw[fill=palOlive, draw=palOliveDark, line width=0.55pt] (6.445, 2.325) rectangle (6.555, 2.435);
+\node[lbl, text=palOliveDark, font=\fontsize{5.3}{6.1}\selectfont\bfseries, anchor=west] at (7.06, 2.38) {B: $>$24h};
+
+% Outcome C (Scale only: Sand straddling 0)
+\draw[palSandDark, line width=1.1pt] (6.48, 1.76) -- (7.44, 1.76);
+\filldraw[fill=palSand, draw=palSandDark, line width=0.55pt] (6.90, 1.76) circle (0.058);
+\node[sub, font=\fontsize{5.8}{6.6}\selectfont] at (7.00, 1.38) {C: Scale only};
+
+% Arrows from Col 2 to Col 3
+\draw[arr] (5.60, 3.92) -- (5.77, 3.92) |- (5.92, 2.79);
+\draw[arr] (5.60, 2.79) -- (5.92, 2.79);
+\draw[arr] (5.60, 1.60) -- (5.77, 1.60) |- (5.92, 2.79);
+
+% Arrow from Held-out test down into Paired CI card
+\draw[arr, draw=palSandDark] (6.955, 4.74) -- (6.955, 4.35);
+
+% Stage span brackets beneath Panel a (y = 0.65)
+\draw[{Stealth[length=1.2mm,width=0.9mm]}-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.55pt, draw=inkMuted]
+  (0.08, 0.65) -- (1.96, 0.65) node[midway, below=1.5pt, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=inkMuted] {Shared errors};
+\draw[{Stealth[length=1.2mm,width=0.9mm]}-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.55pt, draw=inkMuted]
+  (2.42, 0.65) -- (5.54, 0.65) node[midway, below=1.5pt, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=inkMuted] {Matched calibrators};
+\draw[{Stealth[length=1.2mm,width=0.9mm]}-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.55pt, draw=inkMuted]
+  (5.98, 0.65) -- (8.02, 0.65) node[midway, below=1.5pt, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=inkMuted] {Holm CIs};
+
+% =========================================================================
+% Vertical panel divider
+% =========================================================================
+\draw[lineGray!55, line width=0.6pt] (8.26, 0.25) -- (8.26, 6.12);
+
+% =========================================================================
+% PANEL b: Causal RevIN Collapse on Weather (x = 8.48 .. 16.45)
+% =========================================================================
+\node[pan, anchor=west] at (8.48, 6.00) {b};
+\node[hdr, anchor=west] at (8.88, 6.00) {Causal RevIN effect (Weather, \textit{H} = 336)};
+
+% --- Left Inputs (x = 8.50 .. 10.74, width 2.24 cm) ---
+% Input 1: Calendar phase P (Teal, solid)
+\filldraw[fill=palTealBg, draw=palTeal, line width=0.9pt, rounded corners=2.2pt] (8.50, 3.66) rectangle (10.74, 4.76);
+\drawClock{8.90}{4.21}{0.23}{palTeal}
+\node[lbl, text=palTeal, font=\fontsize{6.5}{7.3}\selectfont\bfseries, anchor=west] at (9.24, 4.38) {Phase $P$};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (9.24, 4.04) {Diurnal shape};
+
+% Input 2: Window scale (mu, sigma) (Olive, double border)
+\filldraw[fill=palOliveBg, draw=palOliveDark, double, double distance=0.8pt, line width=0.65pt, rounded corners=2.2pt]
+  (8.50, 1.38) rectangle (10.74, 2.48);
+% Mini volatility bar icon
+\foreach \bx/\bh in {8.66/0.20, 8.78/0.44, 8.90/0.15, 9.02/0.36} {
+  \filldraw[fill=palOlive!80, draw=palOliveDark, line width=0.4pt] (\bx, 1.66) rectangle ++(0.085, \bh);
+}
+\node[lbl, text=palOliveDark, font=\fontsize{6.4}{7.2}\selectfont\bfseries, anchor=west] at (9.24, 2.10) {Scale $(\mu,\sigma)$};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (9.24, 1.76) {Local volatility};
+
+% --- Middle: RevIN Encoder + Learned State (x = 11.40 .. 13.78, width 2.38 cm) ---
+% RevIN Encoder card with 3D stacked slabs
+\filldraw[fill=palSkyBg, draw=palTeal, line width=0.8pt, rounded corners=2.2pt] (11.40, 3.60) rectangle (13.78, 4.82);
+\drawFeatureStack{11.86}{4.21}{0.38}{0.48}{3}{palSky!75}{palTeal}
+\node[lbl, font=\fontsize{6.4}{7.2}\selectfont\bfseries, anchor=west] at (12.22, 4.40) {RevIN Enc.};
+\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (12.22, 4.03) {CISSN ($\tilde x_t$)};
+
+% Learned state s_L with segmented vector bar (Coral, densely dashed)
+\filldraw[fill=palCoralBg, draw=palCoralDark, densely dashed, line width=0.9pt, rounded corners=2.2pt]
+  (11.40, 1.64) rectangle (13.78, 2.86);
+\drawVectorBar{11.73}{2.25}{0.23}{0.78}{5}{palCoral!85}{palCoralDark}
+\node[lbl, text=palCoralDark, font=\fontsize{6.5}{7.3}\selectfont\bfseries, anchor=west] at (12.00, 2.48) {State $s_L$};
+\node[badge, fill=white, draw=palCoralDark, line width=0.5pt, text=palCoralDark, font=\fontsize{5.4}{6.2}\selectfont\bfseries, anchor=west] at (11.98, 2.00) {7.3$\times$ phase NMI};
+
+% --- Right: Test Residual R (x = 14.72 .. 16.44, width 1.72 cm) ---
+\filldraw[fill=palSandBg, draw=palSandDark, line width=0.9pt, rounded corners=2.5pt] (14.72, 2.30) rectangle (16.44, 4.26);
+% Mini error bar icon
+\draw[palSandDark, line width=0.7pt] (14.98, 3.58) -- (16.18, 3.58);
+\foreach \ex/\eh in {15.18/0.20, 15.58/0.38, 15.98/0.15} {
+  \draw[palSandDark, line width=0.85pt] (\ex, {3.58-\eh}) -- (\ex, {3.58+\eh});
+  \fill[palSandDark] (\ex, 3.58) circle (0.045);
+}
+\node[lbl, font=\fontsize{6.6}{7.4}\selectfont\bfseries] at (15.58, 2.98) {Residual $R$};
+\node[badge, fill=palSand!80, draw=palSandDark, line width=0.45pt, text=inkDark, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (15.58, 2.57) {Denorm $\times\,\sigma$};
+
+% --- Causal Arrows (all routed through open whitespace) ---
+% 1. Direct diurnal heteroscedasticity (top teal arc)
+\draw[arr, draw=palTeal, line width=0.95pt]
+  (9.62, 4.80) to[out=22, in=154] (15.58, 4.32);
+\node[badge, fill=white, text=palTeal, inner xsep=3.5pt, inner ysep=1.2pt] at (12.60, 5.44) {Direct diurnal cycle ($\Delta_{\mathrm{cal}}$)};
+
+% 2. Phase -> RevIN Encoder
+\draw[arr, draw=palTeal, line width=0.9pt] (10.78, 4.21) -- (11.36, 4.21);
+
+% 3. Scale -> RevIN Encoder (STRIPPED by RevIN: coral dashed + bold X cut)
+\draw[palCoralDark, densely dashed, line width=0.85pt] (10.78, 2.34) -- (11.10, 3.16);
+\draw[arr, draw=palCoralDark, densely dashed, line width=0.85pt] (11.16, 3.32) -- (11.36, 3.84);
+\node[fill=white, inner sep=0.6pt, font=\fontsize{8.2}{8.2}\selectfont\bfseries, text=palCoralDark] at (11.12, 3.22) {$\times$};
+\node[badge, fill=white, text=palCoralDark, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (10.50, 3.16) {Stripped};
+
+% 4. RevIN Encoder -> State s_L
+\draw[arr, draw=palTeal, line width=0.85pt] (12.59, 3.56) -- (12.59, 2.91);
+
+% 5. State s_L -> Residual R (dotted coral: flips vs. Coarse; badge in open 0.94 cm gap)
+\draw[arr, draw=palCoralDark, densely dotted, line width=0.95pt] (13.82, 2.32) -- (14.68, 2.86);
+\node[badge, fill=white, draw=palCoralDark!65, line width=0.45pt, text=palCoralDark, font=\fontsize{5.0}{5.8}\selectfont\bfseries, align=center, inner xsep=1.8pt, inner ysep=1.2pt] at (14.20, 3.24) {$-$3.7\%\\$\to$ +1.5\%};
+
+% 6. Bottom Olive bypass: Scale -> Residual (curve smoothly passes behind centered pill)
+\draw[arr, draw=palOliveDark, line width=0.95pt]
+  (10.78, 1.54) to[out=-20, in=-134] (15.32, 2.25);
+\node[badge, fill=palOliveBg, draw=palOliveDark, line width=0.55pt, text=palOliveDark, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (12.96, 1.07) {RevIN-KM bypass: 13.4$\times$ mean R-NMI};
+
+% Stage span brackets beneath Panel b (y = 0.65)
+\draw[{Stealth[length=1.2mm,width=0.9mm]}-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.55pt, draw=inkMuted]
+  (8.52, 0.65) -- (10.72, 0.65) node[midway, below=1.5pt, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=inkMuted] {Inputs};
+\draw[{Stealth[length=1.2mm,width=0.9mm]}-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.55pt, draw=inkMuted]
+  (11.42, 0.65) -- (13.76, 0.65) node[midway, below=1.5pt, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=inkMuted] {Normalized state};
+\draw[{Stealth[length=1.2mm,width=0.9mm]}-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.55pt, draw=inkMuted]
+  (14.74, 0.65) -- (16.42, 0.65) node[midway, below=1.5pt, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=inkMuted] {Test errors};
+
+\end{tikzpicture}
+\end{document}
+
