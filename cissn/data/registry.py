@@ -198,6 +198,44 @@ DATASET_REGISTRY: dict[str, dict[str, Any]] = {
         # solar_AL.txt has no header/date column; structural checks only.
         "integrity": None,
     },
+    "aus_elec": {
+        "root_path": "./data/",
+        "data_path": "aus_elec.csv",
+        "freq": "t",
+        "enc_in": 5,
+        "c_out": 5,
+        "target": "TAS",
+        "seasonal_period": 48,
+        "horizons": [96, 192, 336],
+        "integrity": {
+            "n_rows": 70128,
+            "date_start": "2011-03-01 00:00:00",
+            "date_end": "2015-02-28 23:30:00",
+            "sha256": "de72202b77103d7bf66dbbd5e435fc0422f42a35e237d0d2bee1d6a5a4ea2261",
+            "semantic_sha256": "32464fc9ff7e2717ec1f05078995c4b3251f97fd41c3adb706ec37a4d7bcd482",
+            "min_col_mean_abs": 100.0,
+            "min_lag1_autocorr": 0.90,
+        },
+    },
+    "beijing_air": {
+        "root_path": "./data/",
+        "data_path": "beijing_air.csv",
+        "freq": "h",
+        "enc_in": 10,
+        "c_out": 10,
+        "target": "PM2.5",
+        "seasonal_period": 24,
+        "horizons": [96, 192, 336],
+        "integrity": {
+            "n_rows": 35064,
+            "date_start": "2013-03-01 00:00:00",
+            "date_end": "2017-02-28 23:00:00",
+            "sha256": "6538d4815a53bfa89ce49ed3645610d0d9e72b32c65b95a599e00a70f1db47af",
+            "semantic_sha256": "2dadcced46a9d5811945d1a61db5a2156b48bec1208bed7f7c77c38ab9da3232",
+            "min_col_mean_abs": 10.0,
+            "min_lag1_autocorr": 0.85,
+        },
+    },
 }
 
 

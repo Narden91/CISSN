@@ -14,8 +14,8 @@ def markdown_table(headers, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results", type=Path, default=Path("results/paper_strengthening_v2"))
-    parser.add_argument("--output", type=Path, default=Path("docs/paper_strengthening_results.md"))
+    parser.add_argument("--results", type=Path, default=Path("results/paper_strengthening_followup"))
+    parser.add_argument("--output", type=Path, default=Path("results/paper_strengthening_followup/summary_report.md"))
     args = parser.parse_args()
     frame = pd.read_csv(args.results / "summary.csv")
     runs = pd.read_csv(args.results / "runs.csv")
@@ -75,7 +75,7 @@ published second-half calibration selection.
 {markdown_table(['Dataset', 'Horizon', 'Flat paired Winkler', 'Flat full Winkler', 'Phase Winkler', 'State Winkler', 'Phase coverage', 'State coverage'], rows)}
 
 Widths, coverage errors, MAE, MSE, all alpha values, and per-horizon scores are in
-`results/paper_strengthening/`. Width and Winkler use training-standardised channel units.
+`results/paper_strengthening_followup/`. Width and Winkler use training-standardised channel units.
 No test-based interval scaling or hyperparameter choice was made.
 
 ## Paired State-minus-baseline Winkler uncertainty

@@ -33,6 +33,7 @@ ALLOWED_DOCS = (
     "prespecification.md",
     "prespecification_solar.md",
     "prespecification_prospective_20261224.md",
+    "protocol_cohort2_aus_beijing.md",
     "architecture.md",
     "datasets.md",
     "flow.md",
@@ -465,6 +466,28 @@ def stage_supplementary_archive(
                 ext_count += 1
     counts["results_extension"] = ext_count
 
+    # 11. Remedy and Cohort 2 summary artifacts (top-level CSV/JSON/YAML under existing_remedies and cohort2)
+    rem_root = root / "results" / "remedy_and_cohort2"
+    rem_count = 0
+    if rem_root.is_dir():
+        for sub_name in ("existing_remedies", "cohort2"):
+            sub_src = rem_root / sub_name
+            if not sub_src.is_dir():
+                continue
+            for p in sorted(sub_src.iterdir()):
+                if not p.is_file():
+                    continue
+                suf = p.suffix.lower()
+                if suf not in {".csv", ".json", ".yaml", ".yml"}:
+                    continue
+                dst_file = stage / "results" / "remedy_and_cohort2" / sub_name / p.name
+                if suf == ".json":
+                    _write_sanitized_json(p, dst_file)
+                else:
+                    _write_sanitized_text(p, dst_file)
+                rem_count += 1
+    counts["results_remedies"] = rem_count
+
     return counts
 
 
@@ -774,6 +797,7 @@ def smoke_test_repro(
         [sys.executable, "manuscript/analysis/plot_origin_difference.py"],
         [sys.executable, "manuscript/analysis/build_main_assets.py"],
         [sys.executable, "manuscript/analysis/build_extension_assets.py"],
+        [sys.executable, "manuscript/analysis/build_remedy_assets.py"],
         [sys.executable, "manuscript/analysis/verify_manuscript_numbers.py", "--skip-pdf-freshness"],
     ]
     with tempfile.TemporaryDirectory(prefix="tmlr_repro_") as tmp:
@@ -808,7 +832,17 @@ def smoke_test_repro(
             "manuscript/generated/origin_numbers.tex",
             "manuscript/generated/main_assets_numbers.tex",
             "manuscript/generated/extension_numbers.tex",
+            "manuscript/generated/remedy_numbers.tex",
             "manuscript/tables/tab_datasets_all.tex",
+            "manuscript/tables/tab_remedy_datasets.tex",
+            "manuscript/tables/tab_remedy_existing.tex",
+            "manuscript/tables/tab_remedy_cohort2_verdicts.tex",
+            "manuscript/tables/tab_remedy_cohort2_full.tex",
+            "manuscript/tables/tab_remedy_h2b_pairs.tex",
+            "manuscript/tables/tab_remedy_per_seed_signs.tex",
+            "manuscript/tables/tab_remedy_tracker_check.tex",
+            "manuscript/tables/tab_remedy_aci_sensitivity.tex",
+            "manuscript/tables/tab_remedy_date_shift.tex",
             "manuscript/tables/tab_multiparadigm_main.tex",
             "manuscript/tables/tab_mechanistic_revin.tex",
             "manuscript/tables/tab_prospective_verdicts.tex",
@@ -830,11 +864,12 @@ def smoke_test_repro(
             "manuscript/suppl_figure/forest_winkler.pdf",
             "manuscript/suppl_figure/coverage_width_trade.pdf",
             "manuscript/suppl_figure/origin_difference.pdf",
+            "manuscript/suppl_figure/fig_cohort2_summary.pdf",
         )
         missing = [rel for rel in expected_outputs if not (tmp_root / rel).is_file()]
         if missing:
             raise RuntimeError(f"Offline regeneration missing expected outputs: {missing}")
-    print("[smoke-test] PASS: all 10 regeneration and verification scripts succeeded offline inside extracted ZIP.")
+    print("[smoke-test] PASS: all 11 regeneration and verification scripts succeeded offline inside extracted ZIP.")
 
 
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
@@ -867,7 +902,7 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--strengthening-results",
         type=Path,
-        default=Path("results/paper_strengthening_v3"),
+        default=Path("results/paper_strengthening_followup"),
         help="Exposed follow-up results directory (relative to root or absolute).",
     )
     parser.add_argument(

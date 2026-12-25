@@ -25,6 +25,8 @@ _DATA_REGISTRY: dict = {
     'traffic':       (Dataset_Custom,     'h'),
     'ILI':           (Dataset_Custom,     'w'),
     'solar':         (Dataset_Solar,      't'),
+    'aus_elec':      (Dataset_Custom,     't'),
+    'beijing_air':   (Dataset_Custom,     'h'),
 }
 
 

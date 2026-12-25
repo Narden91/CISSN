@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Adaptive conformal inference (ACI) against flat CP on the same CISSN forecasts.
 
-RUNBOOK Step 7, P2. For each finished CISSN run (legacy architecture, RevIN, confirmation
+For each finished CISSN run (legacy architecture, RevIN, confirmation
 role) this script:
 
 1. reloads the checkpoint and reruns calibration through `_calibrate_conformal`, which

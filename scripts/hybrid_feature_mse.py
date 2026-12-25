@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Per-feature validation MSE of a hybrid run against its own frozen DLinear base.
 
-Closes RUNBOOK Step 5 criterion 4: no feature's mean MSE may degrade by more
+Checks the per-feature degradation guard: no feature's mean MSE may degrade by more
 than 5%. `run_selection.py` saves only the pooled validation MSE, so this loads
 each saved checkpoint and scores the validation split again. It does not train,
 and it never builds the test loader (`HybridSelectionExperiment` raises on it).

@@ -20,8 +20,8 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from cissn.baselines.flat_conformal import FlatConformal
-from cissn.conformal.aci import adaptive_conformal_quantiles
-from cissn.conformal.phase import PhaseConformal
+from cissn.conformal.aci import adaptive_conformal_quantiles, quantile_space_aci_quantiles
+from cissn.conformal.phase import PhaseConformal, WeekdayPhaseConformal
 from cissn.conformal.state_conditional import (
     StateConditionalConformal,
     StateScaledConformal,
@@ -1799,6 +1799,467 @@ class CalSelectConformal:
         return self.final_calibrator_.half_widths(p_test)
 
 
+class CalSelectPlusConformal:
+    """Drift-safe calibration-only selector over granularity and pooling mode.
+
+    Splits ``D_fit`` chronologically into ``D_fit,1`` (older) and ``D_fit,2``
+    (recent), then scores every ``(granularity, pooling_mode)`` pair on strictly
+    future ``D_q`` using mean Winkler loss:
+      - ``pooling_mode="full"`` fits on ``D_fit,1 U D_fit,2`` and, if selected,
+        deploys calibrated on ``D_fit U D_q``.
+      - ``pooling_mode="recent"`` fits on ``D_fit,2`` only and, if selected,
+        deploys calibrated on ``D_q`` only (preventing over-pooling under drift).
+
+    Granularities are ordered simplest-first for deterministic strict-``<``
+    tie-breaking: ``flat < phase_coarse < phase < phase_wkday`` (when real
+    calendar weekday phases are supplied), with ``full < recent`` within each
+    granularity. Zero test data enters selection or calibration.
+    """
+
+    GRANULARITIES: tuple[str, ...] = ("flat", "phase_coarse", "phase", "phase_wkday")
+    POOLING_MODES: tuple[str, ...] = ("full", "recent")
+
+    def __init__(self, alpha: float = 0.1, period: int = 24, coarse_groups: int = 5):
+        self.alpha = _validate_alpha(alpha)
+        if period < 1 or coarse_groups < 1:
+            raise ValueError("period and coarse_groups must be positive.")
+        self.period = int(period)
+        self.coarse_groups = int(coarse_groups)
+        self.phase_map_ = np.arange(self.period, dtype=np.int64) * self.coarse_groups // self.period
+
+        self.selected_granularity_: Optional[str] = None
+        self.selected_pooling_: Optional[str] = None
+        self.selected_method_: Optional[str] = None
+        self.validation_scores_: dict[str, float] = {}
+        self.final_calibrator_: Optional[Union[FlatConformal, PhaseConformal, WeekdayPhaseConformal]] = None
+        self._has_wkday: bool = False
+
+    def _fit_partition(
+        self,
+        granularity: str,
+        residuals: np.ndarray,
+        phases: np.ndarray,
+        wkday_phases: Optional[np.ndarray],
+        *,
+        global_quantile: Optional[np.ndarray] = None,
+    ) -> Union[FlatConformal, PhaseConformal, WeekdayPhaseConformal]:
+        if granularity == "flat":
+            cal = FlatConformal(self.alpha)
+            cal.fit(residuals)
+            return cal
+        if granularity == "phase_coarse":
+            return PhaseConformal(self.alpha, self.coarse_groups).fit(
+                residuals, self.phase_map_[phases], global_quantile=global_quantile, _skip_score_validation=True
+            )
+        if granularity == "phase":
+            return PhaseConformal(self.alpha, self.period).fit(
+                residuals, phases, global_quantile=global_quantile, _skip_score_validation=True
+            )
+        if granularity == "phase_wkday":
+            assert wkday_phases is not None
+            return WeekdayPhaseConformal(self.alpha, self.period).fit(
+                residuals, wkday_phases, global_quantile=global_quantile, _skip_score_validation=True
+            )
+        raise ValueError(f"Unknown granularity {granularity!r}.")
+
+    def _predict_partition(
+        self,
+        granularity: str,
+        calibrator: Union[FlatConformal, PhaseConformal, WeekdayPhaseConformal],
+        phases: np.ndarray,
+        wkday_phases: Optional[np.ndarray],
+    ) -> np.ndarray:
+        if granularity == "flat":
+            assert isinstance(calibrator, FlatConformal)
+            q = np.asarray(calibrator.quantile_)
+            return np.broadcast_to(q, (len(phases), *q.shape)).copy()
+        if granularity == "phase_coarse":
+            assert isinstance(calibrator, PhaseConformal)
+            return calibrator.half_widths(self.phase_map_[phases])
+        if granularity == "phase":
+            assert isinstance(calibrator, PhaseConformal)
+            return calibrator.half_widths(phases)
+        if granularity == "phase_wkday":
+            assert isinstance(calibrator, WeekdayPhaseConformal) and wkday_phases is not None
+            return calibrator.half_widths(wkday_phases)
+        raise ValueError(f"Unknown granularity {granularity!r}.")
+
+    def fit(
+        self,
+        full_residuals: np.ndarray,
+        full_phases: np.ndarray,
+        *,
+        full_wkday_phases: Optional[np.ndarray] = None,
+        conditioning_indices: Optional[np.ndarray] = None,
+        paired_indices: Optional[np.ndarray] = None,
+    ) -> "CalSelectPlusConformal":
+        r_full = _validate_scores(full_residuals, "full_residuals")
+        p_full = np.asarray(full_phases)
+        if p_full.shape != (r_full.shape[0],) or not np.issubdtype(p_full.dtype, np.integer):
+            raise ValueError("Provide one integer phase per calibration origin.")
+        if np.any((p_full < 0) | (p_full >= self.period)):
+            raise ValueError(f"Phases must lie in [0, {self.period - 1}].")
+
+        wk_full: Optional[np.ndarray] = None
+        if full_wkday_phases is not None:
+            wk_full = np.asarray(full_wkday_phases)
+            if wk_full.shape != (r_full.shape[0],) or not np.issubdtype(wk_full.dtype, np.integer):
+                raise ValueError("Provide one integer weekday phase per calibration origin.")
+            if np.any((wk_full < 0) | (wk_full >= 2 * self.period)):
+                raise ValueError(f"Weekday phases must lie in [0, {2 * self.period - 1}].")
+        self._has_wkday = wk_full is not None
+
+        if conditioning_indices is None or paired_indices is None:
+            fit_idx, val_idx = _split_chronological_halves(r_full.shape[0])
+        else:
+            fit_idx = np.asarray(conditioning_indices, dtype=np.int64)
+            val_idx = np.asarray(paired_indices, dtype=np.int64)
+
+        if len(fit_idx) < 2 or len(val_idx) < 1:
+            raise ValueError("Need at least 2 conditioning origins and 1 validation origin for CalSelect+.")
+        mid_fit = len(fit_idx) // 2
+        fit_recent_idx = fit_idx[mid_fit:]
+
+        r_val = r_full[val_idx]
+        p_val = p_full[val_idx]
+        wk_val = wk_full[val_idx] if wk_full is not None else None
+
+        granularities = self.GRANULARITIES if wk_full is not None else self.GRANULARITIES[:-1]
+        candidates = [(g, m) for g in granularities for m in self.POOLING_MODES]
+
+        # Precompute flat quantiles for full (D_fit) and recent (D_fit,2) proxy sets.
+        flat_full_proxy = FlatConformal(self.alpha)
+        flat_full_proxy.fit(r_full[fit_idx])
+        flat_recent_proxy = FlatConformal(self.alpha)
+        flat_recent_proxy.fit(r_full[fit_recent_idx])
+        proxy_globals = {
+            "full": flat_full_proxy.quantile_,
+            "recent": flat_recent_proxy.quantile_,
+        }
+        proxy_indices = {"full": fit_idx, "recent": fit_recent_idx}
+
+        self.validation_scores_ = {}
+        best_pair = candidates[0]
+        best_loss = math.inf
+        for gran, mode in candidates:
+            name = f"{gran}_{mode}"
+            idx = proxy_indices[mode]
+            if gran == "flat":
+                hw_val = proxy_globals[mode]
+            else:
+                cal_proxy = self._fit_partition(
+                    gran,
+                    r_full[idx],
+                    p_full[idx],
+                    wk_full[idx] if wk_full is not None else None,
+                    global_quantile=proxy_globals[mode],
+                )
+                hw_val = self._predict_partition(gran, cal_proxy, p_val, wk_val)
+                del cal_proxy
+            loss = float(_mean_winkler_from_residuals(r_val, hw_val, self.alpha))
+            self.validation_scores_[name] = loss
+            # Strict `<` enforces tie-break order: flat_full < flat_recent < coarse_full < ...
+            if loss < best_loss:
+                best_loss = loss
+                best_pair = (gran, mode)
+
+        best_gran, best_mode = best_pair
+        self.selected_granularity_ = best_gran
+        self.selected_pooling_ = best_mode
+        self.selected_method_ = f"{best_gran}_{best_mode}"
+
+        if best_mode == "full":
+            dep_r = r_full
+            dep_p = p_full
+            dep_wk = wk_full
+        else:
+            dep_r = r_full[val_idx]
+            dep_p = p_full[val_idx]
+            dep_wk = wk_full[val_idx] if wk_full is not None else None
+
+        self.final_calibrator_ = self._fit_partition(best_gran, dep_r, dep_p, dep_wk)
+        return self
+
+    def half_widths(
+        self,
+        test_phases: np.ndarray,
+        *,
+        test_wkday_phases: Optional[np.ndarray] = None,
+    ) -> np.ndarray:
+        if self.final_calibrator_ is None or self.selected_granularity_ is None:
+            raise RuntimeError("Call fit() before predicting half_widths.")
+        p_test = np.asarray(test_phases)
+        if self.selected_granularity_ == "phase_wkday" and test_wkday_phases is None:
+            raise ValueError("test_wkday_phases is required because CalSelect+ selected phase_wkday.")
+        wk_test = np.asarray(test_wkday_phases) if test_wkday_phases is not None else None
+        return self._predict_partition(self.selected_granularity_, self.final_calibrator_, p_test, wk_test)
+
+
+class PhaseQACIConformal:
+    """Heavy-tail-safe unclipped quantile-space Phase-ACI+ (`phase_qaci`).
+
+    1. **Robust scale fitting strictly on ``D_fit`` (zero ``D_q`` leakage):**
+       When ``granularity="auto"``, selects the normalization granularity among
+       ``{flat, phase_coarse, phase, phase_wkday}`` chronologically inside
+       ``D_fit`` (``D_fit,1 -> D_fit,2``) using mean Winkler loss with strict
+       ``<`` tie-breaking toward simpler partitions. Refits shrunk floored
+       geometric-mean scales ``s_hat_b = max(exp(l_hat_b), scale_floor)`` on all
+       of ``D_fit`` (hierarchical shrinkage ``(wknd, p) -> l_hat_p -> l_bar_glob``
+       for ``phase_wkday``).
+    2. **Split calibration on ``D_q``:**
+       Computes normalized quantile ``q0 = Q_alpha({r_i / s_hat_{b(i)} : i in D_q})``.
+    3. **Unclipped quantile-space delayed-feedback update:**
+       Tracks unconstrained ``q_trk in R`` with scale-invariant step
+       ``gamma = eta_q * max(q0, gamma_floor)`` and strict tracker error
+       ``1{r_tilde_i > q_trk_i}`` after lag ``H``, outputting
+       ``s_hat_{b(t_j)} * max(0.0, q_trk_j)``. Equals static geometric-scaled
+       split CP bit-for-bit when ``eta_q == 0``.
+    """
+
+    VALID_GRANULARITIES: tuple[str, ...] = ("flat", "phase_coarse", "phase", "phase_wkday")
+
+    def __init__(
+        self,
+        alpha: float = 0.1,
+        period: int = 24,
+        coarse_groups: int = 5,
+        *,
+        granularity: str = "auto",
+        eta_q: float = 0.30,
+        normalize_by_delay: bool = True,
+        scale_shrinkage: float = 2.0,
+        scale_floor: float = 2e-3,
+        gamma_floor: float = 1e-3,
+    ):
+        self.alpha = _validate_alpha(alpha)
+        if period < 1 or coarse_groups < 1:
+            raise ValueError("period and coarse_groups must be positive.")
+        if granularity != "auto" and granularity not in self.VALID_GRANULARITIES:
+            raise ValueError(f"Unknown granularity {granularity!r}.")
+        if eta_q < 0.0 or scale_shrinkage < 0.0 or scale_floor <= 1e-3 or gamma_floor <= 0.0:
+            raise ValueError("Require eta_q >= 0, scale_shrinkage >= 0, scale_floor > 1e-3, gamma_floor > 0.")
+
+        self.period = int(period)
+        self.coarse_groups = int(coarse_groups)
+        self.granularity = granularity
+        self.eta_q = float(eta_q)
+        self.normalize_by_delay = bool(normalize_by_delay)
+        self.scale_shrinkage = float(scale_shrinkage)
+        self.scale_floor = float(scale_floor)
+        self.gamma_floor = float(gamma_floor)
+        self.phase_map_ = np.arange(self.period, dtype=np.int64) * self.coarse_groups // self.period
+
+        self.selected_granularity_: Optional[str] = None
+        self.granularity_val_scores_: dict[str, float] = {}
+        self.scales_: Optional[np.ndarray] = None
+        self.norm_quantile_: Optional[np.ndarray] = None
+        self.last_diagnostics_: Optional[dict[str, Any]] = None
+
+    def _bin_ids(
+        self,
+        granularity: str,
+        phases: np.ndarray,
+        wkday_phases: Optional[np.ndarray],
+    ) -> tuple[np.ndarray, int]:
+        p = np.asarray(phases)
+        if granularity == "flat":
+            return np.zeros(len(p), dtype=np.int64), 1
+        if granularity == "phase_coarse":
+            return self.phase_map_[p], self.coarse_groups
+        if granularity == "phase":
+            return p.astype(np.int64, copy=False), self.period
+        if granularity == "phase_wkday":
+            if wkday_phases is None:
+                raise ValueError("wkday_phases required for granularity='phase_wkday'.")
+            wk = np.asarray(wkday_phases, dtype=np.int64)
+            return wk, 2 * self.period
+        raise ValueError(f"Unknown granularity {granularity!r}.")
+
+    @staticmethod
+    def _compute_log_residuals(residuals: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Compute floored log residuals once in native float precision, plus float64 global mean."""
+        r = np.asarray(residuals)
+        pos = r[r > 0.0]
+        log_floor = float(np.quantile(pos, 0.01)) if pos.size > 0 else 1e-8
+        del pos
+        floor_val = np.asarray(log_floor, dtype=r.dtype if np.issubdtype(r.dtype, np.floating) else np.float64)
+        log_r = np.log(np.maximum(r, floor_val))
+        l_glob = log_r.mean(axis=0, dtype=np.float64)
+        return log_r, l_glob
+
+    @staticmethod
+    def _grouped_log_means(log_r: np.ndarray, bins: np.ndarray, n_bins: int) -> tuple[np.ndarray, np.ndarray]:
+        """Single-pass bin counts and float64 mean log-residuals (avoids n_bins full-array scans)."""
+        counts = np.bincount(bins, minlength=n_bins)
+        order = np.argsort(bins, kind="stable")
+        splits = np.cumsum(counts[:-1])
+        groups = np.split(order, splits) if n_bins > 1 else [order]
+        means = np.zeros((n_bins, *log_r.shape[1:]), dtype=np.float64)
+        for b, idx in enumerate(groups):
+            if idx.size > 0:
+                means[b] = log_r[idx].mean(axis=0, dtype=np.float64)
+        return counts, means
+
+    def _fit_geom_scales(
+        self,
+        residuals: np.ndarray,
+        granularity: str,
+        phases: np.ndarray,
+        wkday_phases: Optional[np.ndarray],
+        *,
+        precomputed_log: Optional[tuple[np.ndarray, np.ndarray]] = None,
+    ) -> np.ndarray:
+        """Fit shrunk floored geometric-mean scales strictly on a calibration subset."""
+        if precomputed_log is None:
+            log_r, l_glob = self._compute_log_residuals(residuals)
+        else:
+            log_r, l_glob = precomputed_log
+        lam = self.scale_shrinkage
+
+        if granularity == "flat":
+            return np.maximum(np.exp(l_glob), self.scale_floor)[None, ...]
+
+        if granularity == "phase_wkday":
+            assert wkday_phases is not None
+            wk = np.asarray(wkday_phases, dtype=np.int64)
+            slots = wk % self.period
+            # First fit parent diurnal shrunk log-scales (single pass).
+            p_counts, p_means = self._grouped_log_means(log_r, slots, self.period)
+            p_w = p_counts.astype(np.float64).reshape((self.period,) + (1,) * l_glob.ndim)
+            l_diurnal = np.where(
+                p_w > 0.0, (p_w * p_means + lam * l_glob[None, ...]) / (p_w + lam), l_glob[None, ...]
+            )
+            # Then shrink each (wknd, slot) bin toward its parent diurnal log-scale (single pass).
+            b_counts, b_means = self._grouped_log_means(log_r, wk, 2 * self.period)
+            parent = np.concatenate([l_diurnal, l_diurnal], axis=0)
+            b_w = b_counts.astype(np.float64).reshape((2 * self.period,) + (1,) * l_glob.ndim)
+            l_bins = np.where(b_w > 0.0, (b_w * b_means + lam * parent) / (b_w + lam), parent)
+            return np.maximum(np.exp(l_bins), self.scale_floor)
+
+        bins, n_bins = self._bin_ids(granularity, phases, wkday_phases)
+        b_counts, b_means = self._grouped_log_means(log_r, bins, n_bins)
+        b_w = b_counts.astype(np.float64).reshape((n_bins,) + (1,) * l_glob.ndim)
+        l_bins = np.where(b_w > 0.0, (b_w * b_means + lam * l_glob[None, ...]) / (b_w + lam), l_glob[None, ...])
+        return np.maximum(np.exp(l_bins), self.scale_floor)
+
+    def fit_scale(
+        self,
+        fit_residuals: np.ndarray,
+        fit_phases: np.ndarray,
+        *,
+        fit_wkday_phases: Optional[np.ndarray] = None,
+    ) -> "PhaseQACIConformal":
+        """Select (if auto) and fit shrunk geometric-mean scales strictly on D_fit."""
+        r_fit = _validate_scores(fit_residuals, "fit_residuals")
+        p_fit = np.asarray(fit_phases)
+        if p_fit.shape != (r_fit.shape[0],) or not np.issubdtype(p_fit.dtype, np.integer):
+            raise ValueError("Provide one integer phase per fit origin.")
+        if np.any((p_fit < 0) | (p_fit >= self.period)):
+            raise ValueError(f"Phases must lie in [0, {self.period - 1}].")
+
+        wk_fit: Optional[np.ndarray] = None
+        if fit_wkday_phases is not None:
+            wk_fit = np.asarray(fit_wkday_phases)
+            if wk_fit.shape != (r_fit.shape[0],) or not np.issubdtype(wk_fit.dtype, np.integer):
+                raise ValueError("Provide one integer weekday phase per fit origin.")
+            if np.any((wk_fit < 0) | (wk_fit >= 2 * self.period)):
+                raise ValueError(f"Weekday phases must lie in [0, {2 * self.period - 1}].")
+
+        self.granularity_val_scores_ = {}
+        if self.granularity == "auto":
+            f1_idx, f2_idx = _split_chronological_halves(r_fit.shape[0])
+            r_f1, r_f2 = r_fit[f1_idx], r_fit[f2_idx]
+            p_f1, p_f2 = p_fit[f1_idx], p_fit[f2_idx]
+            wk_f1 = wk_fit[f1_idx] if wk_fit is not None else None
+            wk_f2 = wk_fit[f2_idx] if wk_fit is not None else None
+
+            # Compute D_fit,1 floored log-residuals ONCE across all candidate granularities.
+            pre_f1 = self._compute_log_residuals(r_f1)
+            cands = self.VALID_GRANULARITIES if wk_fit is not None else self.VALID_GRANULARITIES[:-1]
+            best_g = cands[0]
+            best_loss = math.inf
+            for g in cands:
+                sc = self._fit_geom_scales(r_f1, g, p_f1, wk_f1, precomputed_log=pre_f1)
+                b1, _ = self._bin_ids(g, p_f1, wk_f1)
+                b2, _ = self._bin_ids(g, p_f2, wk_f2)
+                norm1 = r_f1 / sc.astype(r_f1.dtype, copy=False)[b1]
+                idx = _split_rank_index(norm1.shape[0], self.alpha)
+                norm1.partition(idx, axis=0)
+                q1 = norm1[idx]
+                loss = float(_mean_winkler_from_residuals(r_f2, sc[b2] * q1, self.alpha))
+                self.granularity_val_scores_[g] = loss
+                if loss < best_loss:
+                    best_loss = loss
+                    best_g = g
+            del pre_f1
+            chosen = best_g
+        else:
+            chosen = self.granularity
+
+        self.selected_granularity_ = chosen
+        self.scales_ = self._fit_geom_scales(r_fit, chosen, p_fit, wk_fit)
+        return self
+
+    def calibrate(
+        self,
+        cal_residuals: np.ndarray,
+        cal_phases: np.ndarray,
+        *,
+        cal_wkday_phases: Optional[np.ndarray] = None,
+        alpha: Optional[float] = None,
+    ) -> "PhaseQACIConformal":
+        """Calibrate initial normalized quantile q0 strictly on D_q."""
+        if self.scales_ is None or self.selected_granularity_ is None:
+            raise RuntimeError("Call fit_scale() on D_fit before calibrate() on D_q.")
+        use_alpha = self.alpha if alpha is None else _validate_alpha(alpha)
+        self.alpha = use_alpha
+        r_cal = _validate_scores(cal_residuals, "cal_residuals")
+        b_cal, _ = self._bin_ids(self.selected_granularity_, cal_phases, cal_wkday_phases)
+        denom = self.scales_.astype(r_cal.dtype, copy=False)[b_cal]
+        normalized = r_cal / denom
+        idx = _split_rank_index(normalized.shape[0], use_alpha)
+        normalized.partition(idx, axis=0)
+        self.norm_quantile_ = np.array(normalized[idx], dtype=np.float64, copy=True)
+        return self
+
+    def half_widths(
+        self,
+        test_phases: np.ndarray,
+        *,
+        test_wkday_phases: Optional[np.ndarray] = None,
+        test_errors: np.ndarray,
+        test_origins: np.ndarray,
+        horizon: int,
+        eta_q: Optional[float] = None,
+        normalize_by_delay: Optional[bool] = None,
+    ) -> np.ndarray:
+        """Compute unclipped quantile-space Phase-ACI+ half-widths on test stream."""
+        if self.scales_ is None or self.norm_quantile_ is None or self.selected_granularity_ is None:
+            raise RuntimeError("Call fit_scale() and calibrate() before half_widths().")
+        e_test = _validate_scores(test_errors, "test_errors")
+        b_test, _ = self._bin_ids(self.selected_granularity_, test_phases, test_wkday_phases)
+        if e_test.shape[0] != len(b_test):
+            raise ValueError("test_errors and test_phases must share sample count.")
+        scale_test = self.scales_[b_test]
+        norm_test_errors = e_test / scale_test
+        use_eta = self.eta_q if eta_q is None else float(eta_q)
+        use_norm = self.normalize_by_delay if normalize_by_delay is None else bool(normalize_by_delay)
+        norm_hw, diag = quantile_space_aci_quantiles(
+            self.norm_quantile_,
+            norm_test_errors,
+            np.asarray(test_origins, dtype=np.int64),
+            int(horizon),
+            self.alpha,
+            use_eta,
+            gamma_floor=self.gamma_floor,
+            normalize_by_delay=use_norm,
+            return_diagnostics=True,
+        )
+        diag["selected_granularity"] = self.selected_granularity_
+        self.last_diagnostics_ = diag
+        return scale_test * norm_hw
+
+
 __all__ = [
     "DEFAULT_BETA_GRID",
     "weighted_conformal_quantile",
@@ -1817,4 +2278,6 @@ __all__ = [
     "FullCalendarConformal",
     "PhaseNormalizedConformal",
     "CalSelectConformal",
+    "CalSelectPlusConformal",
+    "PhaseQACIConformal",
 ]

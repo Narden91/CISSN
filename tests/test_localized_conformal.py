@@ -9,8 +9,10 @@ import torch
 
 from cissn.baselines.flat_conformal import FlatConformal
 from cissn.baselines.patchtst import PatchTST
+from cissn.conformal.aci import quantile_space_aci_quantiles
 from cissn.conformal.localized import (
     CalSelectConformal,
+    CalSelectPlusConformal,
     EchoStateReservoir,
     EmbeddingKMeansConformal,
     EmbeddingLocalizedConformal,
@@ -18,6 +20,7 @@ from cissn.conformal.localized import (
     HopCPTLocalizedConformal,
     PatchTSTEmbeddingExtractor,
     PhaseNormalizedConformal,
+    PhaseQACIConformal,
     PhaseScaledConformal,
     ReservoirLocalizedConformal,
     RevINStatsConformal,
@@ -27,7 +30,15 @@ from cissn.conformal.localized import (
     weighted_conformal_quantile,
     weighted_conformal_quantiles_multi_alpha,
 )
-from cissn.conformal.phase import PhaseConformal
+from cissn.conformal.phase import (
+    PhaseConformal,
+    WeekdayPhaseConformal,
+    WeeklyPhaseConformal,
+    has_real_calendar_timestamps,
+    phase_from_timestamps,
+    weekday_phase_from_timestamps,
+    weekly_phase_from_timestamps,
+)
 from cissn.models.revin import RevIN
 
 
@@ -389,3 +400,176 @@ def test_calselect_zero_test_peeking_and_selection_behavior():
     ref_flat = FlatConformal(0.1)
     ref_flat.fit(r_const)
     np.testing.assert_allclose(cs_tie.half_widths(p_test), np.broadcast_to(ref_flat.quantile_, (n_test, 3, 2)))
+
+
+def test_multiperiod_weekday_weekly_calendar_hierarchy_and_solar_guard():
+    import pandas as pd
+
+    # Period=48 (30-min cadence) and calendar guards (Solar synthetic dates & period 7/52 -> False).
+    assert has_real_calendar_timestamps("aus_elec", 48) is True
+    assert has_real_calendar_timestamps("traffic", 24) is True
+    assert has_real_calendar_timestamps("solar", 144) is False
+    assert has_real_calendar_timestamps("exchange_rate", 7) is False
+
+    ts_30m = pd.date_range("2024-01-01 00:00:00", periods=48 * 49, freq="30min")  # 7 full weeks (Mon start)
+    slots = phase_from_timestamps(ts_30m, 48)
+    wkday = weekday_phase_from_timestamps(ts_30m, 48)
+    weekly = weekly_phase_from_timestamps(ts_30m, 48)
+    assert slots.min() == 0 and slots.max() == 47
+    assert wkday.min() == 0 and wkday.max() == 95
+    assert weekly.min() == 0 and weekly.max() == 335
+    # Saturday 00:00 (day index 5) maps to weekend offset + slot 0 = 48.
+    assert int(wkday[5 * 48]) == 48 and int(wkday[0]) == 0
+
+    with pytest.raises(ValueError, match="sub-daily"):
+        weekday_phase_from_timestamps(ts_30m, 7)
+
+    # Full-support 2T parity: WeekdayPhaseConformal == flat 2T PhaseConformal when all bins >= m.
+    rng = np.random.default_rng(101)
+    ts_hr = pd.date_range("2024-01-01 00:00:00", periods=24 * 70, freq="h")  # 10 weeks -> 20 weekend days/slot
+    wk_hr = weekday_phase_from_timestamps(ts_hr, 24)
+    scale = np.where(wk_hr >= 24, 0.5, 4.0)
+    res = scale[:, None, None] * rng.exponential(1.0, size=(len(ts_hr), 2, 2))
+    cal_wk = WeekdayPhaseConformal(alpha=0.1, period=24).fit(res, wk_hr)
+    ref_2t = PhaseConformal(alpha=0.1, period=48).fit(res, wk_hr)
+    assert cal_wk.all_bins_supported_ is True
+    np.testing.assert_allclose(cal_wk.half_widths(wk_hr[:72]), ref_2t.half_widths(wk_hr[:72]), rtol=0.0, atol=0.0)
+
+    # Hierarchical fallback boundary: only 4 weekend days (< m=10) -> weekend bins fall back to diurnal phase, not flat!
+    ts_short = ts_hr[: 24 * 14]  # 2 weeks -> 10 weekdays, 4 weekend days
+    wk_short = weekday_phase_from_timestamps(ts_short, 24)
+    p_short = phase_from_timestamps(ts_short, 24)
+    res_short = (1.0 + p_short.astype(np.float64))[:, None, None] * rng.exponential(1.0, size=(len(ts_short), 2, 2))
+    cal_fb = WeekdayPhaseConformal(alpha=0.1, period=24).fit(res_short, wk_short)
+    ref_diurnal = PhaseConformal(alpha=0.1, period=24).fit(res_short, p_short)
+    assert cal_fb.all_bins_supported_ is False
+    # Weekend indices (day 5, hours 0..23) must match diurnal phase quantiles exactly.
+    wknd_slice = wk_short[5 * 24 : 6 * 24]
+    np.testing.assert_allclose(
+        cal_fb.half_widths(wknd_slice), ref_diurnal.half_widths(p_short[5 * 24 : 6 * 24]), rtol=0.0, atol=0.0
+    )
+
+    # WeeklyPhaseConformal with sparse 7T falls back to wkday (not flat) when wkday has >= m samples.
+    weekly_hr = weekly_phase_from_timestamps(ts_hr, 24)
+    cal_w7 = WeeklyPhaseConformal(alpha=0.05, period=24).fit(res, weekly_hr)
+    ref_wk2 = WeekdayPhaseConformal(alpha=0.05, period=24).fit(res, wk_hr)
+    assert cal_w7.all_bins_supported_ is False
+    np.testing.assert_allclose(cal_w7.half_widths(weekly_hr[:168]), ref_wk2.half_widths(wk_hr[:168]), rtol=0.0, atol=0.0)
+
+
+def test_calselect_plus_drift_safety_multiperiod_and_tie_break():
+    import pandas as pd
+
+    rng = np.random.default_rng(202)
+    # 1. Stationary strong weekday/weekend regime -> selects phase_wkday_full & deploys on D_fit U D_q.
+    ts = pd.date_range("2024-01-01 00:00:00", periods=24 * 112, freq="h")  # 16 weeks = 2688 origins
+    p = phase_from_timestamps(ts, 24)
+    wk = weekday_phase_from_timestamps(ts, 24)
+    amp_wk = np.where(wk >= 24, 0.2, 5.0) * (1.0 + 0.5 * ((p >= 7) & (p <= 19)))
+    r_stat = amp_wk[:, None, None] * rng.exponential(1.0, size=(len(ts), 2, 2))
+    csp_stat = CalSelectPlusConformal(alpha=0.1, period=24, coarse_groups=5).fit(
+        r_stat, p, full_wkday_phases=wk
+    )
+    assert csp_stat.selected_method_ == "phase_wkday_full"
+    ref_full = WeekdayPhaseConformal(0.1, 24).fit(r_stat, wk)
+    np.testing.assert_allclose(
+        csp_stat.half_widths(p[:96], test_wkday_phases=wk[:96]),
+        ref_full.half_widths(wk[:96]),
+        rtol=0.0,
+        atol=0.0,
+    )
+
+    # 2. Monotone upward drift regime (no phase structure) -> rejects pooling and selects flat_recent (deployed on D_q).
+    n = 1200
+    p_drift = np.arange(n, dtype=np.int64) % 24
+    scale_t = np.where(np.arange(n) < n // 4, 0.5, 4.0)
+    r_drift = scale_t[:, None, None] * rng.exponential(1.0, size=(n, 2, 2))
+    csp_drift = CalSelectPlusConformal(alpha=0.1, period=24, coarse_groups=5).fit(r_drift, p_drift)
+    assert csp_drift.selected_pooling_ == "recent"
+    assert csp_drift.selected_granularity_ == "flat"
+    ref_dq = FlatConformal(0.1)
+    ref_dq.fit(r_drift[n // 2 :])
+    np.testing.assert_allclose(
+        csp_drift.half_widths(p_drift[:32]),
+        np.broadcast_to(ref_dq.quantile_, (32, 2, 2)),
+        rtol=0.0,
+        atol=0.0,
+    )
+
+    # 3. Exact tie (constant residuals) -> strict `<` tie-breaks to simplest candidate flat_full.
+    r_const = np.ones((400, 2, 2), dtype=np.float64)
+    p_c = np.arange(400, dtype=np.int64) % 12
+    csp_tie = CalSelectPlusConformal(alpha=0.1, period=12, coarse_groups=4).fit(r_const, p_c)
+    assert csp_tie.selected_method_ == "flat_full"
+
+
+def test_phase_qaci_eta_zero_causality_zero_atoms_and_telescoping_bound():
+    rng = np.random.default_rng(303)
+    period = 8
+    n_fit, n_q, n_test, horizon, channels = 160, 160, 400, 4, 2
+    p_fit = np.arange(n_fit, dtype=np.int64) % period
+    p_q = np.arange(n_q, dtype=np.int64) % period
+    p_test = np.arange(n_test, dtype=np.int64) % period
+    origins = np.arange(n_test, dtype=np.int64) * 2
+
+    # 1. Exact eta_q=0 equivalence to static geometric-scaled split CP & strict lag-H causality.
+    amp = np.where(np.arange(period) < 4, 0.0, 3.0)  # Solar-like zero-atom phases
+    r_fit = amp[p_fit][:, None, None] * rng.exponential(1.0, size=(n_fit, horizon, channels))
+    r_q = amp[p_q][:, None, None] * rng.exponential(1.0, size=(n_q, horizon, channels))
+    e_test = amp[p_test][:, None, None] * rng.exponential(1.0, size=(n_test, horizon, channels))
+
+    qaci0 = PhaseQACIConformal(alpha=0.1, period=period, coarse_groups=4, eta_q=0.0)
+    qaci0.fit_scale(r_fit, p_fit).calibrate(r_q, p_q)
+    hw0 = qaci0.half_widths(p_test, test_errors=e_test, test_origins=origins, horizon=horizon)
+    b_test, _ = qaci0._bin_ids(qaci0.selected_granularity_, p_test, None)
+    expected_static = qaci0.scales_[b_test] * qaci0.norm_quantile_
+    np.testing.assert_allclose(hw0, expected_static, rtol=0.0, atol=0.0)
+
+    # Causality: perturbing origin idx=10 (t=20, H=4 -> resolved at t>=24 -> idx>=12) cannot alter idx < 12.
+    e_pert = e_test.copy()
+    e_pert[10] = 1e4
+    qaci_live = PhaseQACIConformal(alpha=0.1, period=period, coarse_groups=4, eta_q=0.05)
+    qaci_live.fit_scale(r_fit, p_fit).calibrate(r_q, p_q)
+    hw_base = qaci_live.half_widths(p_test, test_errors=e_test, test_origins=origins, horizon=horizon)
+    hw_pert = qaci_live.half_widths(p_test, test_errors=e_pert, test_origins=origins, horizon=horizon)
+    np.testing.assert_allclose(hw_pert[:12], hw_base[:12], rtol=0.0, atol=0.0)
+    assert not np.allclose(hw_pert[12:], hw_base[12:])
+
+    # 2. Zero-atom stream (r_tilde == 0 identically): tracker MUST NOT wind down to -inf!
+    alpha = 0.1
+    eta_blk = 0.30
+    q0_zero = np.array([[0.5]], dtype=np.float64)
+    zeros_stream = np.zeros((500, 1, 1), dtype=np.float64)
+    orig_1 = np.arange(500, dtype=np.int64)
+    hw_z, diag_z = quantile_space_aci_quantiles(
+        q0_zero, zeros_stream, orig_1, horizon=6, alpha=alpha, eta_q=eta_blk, normalize_by_delay=True
+    )
+    assert diag_z["delay_count"] == 6
+    # Block-normalized lower bound: -eta_blk * alpha * max(q0, 1e-3), invariant to horizon K!
+    assert diag_z["q_min"] >= -eta_blk * alpha * float(q0_zero[0, 0]) - 1e-12
+    assert np.all(hw_z >= 0.0) and diag_z["interval_cov"] == 1.0
+
+    # 3. Exact finite-sample two-sided telescoping coverage bound on bounded positive shifted stream
+    #    (both delay-block normalized and raw per-origin modes)!
+    n_stream = 600
+    h_delay = 5
+    q0_pos = np.array([[1.0]], dtype=np.float64)
+    stream = np.where(
+        np.arange(n_stream)[:, None, None] < n_stream // 2,
+        rng.uniform(0.1, 2.0, size=(n_stream, 1, 1)),
+        rng.uniform(0.5, 8.0, size=(n_stream, 1, 1)),
+    )
+    B = float(stream.max())
+    for norm_delay, eta_in in ((True, 0.30), (False, 0.05)):
+        _, diag_b = quantile_space_aci_quantiles(
+            q0_pos, stream, np.arange(n_stream, dtype=np.int64),
+            horizon=h_delay, alpha=alpha, eta_q=eta_in, normalize_by_delay=norm_delay,
+        )
+        gamma_eff = (eta_in / h_delay if norm_delay else eta_in) * 1.0
+        assert diag_b["q_min"] >= -gamma_eff * alpha * h_delay - 1e-12
+        assert diag_b["q_max"] <= max(1.0, B) + gamma_eff * (1.0 - alpha) * h_delay + 1e-12
+        err_trk = 1.0 - diag_b["tracker_cov"]
+        lower_bound = -1.0 / (gamma_eff * n_stream) - alpha * h_delay / n_stream
+        upper_bound = max(B - 1.0, 0.0) / (gamma_eff * n_stream) + (1.0 - alpha) * h_delay / n_stream
+        assert lower_bound - 1e-12 <= (err_trk - alpha) <= upper_bound + 1e-12
+        assert diag_b["interval_cov"] >= diag_b["tracker_cov"] - 1e-12

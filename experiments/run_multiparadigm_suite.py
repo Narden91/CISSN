@@ -82,7 +82,7 @@ SUITE_B_OUT = Path("results/tmlr_extension_20261224/mechanistic")
 PUB_RESULTS_ROOT = Path("results/publication")
 PUB_CKPT_ROOT = Path("checkpoints/publication")
 SEL_CKPT_ROOT = Path("checkpoints/selection")
-V3_SCORES_ROOT = Path("results/paper_strengthening_v3/scores")
+FOLLOWUP_SCORES_ROOT = Path("results/paper_strengthening_followup/scores")
 CLUSTER_SUMMARY_CSV = Path("results/paper_cluster_20261128_fixed/summary.csv")
 
 
@@ -1041,9 +1041,9 @@ def evaluate_run(
 
             np.save(po_dir / f"{method}_alpha{alpha}.npy", per_origin)
 
-            # Verify exact reproduction against paper_strengthening_v3 on overlapping CISSN runs.
+            # Verify exact reproduction against paper_strengthening_followup on overlapping CISSN runs.
             if verify_v3_repro and alpha == 0.10 and method in ("flat_paired", "state", "phase", "phase_coarse", "aci"):
-                ref_path = V3_SCORES_ROOT / run_name / f"{method}_alpha0.1.npy"
+                ref_path = FOLLOWUP_SCORES_ROOT / run_name / f"{method}_alpha0.1.npy"
                 if ref_path.is_file():
                     ref_po = np.load(ref_path)
                     rep = reproduction_report(ref_po, per_origin, math.prod(target_shape[1:]))

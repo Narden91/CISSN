@@ -90,7 +90,7 @@ def score_path(results, run, filename):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results", type=Path, default=Path("results/paper_strengthening_v2"))
+    parser.add_argument("--results", type=Path, default=Path("results/paper_strengthening_followup"))
     parser.add_argument("--prefix", choices=("strengthening", "cluster"), default="strengthening")
     parser.add_argument("--generated-dir", type=Path)
     parser.add_argument("--table-dir", type=Path)

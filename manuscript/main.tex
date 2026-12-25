@@ -2,15 +2,14 @@
 \pdfsuppressptexinfo=-1
 \documentclass[10pt]{article}
 \usepackage{tmlr}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\usepackage[hyphens]{url}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Anonymous authors}, pdfcreator={}, pdfproducer={}}
 \usepackage[capitalise,noabbrev]{cleveref}
 \raggedbottom
-\def\UrlBreaks{\do\/\do-\do_\do?\do=\do&\do.}
 \graphicspath{{figures/}}
 % --- Inlined macros from generated/numbers.tex ---
 \newcommand{\PrimaryRel}{-1.07}
@@ -37,8 +36,6 @@
 \newcommand{\ClusterSolarLongPhaseRelFlat}{-35.1}
 \newcommand{\ClusterSolarLongStateMiss}{1.133}
 \newcommand{\ClusterSolarLongVsPhaseRel}{+18.6}
-% --- Inlined macros from generated/origin_numbers.tex ---
-% --- Inlined macros from generated/phase6_numbers.tex ---
 % --- Inlined macros from generated/main_assets_numbers.tex ---
 \newcommand{\StableCellsCount}{14}
 \newcommand{\StableCellsCoarseCiPos}{13}
@@ -301,6 +298,171 @@
 \newcommand{\DescEclDlAciTenCapM}{0.80}
 \newcommand{\AllStabilityTotalCells}{32}
 \newcommand{\AllStabilityHighRCells}{22}
+% --- Inlined macros from generated/remedy_numbers.tex ---
+\newcommand{\RemPrespecShaShort}{5a6b1509e606}
+\newcommand{\RemEtaBlk}{0.30}
+\newcommand{\RemTotalRuns}{36}
+\newcommand{\RemTotalCells}{12}
+\newcommand{\RemExistingRuns}{78}
+\newcommand{\RemExistingCells}{26}
+\newcommand{\RemAllCells}{44}
+\newcommand{\RemAllHighRCells}{34}
+\newcommand{\RemAllLowRCells}{10}
+\newcommand{\RemThmThreePassed}{36}
+\newcommand{\RemThmThreeTotal}{36}
+\newcommand{\RemCollapseCount}{0}
+\newcommand{\RemAdvisoryWarnRuns}{11}
+\newcommand{\RemAusRows}{70,128}
+\newcommand{\RemAusChannels}{5}
+\newcommand{\RemAusPeriod}{48}
+\newcommand{\RemAusPeriodTwoT}{96}
+\newcommand{\RemBeijingRows}{35,064}
+\newcommand{\RemBeijingChannels}{10}
+\newcommand{\RemBeijingPeriod}{24}
+\newcommand{\RemBeijingPeriodTwoT}{48}
+\newcommand{\RemBeijingFfillMin}{0.03}
+\newcommand{\RemBeijingFfillMax}{0.58}
+\newcommand{\RemWeatherLongQaciVsPaci}{-32.4}
+\newcommand{\RemWeatherLongQaciVsPaciLo}{-54.1}
+\newcommand{\RemWeatherLongQaciVsPaciHi}{-16.1}
+\newcommand{\RemWeatherLongQaciVsAci}{-13.9}
+\newcommand{\RemWeatherLongQaciVsAciLo}{-21.6}
+\newcommand{\RemWeatherLongQaciVsAciHi}{-7.98}
+\newcommand{\RemWeatherShortQaciVsPaci}{-25.0}
+\newcommand{\RemWeatherShortQaciVsPaciLo}{-36.6}
+\newcommand{\RemWeatherShortQaciVsPaciHi}{-15.7}
+\newcommand{\RemWeatherShortQaciVsAci}{-9.32}
+\newcommand{\RemWeatherShortQaciVsAciLo}{-13.9}
+\newcommand{\RemWeatherShortQaciVsAciHi}{-5.60}
+\newcommand{\RemWeatherLongQaciWinkler}{2.384}
+\newcommand{\RemWeatherLongQaciCov}{0.919}
+\newcommand{\RemWeatherLongPaciWinkler}{3.525}
+\newcommand{\RemWeatherLongAciWinkler}{2.768}
+\newcommand{\RemWeatherLongQaciVsFlat}{-6.87}
+\newcommand{\RemWeatherLongPaciVsFlat}{+37.7}
+\newcommand{\RemSolarLongPtQaciVsAci}{-37.4}
+\newcommand{\RemSolarLongPtQaciVsAciLo}{-40.2}
+\newcommand{\RemSolarLongPtQaciVsAciHi}{-34.5}
+\newcommand{\RemSolarLongDlQaciVsAci}{-30.0}
+\newcommand{\RemSolarLongDlQaciVsAciLo}{-33.6}
+\newcommand{\RemSolarLongDlQaciVsAciHi}{-26.6}
+\newcommand{\RemTrafficDlQaciVsAci}{-22.6}
+\newcommand{\RemTrafficDlQaciVsAciLo}{-24.5}
+\newcommand{\RemTrafficDlQaciVsAciHi}{-21.3}
+\newcommand{\RemTrafficCiQaciVsAci}{-13.7}
+\newcommand{\RemTrafficCiQaciVsAciLo}{-15.1}
+\newcommand{\RemTrafficCiQaciVsAciHi}{-12.7}
+\newcommand{\RemEttmOneLongDlQaciVsAci}{-15.8}
+\newcommand{\RemEttmOneLongDlQaciVsAciLo}{-20.1}
+\newcommand{\RemEttmOneLongDlQaciVsAciHi}{-12.1}
+\newcommand{\RemEttmOneLongPtQaciVsAci}{-13.5}
+\newcommand{\RemEttmOneLongPtQaciVsAciLo}{-17.7}
+\newcommand{\RemEttmOneLongPtQaciVsAciHi}{-9.56}
+\newcommand{\RemEclLongDlQaciVsAci}{-3.07}
+\newcommand{\RemEclLongDlQaciVsAciLo}{-3.99}
+\newcommand{\RemEclLongDlQaciVsAciHi}{-2.08}
+\newcommand{\RemEtthOneLongQaciVsAci}{-9.48}
+\newcommand{\RemEtthOneLongQaciVsAciLo}{-14.6}
+\newcommand{\RemEtthOneLongQaciVsAciHi}{-2.65}
+\newcommand{\RemEtthTwoShortCspVsCs}{-14.1}
+\newcommand{\RemEtthTwoShortCspVsCsLo}{-17.4}
+\newcommand{\RemEtthTwoShortCspVsCsHi}{-9.69}
+\newcommand{\RemEtthTwoLongCspVsCs}{-6.69}
+\newcommand{\RemEtthTwoLongCspVsCsLo}{-9.11}
+\newcommand{\RemEtthTwoLongCspVsCsHi}{-4.83}
+\newcommand{\RemEttmTwoShortPtCspVsCs}{-8.26}
+\newcommand{\RemEttmTwoShortPtCspVsCsLo}{-10.8}
+\newcommand{\RemEttmTwoShortPtCspVsCsHi}{-5.34}
+\newcommand{\RemEttmTwoLongPtCspVsCs}{-7.67}
+\newcommand{\RemEttmTwoLongPtCspVsCsLo}{-12.3}
+\newcommand{\RemEttmTwoLongPtCspVsCsHi}{-1.43}
+\newcommand{\RemEclLongDlCspVsCs}{+9.39}
+\newcommand{\RemEclLongDlCspVsCsLo}{+7.94}
+\newcommand{\RemEclLongDlCspVsCsHi}{+11.2}
+\newcommand{\RemExchangeShortCspVsFp}{+1.17}
+\newcommand{\RemExchangeShortCspVsFpLo}{+1.10}
+\newcommand{\RemExchangeShortCspVsFpHi}{+1.26}
+\newcommand{\RemExchangeLongCspVsFp}{+1.79}
+\newcommand{\RemExchangeLongCspVsFpLo}{+1.76}
+\newcommand{\RemExchangeLongCspVsFpHi}{+1.93}
+\newcommand{\RemTrafficDlHopVsWkday}{-7.10}
+\newcommand{\RemTrafficDlHopVsWkdayLo}{-9.40}
+\newcommand{\RemTrafficDlHopVsWkdayHi}{-5.20}
+\newcommand{\RemTrafficDlHopVsWkdayFull}{-2.31}
+\newcommand{\RemTrafficDlHopVsWkdayFullLo}{-3.32}
+\newcommand{\RemTrafficDlHopVsWkdayFullHi}{-1.46}
+\newcommand{\RemTrafficCiHopVsWkdayFull}{-2.12}
+\newcommand{\RemTrafficCiHopVsWkdayFullLo}{-3.00}
+\newcommand{\RemTrafficCiHopVsWkdayFullHi}{-1.46}
+\newcommand{\RemEclDlHopVsWkdayFull}{+7.89}
+\newcommand{\RemEclDlHopVsWkdayFullLo}{+5.88}
+\newcommand{\RemEclDlHopVsWkdayFullHi}{+10.1}
+\newcommand{\RemQaciBlowupCells}{0}
+\newcommand{\RemQaciTotalEvaluatedCells}{38}
+\newcommand{\RemHoneHighRCount}{12}
+\newcommand{\RemHoneNegCount}{12}
+\newcommand{\RemHoneUciCount}{10}
+\newcommand{\RemHoneHolmCount}{8}
+\newcommand{\RemHoneAusMin}{-6.28}
+\newcommand{\RemHoneAusMax}{-9.70}
+\newcommand{\RemHoneBjMin}{-0.50}
+\newcommand{\RemHoneBjMax}{-0.89}
+\newcommand{\RemHtwoPairedHolmCount}{0}
+\newcommand{\RemHtwoFullHolmCount}{4}
+\newcommand{\RemHtwoFullNegCount}{6}
+\newcommand{\RemHtwoPairsTotal}{18}
+\newcommand{\RemHtwoPairsOutcomeA}{12}
+\newcommand{\RemHtwoPairsOutcomeAStrong}{10}
+\newcommand{\RemHtwoPairsOutcomeAWeak}{2}
+\newcommand{\RemHtwoPairsOutcomeB}{6}
+\newcommand{\RemHtwoPairsFlipped}{1}
+\newcommand{\RemAusShortDlWeeklyWinkler}{1.991}
+\newcommand{\RemAusShortDlHopWinkler}{2.033}
+\newcommand{\RemAusShortDlPhaseFullWinkler}{2.118}
+\newcommand{\RemAusShortDlWeeklyVsHop}{-2.07}
+\newcommand{\RemAusShortDlWeeklyVsPhaseFull}{-6.01}
+\newcommand{\RemAusWeeklyBeatsHopCount}{4}
+\newcommand{\RemHthreeAusCspHolmCount}{6}
+\newcommand{\RemHthreeAusZstHolmCount}{4}
+\newcommand{\RemHthreeAusCspMin}{-7.85}
+\newcommand{\RemHthreeAusCspMax}{-15.3}
+\newcommand{\RemHthreeBjDegVsFlat}{0}
+\newcommand{\RemHthreeBjDegVsCs}{2}
+\newcommand{\RemHthreeBjVsFlatMin}{-1.89}
+\newcommand{\RemHthreeBjVsFlatMax}{-2.75}
+\newcommand{\RemHthreeBjVsCsMin}{+0.63}
+\newcommand{\RemHthreeBjVsCsMax}{+0.90}
+\newcommand{\RemHfourAusHolmCount}{6}
+\newcommand{\RemHfourAusDegCount}{0}
+\newcommand{\RemHfourAusMin}{-2.72}
+\newcommand{\RemHfourAusMax}{-11.6}
+\newcommand{\RemHfourBjDegVsAci}{0}
+\newcommand{\RemHfourBjDegVsPaci}{0}
+\newcommand{\RemHfourBjHolmWinCount}{3}
+\newcommand{\RemBjShortDlQaciVsAci}{-5.41}
+\newcommand{\RemBjShortDlQaciVsAciLo}{-8.54}
+\newcommand{\RemBjShortDlQaciVsAciHi}{-2.63}
+\newcommand{\RemBjShortDlQaciVsPaci}{-5.77}
+\newcommand{\RemBjShortDlQaciVsPaciLo}{-8.73}
+\newcommand{\RemBjShortDlQaciVsPaciHi}{-3.29}
+\newcommand{\RemAusShortDlQaciVsAci}{-11.6}
+\newcommand{\RemAusShortDlQaciVsAciLo}{-13.0}
+\newcommand{\RemAusShortDlQaciVsAciHi}{-10.3}
+\newcommand{\RemAusLongDlQaciVsAci}{-8.58}
+\newcommand{\RemAusLongDlQaciVsAciLo}{-9.81}
+\newcommand{\RemAusLongDlQaciVsAciHi}{-7.26}
+\newcommand{\RemHfourCovQaciMeanPp}{1.08}
+\newcommand{\RemHfourCovPhaseMeanPp}{2.19}
+\newcommand{\RemHfourCovTriggered}{10}
+\newcommand{\RemHfourCovTriggeredUci}{5}
+\newcommand{\RemHfourCovTriggeredHolm}{4}
+\newcommand{\RemHfourCovImprovedCells}{11}
+\newcommand{\RemTrafficShiftLowMean}{0.0439}
+\newcommand{\RemTrafficShiftHighMean}{0.0618}
+\newcommand{\RemEclShiftLowMean}{2510}
+\newcommand{\RemEclShiftHighMean}{2550}
+\newcommand{\RemAusWkndMean}{3106}
+\newcommand{\RemAusWkdayMean}{3546}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -315,28 +477,24 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Forecast errors in periodic time series often vary by time of day, so an adaptive conformal calibrator can beat constant-width intervals only by acting as a noisy clock. We introduce a matched-control protocol fixing the forecaster, calibration residuals, and group count, evaluating six adaptive conformal families against zero-parameter calendar controls across nine public datasets (six historical, three untouched prospective). Without periodic encoder initialization, gains of \rel{\MpSolLongPtHopFlatRel} to \rel{\MpSolLongPtResFlatRel} over flat conformal prediction on Solar ($H=336$, PatchTST-lite) across PatchTST-lite embeddings, HopCPT-style lookback weights, and ResCP-style reservoirs vanish or reverse against matched clocks. A causal ablation on Weather ($H=336$, CISSN) isolates one driver: reversible instance normalization (RevIN) multiplies state--phase normalized mutual information \MechWthPhaseNmiRatio$\times$ and flips state clustering from beating coarse bins (\rel{\MechWthNoRevinVsCoarseRel}) to losing (\rel{\MechWthRevinVsCoarseRel}; paired difference-in-differences $\MechWthDidMean$ standardized Winkler units, driven jointly by state-gain attenuation and a more stable calendar control), while discrete RevIN window statistics improve over flat intervals (\rel{\MpWthLongRevinFlatRel}, unseparated from coarse bins at \rel{\MpWthLongRevinCoarseRel}). A finite-sample and shift decomposition explains why 144-bin Phase wins on Solar CISSN (\rel{\ClusterSolarLongPhaseRelFlat}) yet degrades heavy-tailed Weather (\rel{\FollowupWeatherLongPhaseRelFlat}), and why deterministic clocks avoid data-splitting loss. In a pre-registered prospective study on untouched Traffic ($H=96$, the lone independent domain-horizon) and period-96 ETTm1/ETTm2 replications, strict H1a/H1b composite clauses were refuted (Traffic multi-day wins; ETTm2 drift), while calibration stability ($r \ge 0.80$) separated calendar-vs.-flat gains in \ProspCalVsFlatHits{} cells (exploratory). On Traffic, state clusters and ResCP-style weights failed to beat 24-hour clocks, whereas HopCPT-style beat 24-hour Phase (\rel{\ProspTrHopDlPhaseRel}) via structure beyond 24 hours. Pre-registered Phase full, CalSelect, and clipped Phase-ACI passed all three primary Winkler tests on Traffic and ETTm1, with Phase-ACI cutting ACI Winkler by \ProspTrDlPaciAciAbs\% (\rel{\ProspTrDlPaciAciRel}) and lowering coverage error vs.\ paired Phase by \ProspTrDlCovErrAbs{} pp ($\ProspTrDlCovErrPp$ pp) on Traffic (DLinear).
+Conformal prediction (CP) turns point forecasts into prediction intervals, yet forecast errors in periodic time series often follow time of day. An adaptive calibrator can beat constant-width intervals simply by acting as a noisy clock rather than capturing non-calendar risk. We evaluate six adaptive CP families (including untrained static-memory HopCPT-style and ResCP-style proxies) against zero-parameter calendar controls matched in forecaster, residuals, and group count across 11 public benchmarks: six historical series, Prospective Cohort~1 (Traffic, ETTm1, ETTm2), and Prospective Cohort~2 on held-out Australian Electricity Demand and Beijing Air Quality. High calibration profile correlation ($r\ge 0.80$) separates calendar gains over flat CP in \RemAllHighRCells/\RemAllHighRCells{} cells versus $0/\RemAllLowRCells$ low-$r$ cells. On Weather, reversible instance normalization (RevIN) multiplies state--phase normalized mutual information (NMI) \MechWthPhaseNmiRatio$\times$ and flips state clusters from beating coarse clocks (\rel{\MechWthNoRevinVsCoarseRel}) to trailing them (\rel{\MechWthRevinVsCoarseRel}). Guided by finite-sample, multi-period, selection, and delay-normalized online analysis, chronological calendar selection (\emph{CalSelect+}) reverses drift over-pooling on ETTh2 and ETTm2 (\rel{\RemEtthTwoLongCspVsCs} to \rel{\RemEtthTwoShortCspVsCs}), wins \RemHthreeAusCspHolmCount/6 Holm tests on Australian Electricity Demand, and avoids degradations on Beijing Air Quality (\RemHthreeBjDegVsFlat/6). Against adaptive conformal inference (ACI), unclipped delay-block-normalized \emph{Phase-ACI+} records \RemQaciBlowupCells{} blowups across \RemQaciTotalEvaluatedCells{} cells with 100\% tracker-bound compliance, lowering Weather Winkler score versus ACI (\rel{\RemWeatherLongQaciVsAci}) and clipped Phase-ACI (\rel{\RemWeatherLongQaciVsPaci}), winning \RemHfourAusHolmCount/6 Holm tests on Australian Electricity Demand, and halving Cohort~2 coverage error (\RemHfourCovPhaseMeanPp{} to \RemHfourCovQaciMeanPp{}~pp). Matched clocks isolate genuine non-calendar uncertainty while providing practical defaults, though our localized comparators isolate untrained static-memory proxies rather than trained attention networks.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Two solar forecasts with the same lead time can need very different intervals: errors vanish at night and peak near sunrise, yet constant-width intervals must span day and night even though time of day is known at issue time. Split conformal prediction (CP) calibrates any fixed forecaster with empirical quantiles of held-out absolute residuals \citep{vovk2005algorithmic,lei2018distribution}, giving \emph{flat CP} when half-widths stay constant across origins. Adaptive variants condition on local scales \citep{papadopoulos2002inductive,papadopoulos2011regression}, clusters \citep{vovk2005algorithmic}, lookback attention \citep{auer2023conformal}, latent states \citep{chen2024ctssf}, or untrained reservoirs \citep{neglia2026rescp}. On periodic series, however, beating flat CP on Winkler score \citep{winkler1972decision} does not establish skill beyond time of day.
+Two solar forecasts with identical lead times can require very different intervals: errors vanish at night and peak near sunrise, yet constant-width intervals must span both regimes even though time of day is known at issue time. Split conformal prediction (CP) calibrates any fixed forecaster with empirical quantiles of held-out residuals \citep{vovk2005algorithmic,lei2018distribution}, giving \emph{flat CP} when half-widths remain constant across forecast origins. Adaptive variants condition widths on local difficulty scales \citep{papadopoulos2002inductive,papadopoulos2011regression}, cluster partitions \citep{vovk2005algorithmic}, lookback attention \citep{auer2023conformal}, latent states \citep{chen2024ctssf}, or untrained echo-state reservoirs \citep{neglia2026rescp}.
 
-We address three questions: (1) do adaptive CP families beat zero-parameter calendar controls matched in residuals, quantile sample, and group count? (2) why do neural states collapse into noisy clocks, and when do fine clocks help or hurt in finite samples? (3) when do deterministic clocks and phase-normalized updates yield practical calibrators? Our four contributions are:
-\begin{enumerate}
-\item \textbf{Finite-sample and shift theory (\cref{sec:theory}).} Extending quantile regret \citep{gneiting2007strictly,ehm2016quantiles} to arbitrary measurable rules (\cref{prop:winkler_extended}), we prove an exact finite-sample and shift decomposition (\cref{thm:finite_shift}) linking quantile density $f_g(q_g^\star)$ to the $G/n$ heavy-tail trade-off (Solar vs.\ Weather at $n_g=24$--$25$), establishing a leading-order stability crossover near $r_{\mathrm{prof}}=0.5$, proving zero splitting tax for deterministic clocks (\cref{cor:zero_split_tax}), and showing phase normalization removes $T\times G$ sparsity (\cref{prop:phase_norm}). Idealized i.i.d.\ simulations verify all formulas within \rel{\SynRegThreeMaxThmErr} with \SynRegTwoOutcomeBRate\% Outcome~B power.
-\item \textbf{Multi-family confounding and causal RevIN ablation (\cref{sec:mp_results}).} Across six adaptive CP families paired on identical residuals, calendar confounding holds without periodic encoder initialization. On Weather ($H=336$, CISSN), RevIN \citep{kim2022reversible} multiplies state--phase NMI \MechWthPhaseNmiRatio$\times$ and flips state clusters from beating coarse clocks (\rel{\MechWthNoRevinVsCoarseRel}) to losing (\rel{\MechWthRevinVsCoarseRel}), while discrete RevIN window statistics improve over flat CP (\rel{\MpWthLongRevinFlatRel}; \rel{\MpWthLongRevinCoarseRel} vs.\ coarse).
-\item \textbf{Pre-registered prospective study (\cref{sec:prosp_results}).} Under SHA-256 lock \texttt{\ProspLockHashShort} on untouched Traffic ($H=96$, \ProspTrafficBlocks{} blocks, lone independent domain-horizon) and period-96 ETTm1/ETTm2 (\ProspEttmLongBlocks{}--\ProspEttmShortBlocks{} blocks), strict H1a/H1b clauses read \emph{refuted} while $r\ge 0.80$ separated calendar-vs.-flat gains in \ProspCalVsFlatHits{} cells (exploratory). On Traffic, CISSN clusters (\rel{\ProspTrStCissnCoarseRel} vs.\ Coarse) and ResCP-style (\rel{\ProspTrResDlPhaseRel} vs.\ Phase) fail to beat 24-hour clocks, whereas HopCPT-style beats 24-hour Phase (\rel{\ProspTrHopDlPhaseRel}, $p_{\mathrm{Holm}}=\ProspTrHopDlPhaseHolmP$) via structure beyond 24 hours (with 24-hour Phase still explaining \ProspTrDlPhaseSharePct\% of its gain over flat CP).
-\item \textbf{Constructive remedies and clipped-ACI sensitivity (\cref{sec:remedies_results}).} Zero-split-tax \emph{Phase full}, calibration-only \emph{CalSelect}, and clipped \emph{Phase-ACI} improve Winkler score on well-populated stationary periodic series (e.g., Traffic DLinear \rel{\ProspTrDlPaciAciRel} vs.\ ACI, $\ProspTrDlCovErrPp$~pp coverage error vs.\ paired Phase; descriptive ECL DLinear Phase full \rel{\DescEclDlPhFullFlatRel}), while documenting boundaries on zero-atom Solar and heavy-tailed Weather (\rel{\MpWthLongPaciAciRel} vs.\ ACI) and quantifying the coverage--wind-up trade-off of $\alpha_t$ clipping across $\eta\in\{0.002,0.005,0.01\}$.
-\end{enumerate}
+On periodic time series, however, beating flat CP on Winkler score \citep{winkler1972decision} does not establish skill beyond time of day. Lookback windows carry diurnal and weekly shape, so an encoder or similarity kernel can gain sharply over constant intervals by tracking calendar phase noisily rather than sensing non-calendar volatility. Standard benchmarks rarely control for this confounding because they compare adaptive methods against flat intervals or use unequal calibration budgets. Three questions therefore remain open: whether adaptive conformal families beat zero-parameter calendar controls matched in residuals, quantile sample, and group count; why normalized neural states collapse into noisy clocks while fine or multi-period clocks succeed on some series yet fail on others; and whether deterministic calendar controls can be made drift-safe, heavy-tail-safe, and theoretically valid under delayed online feedback.
+
+This study makes four contributions. First, extending quantile scoring decompositions \citep{gneiting2007strictly,ehm2016quantiles}, we derive a unified finite-sample, multi-period, selection, and delay-normalized online analysis explaining when fine or multi-period clocks help, when pooling harms under drift, why floored geometric scaling avoids heavy-tail blowups, and how unclipped quantile tracking guarantees exact coverage in effective horizon blocks. Second, across six adaptive families (including untrained static-memory HopCPT-style and ResCP-style proxies), we show that calendar confounding persists without periodic encoder initialization and isolate reversible instance normalization (RevIN; \citealp{kim2022reversible}) on Weather as a causal driver that shifts state clusters from beating coarse clocks to trailing them. Third, across 11 public benchmarks including two held-out prospective cohorts evaluated under fixed protocols established before accessing test observations, we show that calibration profile correlation ($r\ge 0.80$) cleanly separates calendar gains over flat CP, while multi-period clocks account for all 12 non-attention proxies on Australian Electricity Demand and uncover a timestamp alignment shift in standard Traffic and electricity benchmarks. Fourth, we introduce chronological \emph{CalSelect+} and unclipped \emph{Phase-ACI+}, which eliminate drift over-pooling and heavy-tail blowups across all \RemQaciTotalEvaluatedCells{} evaluated cells while cutting Cohort~2 coverage error in half.
 
 \section{Related work}
 \label{sec:related}
 
-Split CP calibrates fixed forecasters on held-out scores \citep{vovk2005algorithmic,lei2018distribution,angelopoulos2023gentle}. Normalized scores scale by local difficulty \citep{papadopoulos2002inductive,papadopoulos2011regression,lei2018distribution}, conformalized quantile regression adjusts predicted quantiles \citep{romano2019conformalized}, and Mondrian CP calibrates per group \citep{vovk2005algorithmic}; because distribution-free conditional coverage is impossible \citep{barber2021limits}, within-group coverage is a diagnostic. Weighted CP adapts quantiles to covariate shift \citep{tibshirani2019conformal} or input similarity \citep{guan2023localized}. Input-similarity time-series methods weight by Hopfield lookback attention \citep{auer2023conformal}, latent representations \citep{chen2024ctssf}, or echo-state reservoirs \citep{neglia2026rescp}, whereas sequential residual-kernel methods such as SPCI \citep{xu2023sequential} and KOWCPI \citep{lee2025kowcpi} weight lagged residuals. On periodic series, lookback similarity tracks time of day, motivating matched calendar controls on identical residuals.
+Split CP wraps any fixed point forecaster with distribution-free calibration quantiles \citep{vovk2005algorithmic,lei2018distribution,angelopoulos2023gentle}. Local difficulty scaling \citep{papadopoulos2002inductive,papadopoulos2011regression,lei2018distribution}, conformalized quantile regression \citep{romano2019conformalized}, and Mondrian group calibration \citep{vovk2005algorithmic} adapt widths to covariate heterogeneity; because distribution-free conditional coverage is impossible in general \citep{barber2021limits}, within-group coverage provides a diagnostic check. Weighted CP adjusts quantiles for covariate shift \citep{tibshirani2019conformal} or query similarity \citep{guan2023localized}. Time-series localizers weight past residuals via Hopfield lookback attention \citep{auer2023conformal}, learned representations \citep{chen2024ctssf}, or echo-state reservoirs \citep{neglia2026rescp}, whereas SPCI \citep{xu2023sequential} and KOWCPI \citep{lee2025kowcpi} weight lagged errors directly. Because lookback similarity mirrors calendar phase on periodic series, those studies leave time of day unseparated from non-calendar state; our matched controls isolate that boundary on shared residuals.
 
-Overlapping multi-step horizons break exchangeability and delay feedback by lag $H$; block-permutation \citep{chernozhukov2018exact} and fixed-weight bounds \citep{barber2023beyond} address dependence. \citet{barber2023beyond} strictly requires \emph{fixed, data-independent} weights: query-dependent weights $w_i(x)$ break permutation symmetry and require localized threshold adjustment \citep{guan2023localized} or randomization \citep{hore2025conformal} for finite-sample validity. Online methods update miscoverage rates or quantiles sequentially, including ACI \citep{gibbs2021adaptive}, EnbPI \citep{xu2021conformal}, AgACI \citep{zaffran2022adaptive}, Conformal PID Control \citep{angelopoulos2023conformal}, and DtACI \citep{gibbs2024conformal}. We target cellwise marginal coverage rather than joint trajectory regions \citep{stankeviciute2021conformal,sun2024copula}.
+Overlapping multi-step horizons break exchangeability and delay residual feedback by lag $H$. Block-permutation tests \citep{chernozhukov2018exact} and fixed-weight bounds \citep{barber2023beyond} address temporal dependence, yet fixed-weight guarantees require data-independent weights; query-dependent similarity weights break permutation symmetry and need localized threshold adjustments \citep{guan2023localized} or randomization \citep{hore2025conformal}. Online methods adapt miscoverage levels or quantiles sequentially under shift, including adaptive conformal inference (ACI; \citealp{gibbs2021adaptive}), EnbPI \citep{xu2021conformal}, AgACI \citep{zaffran2022adaptive}, Conformal PID Control \citep{angelopoulos2023conformal}, and DtACI \citep{gibbs2024conformal}. Rather than targeting joint trajectory regions \citep{stankeviciute2021conformal,sun2024copula}, we focus on cellwise marginal coverage and add heavy-tail-safe geometric phase normalization with unclipped delay-block-normalized tracking.
 
 \section{Methods and theoretical analysis}
 \label{sec:method}
@@ -344,155 +502,226 @@ Overlapping multi-step horizons break exchangeability and delay feedback by lag 
 \subsection{Matched-control protocol and calibrators}
 \label{sec:calibrators}
 
-Let $z_t\in\mathbb{R}^D$ be a $D$-channel time series. Each forecast origin $t$ pairs lookback $x_t = z_{t-L+1:t}\in\mathbb{R}^{L\times D}$ ($L=96$) with target $y_t = z_{t+1:t+H}\in\mathbb{R}^{H\times D}$. A fixed point forecaster outputs $\hat y_t$ with absolute residuals $r_t = |y_t - \hat y_t|$. Cell $(h,d)$ receives symmetric interval $\hat y_{t,h,d} \pm q_{t,h,d}$ at target coverage $1-\alpha$ (default $\alpha=0.10$), evaluated by mean cellwise Winkler score $S_\alpha([l,u],y) = (u-l) + \frac{2}{\alpha}[(l-y)_+ + (y-u)_+] = \frac{2}{\alpha}\rho_{1-\alpha}(r-q) + 2r$ \citep{winkler1972decision}, which targets the $(1-\alpha)$-quantile of $|y-\hat y|$ (matching central $(\alpha/2,1-\alpha/2)$ quantiles of $y$ only under symmetric errors). Because narrower intervals can lower $S_\alpha$ while sacrificing coverage (and cellwise averages can mask per-channel heterogeneity at large $D$), we report empirical coverage alongside main scores and full coverage, width, and miss penalty ($S_\alpha - \text{width}$) in \suppsec{S7} and \suppsec{S11}--\suppsec{S12}.
+Let $z_t\in\mathbb{R}^D$ be a $D$-channel time series. Each forecast origin $t$ pairs lookback $x_t = z_{t-L+1:t}\in\mathbb{R}^{L\times D}$ ($L=96$) with target $y_t = z_{t+1:t+H}\in\mathbb{R}^{H\times D}$, and a fixed forecaster outputs $\hat y_t$ with absolute residuals $r_t = |y_t - \hat y_t|$. Cell $(h,d)$ receives symmetric interval $\hat y_{t,h,d} \pm q_{t,h,d}$ at target coverage $1-\alpha$ (default $\alpha=0.10$), evaluated by cellwise Winkler score $S_\alpha([l,u],y) = (u-l) + \frac{2}{\alpha}[(l-y)_+ + (y-u)_+] = \frac{2}{\alpha}\rho_{1-\alpha}(r-q) + 2r$ \citep{winkler1972decision}. Because narrower intervals can lower $S_\alpha$ by sacrificing coverage, we report empirical coverage beside scores, with complete width and miss decompositions in the supplement.
 
-We evaluate three point forecasters under RevIN \citep{kim2022reversible}: \emph{DLinear} \citep{zeng2023transformers}, \emph{PatchTST-lite} (3-layer pre-norm channel-independent Transformer, $d_{\mathrm{model}}=64$, patch length 16, stride 8, no positional embeddings; \citealp{nie2023time}), and the \emph{Conformal Interval State-Space Network (CISSN)}. CISSN projects each step $x_{t,k}$ via Linear($D\to 64$), LayerNorm, GELU, and dropout ($0.05$) to $u_k\in\mathbb{R}^{64}$, updating $s_k\in\mathbb{R}^5$ from $s_0=0$ via
+We evaluate three RevIN forecasters \citep{kim2022reversible}: \emph{DLinear} \citep{zeng2023transformers}, \emph{PatchTST-lite} (3-layer pre-norm channel-independent Transformer, $d_{\mathrm{model}}=64$, patch length 16, stride 8, no positional embeddings; \citealp{nie2023time}), and the \emph{Conformal Interval State-Space Network (CISSN)}. CISSN projects each step $x_{t,k}$ through Linear($D\to 64$), LayerNorm, GELU, and dropout ($0.05$) to $u_k\in\mathbb{R}^{64}$, updating $s_k\in\mathbb{R}^5$ from $s_0=0$ via
 \begin{equation}
 \tilde s_k = A s_{k-1} + B u_k + b_{\mathrm{in}},\qquad
 s_k = \tilde s_k + \kappa\tanh\!\bigl(f([\tilde s_k; u_k])\bigr),\qquad
 A = \operatorname{blkdiag}\!\bigl(a_L,\, a_T,\, \gamma_{\mathrm{rot}} R(-\omega),\, a_R\bigr),
 \label{eq:cissn}
 \end{equation}
-where $f$ is a spectrally normalized two-layer width-64 GELU MLP, $\kappa>0$ initializes at $\operatorname{softplus}(-4.6)\approx 0.01$, $R(\omega)$ is a $2\times 2$ rotation starting at $\omega=2\pi/T$, and a 32-unit residual head maps $s_L$ to $\hat y$ under MSE plus state-correlation ($\lambda_{\mathrm{cov}}=1$) and smoothness ($\lambda_{\mathrm{temp}}=0.5$) penalties (\suppsec{S1}).
+where $f$ is a spectrally normalized two-layer width-64 GELU MLP, $\kappa$ starts near $0.01$, $R(\omega)$ starts at $\omega=2\pi/T$, and a 32-unit head maps $s_L$ to $\hat y$ under MSE plus state-correlation and smoothness penalties (\suppsec{S1}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_protocol_dag.pdf}
-\caption{Matched-control protocol and causal RevIN effect. (a) Chronological splits feed one fixed forecaster into flat, adaptive, and matched-clock calibrators on identical residuals $r_t$ for paired Holm-adjusted CIs (deterministic full clocks pool $2n$ windows with zero splitting tax). (b) Causal ablation on Weather ($H=336$, CISSN): RevIN strips $(\mu,\sigma)$ before encoding while denormalization reapplies $\sigma$, multiplying state--phase NMI \MechWthPhaseNmiRatio$\times$ and flipping State minus Coarse from \rel{\MechWthNoRevinVsCoarseRel} to \rel{\MechWthRevinVsCoarseRel}; restoring $(\mu,\log\sigma)$ via RevIN-KM recovers \MechWthRnmiRatio$\times$ mean R-NMI (\cref{sec:mp_results}).}
+\includegraphics[width=0.96\linewidth]{figures/fig_protocol_dag.pdf}
+\caption{Matched-control protocol and causal RevIN effect. (a) Chronological splits feed one fixed forecaster into flat, adaptive, and matched-clock calibrators on shared residuals $r_t$ for paired Holm CIs; Outcome~C lies left of zero against clocks while tying or trailing Flat scaled ($U\ge 0$). (b) Causal Weather ablation ($H=336$, CISSN): RevIN multiplies state--phase NMI \MechWthPhaseNmiRatio$\times$ and flips State minus Coarse from \rel{\MechWthNoRevinVsCoarseRel} to \rel{\MechWthRevinVsCoarseRel}, while RevIN-KM recovers \MechWthRnmiRatio$\times$ mean residual NMI.}
 \label{fig:protocol_dag}
 \end{figure}
 
-Calibration (\cref{fig:protocol_dag}a, \cref{alg:calibration}) uses the final 20\% of pre-validation rows ($N_{\mathrm{cal}}$ windows), split chronologically at $\lfloor N_{\mathrm{cal}}/2\rfloor$ into conditioning half $\mathcal{D}_{\mathrm{fit}}$ and quantile half $\mathcal{D}_{\mathrm{q}}$ ($n=\lceil N_{\mathrm{cal}}/2\rceil$). All learned parameters are fitted on $\mathcal{D}_{\mathrm{fit}}$, split ranks $k = \min(\lceil (n_g+1)(1-\alpha)\rceil, n_g)$ use $\mathcal{D}_{\mathrm{q}}$ ($m=\max(5,\lceil 1/\alpha\rceil)$), and all split calibrators share identical $r_t$. Under flat baselines, \emph{Flat paired} pools $\mathcal{D}_{\mathrm{q}}$, \emph{Flat full} pools $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$, and \emph{Flat scaled} tunes $\rho\in\{0.80,\dots,1.20\}$ minimizing Winkler score of $\rho\cdot q(\mathcal{D}_{\mathrm{q}})$ on $\mathcal{D}_{\mathrm{fit}}$ (zero test leakage; couples $\mathcal{D}_{\mathrm{q}}$ backward under drift; \suppsec{S1}).
+Calibration (\cref{fig:protocol_dag}a, \cref{alg:calibration}) uses the final 20\% of pre-validation rows ($N_{\mathrm{cal}}$ windows), split chronologically into conditioning half $\mathcal{D}_{\mathrm{fit}}$ ($\lfloor N_{\mathrm{cal}}/2\rfloor$) and quantile half $\mathcal{D}_{\mathrm{q}}$ ($n=\lceil N_{\mathrm{cal}}/2\rceil$). Every learned parameter fits strictly on $\mathcal{D}_{\mathrm{fit}}$, split ranks $k = \min(\lceil(n_g+1)(1-\alpha)\rceil, n_g)$ calibrate on $\mathcal{D}_{\mathrm{q}}$ ($m=\max(5,\lceil 1/\alpha\rceil)$), and all split calibrators share $r_t$. Flat baselines comprise \emph{Flat paired} ($\mathcal{D}_{\mathrm{q}}$), \emph{Flat full} ($\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$), and \emph{Flat scaled} ($\rho\in\{0.80,\dots,1.20\}$ tuned on $\mathcal{D}_{\mathrm{fit}}$).
 
-We test six adaptive CP families on these shared residuals: (1) \emph{State (CISSN)} fits Euclidean K-means ($G\le 5$, $\ge 10$ windows/cluster on $\mathcal{D}_{\mathrm{fit}}$ at $\alpha=0.1$, reused across $\alpha$); (2) \emph{PatchTST K-means / kernel} takes top-5 PCA on $\mathcal{D}_{\mathrm{fit}}$ of channel-averaged, patch-flattened PatchTST-lite tokens (704-D, \MpSolLongPtPcaVarMin\%--\MpSolLongPtPcaVarMax\% variance on Solar $H=336$, no $2\pi/T$ rotation) via 5-means or cosine-softmax weighted CP; (3) \emph{HopCPT-style} \citep{auer2023conformal} uses an untrained plug-in localized quantile \citep{guan2023localized} with $u_i(x)=\exp(\beta\langle\tilde x,\tilde x_i\rangle)$ on RevIN-standardized lookbacks, Kish self-weight $w_{n+1}(x)=(n_{\mathrm{eff}}(x)+1)^{-1}$ capped at $\max_{\mathcal{D}_{\mathrm{q}}} r_i$ (reducing to split CP at $\beta=0$ without fixed-weight bounds \citep{barber2023beyond,hore2025conformal}), and $\beta\in\{0,1,2,5,10,20\}$ tuned on $\mathcal{D}_{\mathrm{fit}}$ (omitting Auer et al.'s trained $(W_Q,W_K)$, error-alignment loss, signed quantiles, and online memory); (4) \emph{ResCP-style} \citep{neglia2026rescp} runs a window-reset untrained non-leaky 32-D ESN on RevIN-standardized lookbacks (5 fixed seeds: scores averaged in the multi-family suite, half-widths averaged in the prospective suite; \suppsec{S1}) with cosine-softmax CP (plus \emph{Untrained CISSN} K-means); (5) \emph{RevIN K-means / scaled} conditions on causal 4-D window statistics $[\operatorname{mean}_d\mu, \operatorname{std}_d\mu, \operatorname{mean}_d\log\sigma, \operatorname{std}_d\log\sigma]$ via 5-means or log-linear ridge scaling; and (6) \emph{State scaled (per-cell)} fits ridge log-scale regression on standardized states \citep{papadopoulos2002inductive,papadopoulos2011regression}.
+Six adaptive families share these residuals. \emph{State (CISSN)} fits Euclidean K-means on standardized states ($G\le 5$, $\ge 10$ windows per cluster on $\mathcal{D}_{\mathrm{fit}}$ at $\alpha=0.10$, reused across $\alpha$). \emph{PatchTST K-means / kernel} takes top-5 PCA on $\mathcal{D}_{\mathrm{fit}}$ of flattened PatchTST-lite tokens (704-D, \MpSolLongPtPcaVarMin\%--\MpSolLongPtPcaVarMax\% Solar variance, no $2\pi/T$ rotation) with 5-means or cosine-softmax CP. \emph{HopCPT-style} \citep{auer2023conformal} is an untrained static-memory plug-in proxy \citep{guan2023localized}: it weights RevIN-standardized lookbacks via $u_i(x)=\exp(\beta\langle\tilde x,\tilde x_i\rangle)$ with Kish self-weight $w_{n+1}(x)=(n_{\mathrm{eff}}(x)+1)^{-1}$ capped at $\max_{\mathcal{D}_{\mathrm{q}}} r_i$ and $\beta\in\{0,1,2,5,10,20\}$ tuned on $\mathcal{D}_{\mathrm{fit}}$, omitting trained $(W_Q,W_K)$, error-alignment loss, online memory, and fixed-weight guarantees \citep{barber2023beyond,hore2025conformal}. \emph{ResCP-style} \citep{neglia2026rescp} runs an untrained window-reset non-leaky 32-D reservoir on RevIN-standardized lookbacks across 5 fixed draws (averaging scores on historical checks and half-widths uniformly across prospective cohorts). \emph{RevIN K-means / scaled} conditions on causal 4-D window statistics $[\operatorname{mean}_d\mu,\operatorname{std}_d\mu,\operatorname{mean}_d\log\sigma,\operatorname{std}_d\log\sigma]$ via 5-means or ridge scaling, and \emph{State scaled (per-cell)} fits ridge log-scale regression on standardized states \citep{papadopoulos2002inductive,papadopoulos2011regression}.
 
-Matched calendar controls and constructive remedies use first-target phase $p\in\{0,\dots,T-1\}$ ($T\in\{24,96,144\}$ with constructed index on Solar; constructed 7-day cycle on placebo Exchange). \emph{Phase} uses $T$ bins, \emph{Coarse phase} uses $\lfloor pG/T\rfloor$, and \emph{Phase scaled} fits log-space geometric scales $\hat s^{\mathrm{geom}}_{p,h,d}$ on $\mathcal{D}_{\mathrm{fit}}$. Crossed bins (\emph{Phase+State}, \emph{Coarse+State}) fall back to parent clocks when $|\mathcal{D}_{\mathrm{q},b,c}|<m$. Deterministic \emph{Phase full} and \emph{Coarse phase full} calibrate directly on $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$, while \emph{CalSelect} picks among $\{\text{Flat full}, \text{Coarse phase full}, \text{Phase full}\}$ via $\mathcal{D}_{\mathrm{fit}}\to\mathcal{D}_{\mathrm{q}}$ validation. \emph{Phase-normalized} scaling divides by shrunk arithmetic-mean scales $\hat s^{\mathrm{mean}}_{p,h,d}$ (\suppsec{S1}) before fitting non-phase scales on $\mathcal{D}_{\mathrm{q}}$ (\cref{prop:phase_norm}). Delayed-feedback \emph{ACI} \citep{gibbs2021adaptive} clips $\alpha_{h,d}\in[0,1]$ ($\eta=0.005$) using full-horizon lag $t_i+H\le t_j$ for all leads $h\le H$ (trading unclipped coverage guarantees for bounded widths), and \emph{Phase-ACI} applies identical updates to $r_{t,h,d}/\hat s^{\mathrm{mean}}_{p(t),h,d}$. For any paired difference $M - C$ against matched clock $C$ (95\% or Holm CI $[L, U]$, negative favoring $M$), \textbf{Outcome~A} denotes calendar confounding (\emph{A-strong}: $L>0$; \emph{A-weak}: $L\le 0\le U$), \textbf{Outcome~B} requires $U<0$ vs.\ Coarse, Phase, and Flat scaled, and \textbf{Outcome~C} has $U<0$ vs.\ clocks but $U\ge 0$ vs.\ Flat scaled; we flag coverage asymmetry symmetrically whenever either comparator under-covers the other by $>1.0$~pp.
+Matched calendar controls bin first-target diurnal phase $p\in\{0,\dots,T-1\}$ ($T\in\{24,48,96,144\}$; 7-day cycle on Exchange): \emph{Phase} ($T$ bins), \emph{Coarse phase} ($\lfloor pG/T\rfloor$, $G=5$), \emph{Phase scaled} (log-space geometric scales $\hat s^{\mathrm{geom}}_{p,h,d}$ on $\mathcal{D}_{\mathrm{fit}}$), and \emph{WeekPhase} ($2T$ weekday/weekend $\times$ slot with nested fallback $(\text{slot},\text{wknd})\to\text{slot}\to\text{global}$, plus exploratory $7T$ \emph{WeeklyPhase} full). Deterministic \emph{full} clocks calibrate on $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$. \emph{Phase-normalized} scaling divides by shrunk arithmetic-mean scales $\hat s^{\mathrm{mean}}_{p,h,d}$ before fitting non-phase scales strictly on $\mathcal{D}_{\mathrm{fit}}$ and calibrating one global split quantile on $\mathcal{D}_{\mathrm{q}}$.
+
+Two constructive calibrators handle drift over-pooling and heavy-tail blowups (\cref{alg:calibration}). Whereas \emph{pooled CalSelect} chooses only among full-budget clocks on $\mathcal{D}_{\mathrm{fit}}\to\mathcal{D}_{\mathrm{q}}$, \emph{CalSelect+} splits $\mathcal{D}_{\mathrm{fit}}=\mathcal{D}_{\mathrm{fit},1}\cup\mathcal{D}_{\mathrm{fit},2}$ chronologically, fits each $(\mathcal{P},\mathrm{mode})\in\{\text{Flat},\text{Coarse},T,2T\}\times\{\text{full},\text{recent}\}$ on $\mathcal{D}_{\mathrm{fit}}$ or $\mathcal{D}_{\mathrm{fit},2}$, picks the lowest Winkler score on future $\mathcal{D}_{\mathrm{q}}$ (simplest and \texttt{full} on ties), and refits on $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ or $\mathcal{D}_{\mathrm{q}}$. Under online lag-$H$ feedback ($t_i+H\le t_j$), clipped \emph{ACI} \citep{gibbs2021adaptive} and \emph{clipped Phase-ACI} clip $\alpha_{h,d}\in[0,1]$ ($\eta=0.005$) on raw or arithmetic-scaled residuals. Instead, \emph{Phase-ACI+} picks granularity inside $\mathcal{D}_{\mathrm{fit},1}\to\mathcal{D}_{\mathrm{fit},2}$, fits shrunk floored geometric scales $\hat s^{\mathrm{geom},\lambda}_b$ on $\mathcal{D}_{\mathrm{fit}}$, initializes $\tilde q_0$ on $\mathcal{D}_{\mathrm{q}}$, and runs an unclipped delay-block-normalized quantile tracker $\tilde q_j\in\mathbb{R}$ at fixed $\eta_{\mathrm{blk}}=\RemEtaBlk$ with $\mathrm{err}_i^{\mathrm{trk}}=\mathbf{1}\{\tilde r_i>\tilde q_i\}$ and output $q_j=\hat s_{b(t_j)}\max(0,\tilde q_j)$.
+
+For paired $M-C$ against clock $C$ (CI $[L,U]$, negative favoring $M$), \textbf{Outcome~A} denotes confounding (\emph{A-strong}: $L>0$; \emph{A-weak}: $L\le 0\le U$), \textbf{Outcome~B} requires $U<0$ against all matched clocks and Flat scaled, and \textbf{Outcome~C} has $U<0$ against clocks with $U\ge 0$ against Flat scaled; coverage gaps above $1.0$~pp are noted symmetrically.
 
 \begin{algorithm}[t]
-\caption{Matched-control conformal calibration, weighted localization, and clipped Phase-ACI}
+\caption{Matched-control calibration, \texttt{CalSelect+}, and unclipped \texttt{Phase-ACI+}}
 \label{alg:calibration}
 \footnotesize
 \begin{algorithmic}[1]
-\Require Chronological $\mathcal{D}_{\mathrm{fit}}, \mathcal{D}_{\mathrm{q}}$ ($n=\lceil N_{\mathrm{cal}}/2\rceil$), lookbacks $x$, states $s$, residuals $r=|y-\hat y|$, period $T$, $\alpha$, $m=\max(5,\lceil 1/\alpha\rceil)$.
-\State \textbf{Split quantiles:} $Q_\alpha(R_g)$ is the $k$-th order statistic, $k=\min(\lceil(n_g+1)(1-\alpha)\rceil, n_g)$. Set $q^{\mathrm{flat}}=Q_\alpha(R_{\mathcal{D}_{\mathrm{q}}})$, $q^{\mathrm{full}}=Q_\alpha(R_{\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}})$.
-\State \textbf{Adaptive split families:} Fit K-means ($G\le 5$) on $s$, PCA-5 PatchTST embeddings, or RevIN stats on $\mathcal{D}_{\mathrm{fit}}$; fit $\beta$ strictly on $\mathcal{D}_{\mathrm{fit}}$, then evaluate on $\mathcal{D}_{\mathrm{q}}$: $\inf\{u:\sum_{i\in\mathcal{D}_{\mathrm{q}}} w_i(x)\mathbf{1}\{r_i\le u\}\ge 1-\alpha\}$ with Kish $w_{n+1}(x)=(n_{\mathrm{eff}}(x)+1)^{-1}$ (capped at $\max_{\mathcal{D}_{\mathrm{q}}} r_i$); fit ridge $\sigma(s)$ on $\mathcal{D}_{\mathrm{fit}}$.
-\State \textbf{Calendar controls:} Bin $b(p)=p$ (\emph{Phase}) or $\lfloor pG/T\rfloor$ (\emph{Coarse}); calibrate on $\mathcal{D}_{\mathrm{q}}$ and $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ (\emph{full}). Fit geometric $\hat s^{\mathrm{geom}}_{p,h,d}$ on $\mathcal{D}_{\mathrm{fit}}$ (\emph{Phase scaled}).
-\State \textbf{Phase-norm \& Phase-ACI:} Fit arithmetic $\hat s^{\mathrm{mean}}_{p,h,d}$ on $\mathcal{D}_{\mathrm{fit}}$, set $\tilde r=r/\hat s^{\mathrm{mean}}$. \emph{Phase-norm} fits $\hat\sigma(z)$ on $\mathcal{D}_{\mathrm{fit}}$ and calibrates $\tilde r/\hat\sigma(z)$ on $\mathcal{D}_{\mathrm{q}}$. \emph{Phase-ACI} clips $\alpha_{h,d}\leftarrow\operatorname{clip}(\alpha_{h,d}+\eta(\alpha-\mathbf{1}[\tilde r_{t_i}>\tilde q_{t_i}]),0,1)$ over $t_i+H\le t_j$ and outputs $q_{t_j}=\hat s^{\mathrm{mean}}_{p(t_j)}\tilde q_{t_j}$.
+\Require Chronological $\mathcal{D}_{\mathrm{fit}}=\mathcal{D}_{\mathrm{fit},1}\cup\mathcal{D}_{\mathrm{fit},2}$, $\mathcal{D}_{\mathrm{q}}$, lookbacks $x$, states $s$, residuals $r=|y-\hat y|$, periods $(T,2T)$, $\alpha$, $m=\max(5,\lceil 1/\alpha\rceil)$, $\eta_{\mathrm{blk}}=\RemEtaBlk$.
+\State \textbf{Split \& calendar controls:} Rank $k_g=\min(\lceil(n_g+1)(1-\alpha)\rceil,n_g)$ on $\mathcal{D}_{\mathrm{q}}$ gives Flat, Coarse ($G=5$), Phase ($T$), and WeekPhase ($2T$, nested fallback); pooling $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ gives deterministic \emph{full} clocks.
+\State \textbf{Adaptive split families:} Fit K-means ($G\le 5$), PCA-5 PatchTST, RevIN stats, $\beta$, or ridge $\sigma(z)$ strictly on $\mathcal{D}_{\mathrm{fit}}$; calibrate quantiles or Kish-weighted localized scores on $\mathcal{D}_{\mathrm{q}}$.
+\State \textbf{CalSelect+:} Fit $(\mathcal{P},\mathrm{mode})\in\{\text{Flat},\text{Coarse},T,2T\}\times\{\text{full},\text{recent}\}$ on $\mathcal{D}_{\mathrm{fit}}$ (\texttt{full}) or $\mathcal{D}_{\mathrm{fit},2}$ (\texttt{recent}); pick $\arg\min$ Winkler on future $\mathcal{D}_{\mathrm{q}}$; refit on $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ (\texttt{full}) or $\mathcal{D}_{\mathrm{q}}$ (\texttt{recent}).
+\State \textbf{Phase-ACI+:} Select granularity on $\mathcal{D}_{\mathrm{fit},1}\to\mathcal{D}_{\mathrm{fit},2}$; fit shrunk geometric $\hat s^{\mathrm{geom},\lambda}_b$ on $\mathcal{D}_{\mathrm{fit}}$; set $\tilde r=r/\hat s^{\mathrm{geom},\lambda}$, $\tilde q_0=Q_\alpha(\tilde r_{\mathcal{D}_{\mathrm{q}}})$, $\gamma=(\eta_{\mathrm{blk}}/K)\max(\tilde q_0,\varepsilon_\gamma)$. For $j\ge 2$, $\tilde q_j=\tilde q_{j-1}+\gamma\sum_{i\in\mathcal{U}_j}(\mathbf{1}\{\tilde r_i>\tilde q_i\}-\alpha)$, $q_j=\hat s^{\mathrm{geom},\lambda}_{b(t_j)}\max(0,\tilde q_j)$.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Regret, finite-sample, and shift theory}
+\subsection{Theoretical analysis}
 \label{sec:theory}
 
-Fix a cell $(h,d)$ with absolute residual $R\ge 0$, $\mathbb{E}[R]<\infty$, and Winkler score $S_\alpha(q,R)=2q+\frac{2}{\alpha}(R-q)_+$. For any sub-$\sigma$-algebra $\mathcal{G}$, let $F_{R\mid\mathcal{G}}$ be a regular conditional CDF with lower $(1-\alpha)$-quantile $q^\star(\mathcal{G}):=\inf\{u\ge 0: F_{R\mid\mathcal{G}}(u)\ge 1-\alpha\}$. All proofs appear in \suppsec{S1} and cover arbitrary point masses (such as Solar's zero-irradiance atom at $R=0$).
+Fix cell $(h,d)$ with residual $R\ge 0$, $\mathbb{E}[R]<\infty$, and $S_\alpha(q,R)=2q+\frac{2}{\alpha}(R-q)_+$. For any sub-$\sigma$-algebra $\mathcal{G}$, let $F_{R\mid\mathcal{G}}$ be a regular conditional CDF with $q^\star(\mathcal{G}):=\inf\{u\ge 0: F_{R\mid\mathcal{G}}(u)\ge 1-\alpha\}$. Complete proofs appear in \suppsec{S1} and handle arbitrary atoms such as Solar's zero-irradiance mass at $R=0$. At the population level, an adaptive rule beats constant intervals whenever proxy noise and estimation regret stay below calendar variation $\Delta_{\mathrm{cal}}$, even with zero skill beyond phase.
 
 \begin{proposition}[Extended population Winkler regret decomposition]
 \label{prop:winkler_extended}
-Let $P$ and $X$ be random elements on $(\Omega,\mathcal{F},\mathbb{P})$, let $q^{\star,\mathrm{flat}}:=q^\star(\{\emptyset,\Omega\})$ be the population marginal quantile, and let $q:\mathcal{X}\to[0,\infty)$ be any measurable half-width rule with $\mathbb{E}[q(X)]<\infty$ (covering K-means clusters, multiplicative scales $\sigma(X)q_0$, and capped weighted localized CP conditioned on a fixed calibration set). Define $\Delta_{\mathrm{cal}}:=\mathbb{E}[S_\alpha(q^{\star,\mathrm{flat}},R)-S_\alpha(q^\star(P),R)]$, $\Delta_{X\mid P}:=\mathbb{E}[S_\alpha(q^\star(P),R)-S_\alpha(q^\star(P,X),R)]$, $\Delta_{P\mid X}:=\mathbb{E}[S_\alpha(q^\star(X),R)-S_\alpha(q^\star(P,X),R)]$, $\Delta_{P\mid B}:=\mathbb{E}[S_\alpha(q^\star(B),R)-S_\alpha(q^\star(P),R)]$ for any coarse bin $B=b(P)$, and $\mathrm{Regret}(q(X),q^\star(X)):=\frac{2}{\alpha}\mathbb{E}[\int_{q^\star(X)}^{q(X)}(F_{R\mid X}(u)-(1-\alpha))\,du]$, all non-negative. Then
-\begin{align}
-\mathbb{E}\bigl[S_\alpha(q^{\star,\mathrm{flat}},R)-S_\alpha(q(X),R)\bigr]
-&= \Delta_{\mathrm{cal}} - \Delta_{P\mid X} + \Delta_{X\mid P} - \mathrm{Regret}\bigl(q(X),q^\star(X)\bigr), \nonumber\\
+Let $q^{\star,\mathrm{flat}}:=q^\star(\{\emptyset,\Omega\})$ and $q:\mathcal{X}\to[0,\infty)$ be measurable with $\mathbb{E}[q(X)]<\infty$ (covering K-means, scales $\sigma(X)q_0$, and capped weighted CP). With non-negative $\Delta_{\mathrm{cal}}:=\mathbb{E}[S_\alpha(q^{\star,\mathrm{flat}},R)-S_\alpha(q^\star(P),R)]$, $\Delta_{X\mid P}:=\mathbb{E}[S_\alpha(q^\star(P),R)-S_\alpha(q^\star(P,X),R)]$, $\Delta_{P\mid X}:=\mathbb{E}[S_\alpha(q^\star(X),R)-S_\alpha(q^\star(P,X),R)]$, $\Delta_{P\mid B}:=\mathbb{E}[S_\alpha(q^\star(B),R)-S_\alpha(q^\star(P),R)]$ ($B=b(P)$), and $\mathrm{Regret}(q(X),q^\star(X)):=\frac{2}{\alpha}\mathbb{E}[\int_{q^\star(X)}^{q(X)}(F_{R\mid X}(u)-(1-\alpha))\,du]$,
+\begin{equation}
 \mathbb{E}\bigl[S_\alpha(q(X),R)-S_\alpha(q^\star(P),R)\bigr]
-&= \Delta_{P\mid X} + \mathrm{Regret}\bigl(q(X),q^\star(X)\bigr) - \Delta_{X\mid P}.
+= \Delta_{P\mid X} + \mathrm{Regret}\bigl(q(X),q^\star(X)\bigr) - \Delta_{X\mid P},
 \label{eq:prop1}
-\end{align}
-If $R\perp X\mid P$, then $\Delta_{X\mid P}=0$, so $q(X)$ beats Flat CP while losing to Phase if and only if $0 < \Delta_{P\mid X} + \mathrm{Regret}(q(X),q^\star(X)) < \Delta_{\mathrm{cal}}$; under the same condition, coarse bin $B=b(P)$ beats $q(X)$ strictly if and only if $\Delta_{P\mid B} < \Delta_{P\mid X} + \mathrm{Regret}(q(X),q^\star(X))$.
+\end{equation}
+and $\mathbb{E}[S_\alpha(q^{\star,\mathrm{flat}},R)-S_\alpha(q(X),R)] = \Delta_{\mathrm{cal}} - \Delta_{P\mid X} + \Delta_{X\mid P} - \mathrm{Regret}(q(X),q^\star(X))$. Under $R\perp X\mid P$ ($\Delta_{X\mid P}=0$), $q(X)$ beats Flat while losing to Phase iff $0 < \Delta_{P\mid X}+\mathrm{Regret}(q(X),q^\star(X)) < \Delta_{\mathrm{cal}}$, and coarse bin $B$ beats $q(X)$ strictly iff $\Delta_{P\mid B} < \Delta_{P\mid X}+\mathrm{Regret}(q(X),q^\star(X))$.
 \end{proposition}
 
-Population quantiles alone cannot explain why 144-bin Phase cuts Solar Winkler score (\rel{\ClusterSolarLongPhaseRelFlat}) yet degrades Weather (\rel{\FollowupWeatherLongPhaseRelFlat}) at identical per-bin counts ($n_g=24$--$25$), or why calibration profile stability governs transfer under shift. \Cref{thm:finite_shift} decomposes finite-sample estimation and distribution shift explicitly (noting that on overlapping stride-1 multi-step windows, temporal dependence reduces effective $n_g$ below nominal bin counts).
+In finite samples, partitioning into $G$ bins pays an order-statistic variance cost scaling with $1/(n_g f_g)$, while profile shift governs test transfer.
 
-\begin{theorem}[Finite-sample and distribution-shift decomposition for partitioned split CP]
+\begin{theorem}[Finite-sample and distribution-shift decomposition]
 \label{thm:finite_shift}
-Let $\mathcal{P}_0\preceq\mathcal{P}$ be nested deterministic partitions with $G_0\le G$ groups, calibration sample $\mathcal{D}_{\mathrm{q}}$ of size $n$ with reference group CDFs $\{F_g^{\mathrm{cal}}\}$ and quantiles $\{q_g^{\star,\mathrm{cal}}\}$, and independent test pair $(X,R)\sim\mathbb{P}_{\mathrm{test}}$ with group weights $\pi_g^{\mathrm{test}}$, CDFs $\{F_g^{\mathrm{test}}\}$, and quantiles $\{q_g^{\star,\mathrm{test}}\}$.
-\begin{enumerate}
-\item[\textup{(a)}] \emph{Exact identity (arbitrary atoms and dependence).} For any $\mathcal{D}_{\mathrm{q}}$-measurable groupwise half-widths $\hat q_{\mathcal{P}}$, $\hat q_{\mathcal{P}_0}$ with finite expectations,
+Let $\mathcal{P}_0\preceq\mathcal{P}$ be nested deterministic partitions ($G_0\le G$), calibration sample $\mathcal{D}_{\mathrm{q}}$ (size $n$) with proper reference CDFs $\{F_g^{\mathrm{cal}}\}$ and quantiles $\{q_g^{\star,\mathrm{cal}}\}$, and independent test $(X,R)\sim\mathbb{P}_{\mathrm{test}}$ with weights $\pi_g^{\mathrm{test}}$, CDFs $\{F_g^{\mathrm{test}}\}$, and quantiles $\{q_g^{\star,\mathrm{test}}\}$.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\topsep}{1pt}
+\item[\textup{(a)}] \emph{Exact identity (arbitrary atoms and dependence).} For $\mathcal{D}_{\mathrm{q}}$-measurable $\hat q_{\mathcal{P}},\hat q_{\mathcal{P}_0}$ with finite means,
 \begin{equation}
 \mathbb{E}\bigl[S_\alpha(\hat q_{\mathcal{P}},R)-S_\alpha(\hat q_{\mathcal{P}_0},R)\bigr]
 = -\Delta_{\mathcal{P}\mid\mathcal{P}_0}^{\mathrm{test}} + \Delta\mathcal{E}_{\mathrm{est}} + \Delta\mathcal{E}_{\mathrm{shift}} + \Delta\mathcal{E}_{\mathrm{cross}},
 \label{eq:thm1_exact}
 \end{equation}
-where $\Delta_{\mathcal{P}\mid\mathcal{P}_0}^{\mathrm{test}}:=\mathbb{E}_{\mathrm{test}}[S_\alpha(q_{\mathcal{P}_0}^{\star,\mathrm{test}}(X),R)-S_\alpha(q_{\mathcal{P}}^{\star,\mathrm{test}}(X),R)]\ge 0$, $\Delta\mathcal{E}_\bullet := \mathcal{E}_\bullet(\mathcal{P}) - \mathcal{E}_\bullet(\mathcal{P}_0)$, $\mathcal{E}_{\mathrm{est}}(\mathcal{P}):=\frac{2}{\alpha}\sum_g\pi_g^{\mathrm{test}}\mathbb{E}[\int_{q_g^{\star,\mathrm{cal}}}^{\hat q_g}(F_g^{\mathrm{cal}}(u)-(1-\alpha))\,du]\ge 0$, $\mathcal{E}_{\mathrm{shift}}(\mathcal{P}):=\frac{2}{\alpha}\sum_g\pi_g^{\mathrm{test}}\int_{q_g^{\star,\mathrm{test}}}^{q_g^{\star,\mathrm{cal}}}(F_g^{\mathrm{test}}(u)-(1-\alpha))\,du\ge 0$, and $\mathcal{E}_{\mathrm{cross}}(\mathcal{P}):=\frac{2}{\alpha}\sum_g\pi_g^{\mathrm{test}}\mathbb{E}[\int_{q_g^{\star,\mathrm{cal}}}^{\hat q_g}(F_g^{\mathrm{test}}(u)-F_g^{\mathrm{cal}}(u))\,du]$.
-\item[\textup{(b)}] \emph{Order-statistic cost, zero-atom suppression, and $G/n$ heavy-tail scaling.} With i.i.d.\ within-group residuals ($\mathbb{E}_{\mathrm{cal}}[R^2\mid g]<\infty$, $n_g\ge m$), rank $k_g=\lceil(n_g+1)(1-\alpha)\rceil$, and mean Beta probability $p_g:=k_g/(n_g+1)$, each group's estimation cost satisfies an exact incomplete-beta integral identity (\suppsec{S1}). If $F_g^{\mathrm{cal}}(0)=1$ (Solar nighttime), $\mathcal{E}_{\mathrm{est},g}(n_g)=0$ (and decays exponentially whenever $F_g^{\mathrm{cal}}(0)>k_g/n_g$). Conversely, if $F_g^{\mathrm{cal}}$ has $C^1$ density $f_g:=f_g^{\mathrm{cal}}(q_g^{\star,\mathrm{cal}})>0$ and $\mathbb{E}_{\mathrm{cal}}[R^{2+\eta}\mid g]<\infty$ ($\eta>0$, covering heavy-tailed $|t_3|$), with overshoot $\varepsilon_g := k_g-(n_g+1)(1-\alpha)\in[0,1)$,
+with $\Delta\mathcal{E}_\bullet:=\mathcal{E}_\bullet(\mathcal{P})-\mathcal{E}_\bullet(\mathcal{P}_0)$, $\mathcal{E}_{\mathrm{est}}(\mathcal{P}):=\frac{2}{\alpha}\sum_g\pi_g^{\mathrm{test}}\mathbb{E}[\int_{q_g^{\star,\mathrm{cal}}}^{\hat q_g}(F_g^{\mathrm{cal}}(u)-(1-\alpha))\,du]\ge 0$, $\mathcal{E}_{\mathrm{shift}}(\mathcal{P}):=\frac{2}{\alpha}\sum_g\pi_g^{\mathrm{test}}\int_{q_g^{\star,\mathrm{test}}}^{q_g^{\star,\mathrm{cal}}}(F_g^{\mathrm{test}}(u)-(1-\alpha))\,du\ge 0$, and $\mathcal{E}_{\mathrm{cross}}$ integrating $F_g^{\mathrm{test}}-F_g^{\mathrm{cal}}$.
+\item[\textup{(b)}] \emph{Order-statistic cost, zero-atom suppression, and $G/n$ scaling.} For fixed (or conditioned) $n_g\ge m$ and i.i.d.\ within-group residuals ($\mathbb{E}_{\mathrm{cal}}[R^2\mid g]<\infty$), $k_g=\lceil(n_g+1)(1-\alpha)\rceil$, $p_g:=k_g/(n_g+1)$, and $\varepsilon_g:=k_g-(n_g+1)(1-\alpha)\in[0,1)$, $\mathcal{E}_{\mathrm{est},g}(n_g)=0$ whenever $F_g^{\mathrm{cal}}(0)=1$ (decaying exponentially if $F_g^{\mathrm{cal}}(0)>k_g/n_g$). If $q_g^{\star,\mathrm{cal}}>0$ has $C^1$ density $f_g:=f_g^{\mathrm{cal}}(q_g^{\star,\mathrm{cal}})>0$,
 \begin{equation}
 \mathcal{E}_{\mathrm{est},g}(n_g)
 = \frac{1}{\alpha f_g}\!\left(\frac{p_g(1-p_g)}{n_g+2}+\frac{\varepsilon_g^2}{(n_g+1)^2}\right)+O(n_g^{-3/2})
-= \frac{1-\alpha}{n_g f_g}+O(n_g^{-3/2}),
+= \frac{1-\alpha}{n_g f_g}+O(n_g^{-3/2}).
 \label{eq:thm1_local}
 \end{equation}
-so a balanced $G$-group partition incurs $\mathcal{E}_{\mathrm{est}}(\mathcal{P})=\Theta\bigl(\frac{G}{n}\overline{f_g^{-1}}\bigr)$, with pointwise overshoot asymmetry from $\psi'''(1-\alpha)>0$ and small-$n_g$ heavy-tail amplification driven by positive higher-order tail convexity ($\psi^{(4)}(1-\alpha)>0$) and right-tail divergence of $Q_g(U_{(k_g)})$ as $U_{(k_g)}\to 1$.
-\item[\textup{(c)}] \emph{Profile-stability crossover and pooling under drift.} Under $\pi_g^{\mathrm{cal}}=\pi_g^{\mathrm{test}}$ and local $O(\delta)$ group shifts around a $C^2$ baseline $F_0$ ($f_0=F_0'(q_0^\star)>0$), let $\tilde q_g^{\mathrm{split}}:=q_g^{\star,\mathrm{split}}-\sum_j\pi_j^{\mathrm{test}}q_j^{\star,\mathrm{split}}$ ($\mathrm{split}\in\{\mathrm{cal},\mathrm{test}\}$) be centered quantile profiles with equal norm $\|\tilde q^{\mathrm{cal}}\|=\|\tilde q^{\mathrm{test}}\|>0$ and correlation $r_{\mathrm{prof}}$ (empirically proxied calibration-only by Prof.\ $r$). Global level shift cancels against Flat CP; to leading order $O(\delta^2)$ (with $\Delta\mathcal{E}_{\mathrm{cross}}=O(\delta G/n)$ negligible when $G/n=O(\delta^2)$), partitioned split CP beats Flat CP if and only if $r_{\mathrm{prof}} > \frac{1}{2} + \frac{\alpha\Delta\mathcal{E}_{\mathrm{est}}}{2f_0\|\tilde q^{\mathrm{cal}}\|^2}$, and population calendar bins beat an attenuated proxy $\tilde q^{\mathrm{proxy,cal}}=\lambda\tilde q^{\mathrm{cal}}$ ($\lambda\in(0,1)$) if and only if $r_{\mathrm{prof}} > (1+\lambda)/2$ (whereas on $(\lambda/2, 1/2)$ shrinkage alone lets a noisy proxy beat both Flat and Coarse with zero non-phase signal). Pooling $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ satisfies $\min(q_g^{\star,\mathrm{fit}},q_g^{\star,\mathrm{q}})\le q_g^{\star,\mathrm{full}}\le\max(q_g^{\star,\mathrm{fit}},q_g^{\star,\mathrm{q}})$, raising $\mathcal{E}_{\mathrm{shift}}$ under monotone drift ($q_g^{\star,\mathrm{q}}$ between $q_g^{\star,\mathrm{fit}}$ and $q_g^{\star,\mathrm{test}}$) while lowering variance and shift under stationary or full/overshooting mean-reverting drift ($q_g^{\star,\mathrm{fit}}$ between $q_g^{\star,\mathrm{test}}$ and $q_g^{\star,\mathrm{q}}$).
+Under uniform regularity, $n_g=\Theta(n/G)$, and $\overline{f_g^{-1}}:=\sum_g\pi_g^{\mathrm{test}}f_g^{-1}$, $\mathcal{E}_{\mathrm{est}}(\mathcal{P})=\Theta(\frac{G}{n}\overline{f_g^{-1}})$ (matching MSE $\frac{1}{\alpha}f_g\mathbb{E}[(\hat q_g-q_g^{\star,\mathrm{cal}})^2]+O(n_g^{-3/2})$ if $\mathbb{E}_{\mathrm{cal}}[R^{2+\eta}\mid g]<\infty$), with heavy-tail amplification from $\psi'''(1-\alpha)>0$, $\psi^{(4)}(1-\alpha)>0$ ($f_g\in C^2$), and right-tail divergence of $Q_g(U_{(k_g)})$.
+\item[\textup{(c)}] \emph{Profile-stability crossover and pooling under drift.} Under $\pi_g^{\mathrm{cal}}=\pi_g^{\mathrm{test}}$ and local $O(\delta)$ shifts around $F_0\in C^2$ ($f_0=F_0'(q_0^\star)>0$), endow centered profiles $\tilde q_g^{\mathrm{split}}$ with $\|v\|^2:=\sum_g\pi_g^{\mathrm{test}}v_g^2$ and $r_{\mathrm{prof}}:=\langle\tilde q^{\mathrm{cal}},\tilde q^{\mathrm{test}}\rangle_{\pi^{\mathrm{test}}}/(\|\tilde q^{\mathrm{cal}}\|\|\tilde q^{\mathrm{test}}\|)$. When $\|\tilde q^{\mathrm{cal}}\|=\|\tilde q^{\mathrm{test}}\|>0$ and $G/n=O(\delta^2)$ ($\Delta\mathcal{E}_{\mathrm{cross}}=O(\delta G/n)$), partitioned CP beats Flat iff $r_{\mathrm{prof}}>\frac{1}{2}+\frac{\alpha\Delta\mathcal{E}_{\mathrm{est}}}{2f_0\|\tilde q^{\mathrm{cal}}\|^2}$, and population calendars beat an equal-mean proxy $\lambda\tilde q^{\mathrm{cal}}$ ($\lambda\in(0,1)$) iff $r_{\mathrm{prof}}>(1+\lambda)/2$. Pooling $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ satisfies $\min(q_g^{\star,\mathrm{fit}},q_g^{\star,\mathrm{q}})\le q_g^{\star,\mathrm{full}}\le\max(q_g^{\star,\mathrm{fit}},q_g^{\star,\mathrm{q}})$, raising $\mathcal{E}_{\mathrm{shift}}$ under monotone drift while lowering variance and shift under stationary or full/overshooting mean-reversion.
 \end{enumerate}
 \end{theorem}
 
-\begin{corollary}[Zero data-splitting tax for deterministic calendar partitions]
+On stationary strong-mixing stride-1 windows, Bahadur asymptotics replace $n_g$ in \eqref{eq:thm1_local} by $n_{g,\mathrm{eff}}:=n_g\alpha(1-\alpha)/\sigma_{\mathrm{LR},g}^2$ ($\sigma_{\mathrm{LR},g}^2:=\alpha(1-\alpha)+2\sum_{\ell=1}^\infty\operatorname{Cov}(\mathbf{1}\{R_{g,0}\le q_g^\star\},\mathbf{1}\{R_{g,\ell}\le q_g^\star\})$) while preserving the directional $2\times$ pooling gain of deterministic calendars.
+
+\begin{corollary}[Zero data-splitting tax]
 \label{cor:zero_split_tax}
-On a calibration budget of $2n$ windows, any partition fitted on $\mathcal{D}_{\mathrm{fit}}$ calibrates on $n_g$ windows in $\mathcal{D}_{\mathrm{q}}$, whereas a deterministic calendar partition fits zero parameters and calibrates on $2n_g$ windows in $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$. Under the idealized stationary i.i.d.\ setting of \cref{thm:finite_shift}b, pooling halves the leading estimation cost $\mathcal{E}_{\mathrm{est}}$, reduces the worst-case rank-overshoot bound from $(n_g+1)^{-1}$ to $(2n_g+1)^{-1}$, and lowers the per-half fallback threshold from $m$ to $\lceil m/2\rceil$. Paired diagnostic tests must hold $\mathcal{D}_{\mathrm{q}}$ fixed to remove this $2\times$ sample advantage; deployed calendar calibrators gain from pooling whenever drift is non-monotone.
+On a $2n$-window budget, learned partitions calibrate on $n_g$ windows in $\mathcal{D}_{\mathrm{q}}$, whereas deterministic calendars use $2n_g$ windows in $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$. Under stationary i.i.d.\ conditions, pooling halves leading $\mathcal{E}_{\mathrm{est}}$, cuts worst-case overshoot from $(n_g+1)^{-1}$ to $(2n_g+1)^{-1}$, and lowers the per-half fallback threshold from $m$ to $\lceil m/2\rceil$.
 \end{corollary}
+
+When a series carries nested diurnal and weekly cycles, omitting the finer clock lets a proxy beat the coarser clock without non-calendar skill, yet extra bins pay an unbalanced variance cost.
+
+\begin{corollary}[Multi-period nested calendar regret and finite-sample trade-off]
+\label{cor:multiperiod}
+For nested calendars $P_1\preceq P_2$ ($G_1<G_2$) with $\Delta_{P_2\mid P_1}:=\mathbb{E}[S_\alpha(q^\star(P_1),R)-S_\alpha(q^\star(P_2),R)]\ge 0$,
+$\mathbb{E}[S_\alpha(q(X),R)-S_\alpha(q^\star(P_1),R)] = \Delta_{P_2\mid X}+\mathrm{Regret}(q(X),q^\star(X))-\Delta_{X\mid P_2}-\Delta_{P_2\mid P_1}$.
+Under $R\perp X\mid P_2$, $q(X)$ beats $P_1$ while losing to $P_2$ iff $0<\Delta_{P_2\mid X}+\mathrm{Regret}(q(X),q^\star(X))<\Delta_{P_2\mid P_1}$; beating $P_2$ certifies $\Delta_{X\mid P_2}>0$. Under stationary regularity on size $N\in\{n,2n\}$ with matched $\pi_g=N_g/N>0$ and $N_g\ge m$, bin weights $\pi_g$ cancel even for unbalanced calendars:
+\begin{equation}
+\mathbb{E}\bigl[S_\alpha(\hat q_{\mathcal{P}_2},R)-S_\alpha(\hat q_{\mathcal{P}_1},R)\bigr]
+= -\Delta_{\mathcal{P}_2\mid\mathcal{P}_1}
++ \frac{1-\alpha}{N}\!\left(\sum_{g\in\mathcal{P}_2^{\mathrm{act}}} f_g^{-1} - \sum_{p\in\mathcal{P}_1^{\mathrm{act}}} f_p^{-1}\right)
++ O\!\left(\sum_{g\in\mathcal{P}_2^{\mathrm{act}}} N^{-3/2}\pi_g^{-1/2}\right).
+\label{eq:cor_multiperiod_var}
+\end{equation}
+For diurnal $T$ vs.\ WeekPhase $2T$ ($\pi_{0,p}=\frac{5}{7T}$, $\pi_{1,p}=\frac{2}{7T}$), homogeneous gain needs $\Delta_{\mathcal{P}_2\mid\mathcal{P}_1}>\frac{(1-\alpha)T}{Nf_0}$ (halved by $2n$ pooling), and avoiding weekend-bin fallback needs $N\ge\frac{7}{2}mT$.
+\end{corollary}
+
+Two further static results govern non-phase conditioning and drift-safe calendar selection under heavy tails and $B$-dependent windows.
 
 \begin{proposition}[Non-sparse phase-normalized multiplicative conditioning]
 \label{prop:phase_norm}
-Under $R = s(P)\sigma(Z)\varepsilon$ with $s(P)>0$, $\sigma(Z)>0$, $\varepsilon\perp(P,Z)$, i.i.d.\ $\mathcal{D}_{\mathrm{q}}$, and independent test $(P,Z,R)$, fitting $(\hat s_n,\hat\sigma_n)$ on $\mathcal{D}_{\mathrm{fit}}$ and calibrating one global split quantile $\hat q_{0,n}$ on $\hat\varepsilon_i = R_i/(\hat s_n(P_i)\hat\sigma_n(Z_i))$ across all $n$ windows of $\mathcal{D}_{\mathrm{q}}$ eliminates $T\times G$ discrete-crossing sample depletion ($n/(TG)\to n$, zero cross-cell fallbacks). Whenever there exist constants $c_1, c_2 > 0$ such that the uniform relative scale error $\delta_n := \sup_{p,z}|\hat s_n(p)\hat\sigma_n(z)/(c_1 c_2 s(p)\sigma(z))-1|\xrightarrow{\mathbb{P}} 0$, the half-width $\hat q_{\mathrm{PN},n}(P,Z)=\hat s_n(P)\hat\sigma_n(Z)\hat q_{0,n}$ satisfies a finite-sample order-statistic sandwich and recovers the exact within-phase population gain $\Delta_{Z\mid P}$ in probability (\suppsec{S1}).
+Under $R=s(P)\sigma(Z)\varepsilon$ ($s,\sigma>0$, $\varepsilon\perp(P,Z)$), i.i.d.\ $\mathcal{D}_{\mathrm{q}}$, and independent test $(P,Z,R)$, fitting $(\hat s_n,\hat\sigma_n)$ on $\mathcal{D}_{\mathrm{fit}}$ and calibrating one global split quantile $\hat q_{0,n}$ on $\hat\varepsilon_i=R_i/(\hat s_n(P_i)\hat\sigma_n(Z_i))$ removes $T\times G$ depletion. Whenever $\delta_n:=\sup_{p,z}|\hat s_n(p)\hat\sigma_n(z)/(c_1c_2 s(p)\sigma(z))-1|\xrightarrow{\mathbb{P}}0$ ($c_1,c_2>0$), $\hat q_{\mathrm{PN},n}=\hat s_n\hat\sigma_n\hat q_{0,n}$ recovers $\Delta_{Z\mid P}$ in probability.
 \end{proposition}
+
+\begin{theorem}[Zero-leakage chronological selection and drift-safety of \texttt{CalSelect+}]
+\label{thm:calselect_plus}
+Fit each $c=(\mathcal{P},\mathrm{mode})\in\mathcal{C}=\mathcal{M}_{\mathrm{part}}\times\{\mathrm{full},\mathrm{recent}\}$ ($K=|\mathcal{C}|\ge 2$) on $\mathcal{D}_{\mathrm{fit}}$ or $\mathcal{D}_{\mathrm{fit},2}$, pick $\hat c\in\arg\min_{c\in\mathcal{C}}\widehat L_{\mathrm{val}}(c)$ on future $\mathcal{D}_{\mathrm{q}}$ (size $n$), and refit $\widehat{\mathcal{P}}$ on $\mathcal{D}_{\mathrm{fit}}\cup\mathcal{D}_{\mathrm{q}}$ or $\mathcal{D}_{\mathrm{q}}$.
+\textup{(a)}~\emph{Heavy-tail-safe oracle:} If $\mathcal{D}_{\mathrm{q}}\perp\mathcal{D}_{\mathrm{fit}}$ is $B$-dependent ($n\ge B$) with common marginal $\mathbb{P}_{\mathrm{q}}$ and $\mathbb{E}_{\mathbb{P}_{\mathrm{q}}}[\|R\|_1]<\infty$ (no boundedness or second moment), then with probability $\ge 1-\delta$ (regardless of fallbacks on $\mathcal{D}_{\mathrm{fit},2}$),
+\begin{equation}
+L_{\mathrm{q}}(\hat c)-\min_{c\in\mathcal{C}} L_{\mathrm{q}}(c)
+\le \frac{4\max(\alpha,1-\alpha)}{\alpha}\,\widehat Q_{\max}(\mathcal{D}_{\mathrm{fit}})\,\sqrt{\frac{\ln(K/\delta)}{2\lfloor n/B\rfloor}},
+\label{eq:calselect_oracle}
+\end{equation}
+where $\widehat Q_{\max}(\mathcal{D}_{\mathrm{fit}}):=\max_c\sup_x\frac{1}{HD}\sum_{h,d}\hat q_{c,h,d}^{\mathrm{val}}(x)<\infty$.
+\textup{(b)}~\emph{Drift-safety:} Under local $C^2$ shift regularity ($|\mathcal{D}_{\mathrm{fit}}|=|\mathcal{D}_{\mathrm{q}}|=n$, $n_g/2\ge m$), stationarity or full/overshooting mean-reversion favors \texttt{full}. Under linear drift $q_g(t)=q_{g,0}+v_g t$ (unit $n$ origins) and gap $\tau\ge 0$, validation rejects pooling iff $\|v\|^2>\frac{16\alpha(1-\alpha)G}{7 n f_0^2}$ (deployment threshold $\frac{\alpha(1-\alpha)G}{(2.5+2\tau)n f_0^2}$), so $\mathbb{P}(\widehat{\mathrm{mode}}=\mathrm{recent})\to 1$ for any fixed $\|v\|>0$ as $G/n\to 0$, $n/B\to\infty$.
+\end{theorem}
+
+For online calibration, floored geometric scales avoid Pareto worst-bin blowups and zero-median collapse, and pairing them with an unclipped delay-block-normalized tracker guarantees exact coverage under arbitrary dependence.
+
+\begin{proposition}[Heavy-tail scale concentration: geometric versus arithmetic means]
+\label{prop:geom_scale}
+Let $R_i=s_{b(i)}\varepsilon_i$ ($s_b>0$) on $\mathcal{D}_{\mathrm{fit}}$ ($n=\sum_{b=0}^{G-1}n_b$, $n_{\min}=\min_b n_b$, $n_{\max}=\max_b n_b$) with i.i.d.\ $\varepsilon_i\sim\mathrm{Pareto}(x_0,\nu)$ ($\nu>0$) and $\tau_{\mathrm{log}}\le\min_b(s_b x_0)$. With $c_{\mathrm{geom}}:=x_0 e^{1/\nu}$, $\hat s_b^{\mathrm{geom}}:=\exp(\frac{1}{n_b}\sum_{i\in b}\log\max(R_i,\tau_{\mathrm{log}}))$, and $\hat s_b^{\mathrm{mean}}:=\frac{1}{n_b}\sum_{i\in b}R_i$: \textup{(a)} for every $\nu>0$ (including $\nu\le 2$), with probability $\ge 1-\delta$, $\max_b|\log(\hat s_b^{\mathrm{geom}}/(c_{\mathrm{geom}}s_b))|\le \nu^{-1}(\sqrt{2\ln(2G/\delta)/n_{\min}}+2\ln(2G/\delta)/n_{\min})$; \textup{(b)} conversely, $\operatorname{Var}(\hat s_b^{\mathrm{mean}})=\infty$ for $\nu\le 2$, and for $\nu>1$, with probability $\ge 1-e^{-1}$, $\max_b \hat s_b^{\mathrm{mean}}/\mathbb{E}[R\mid b] > \frac{\nu-1}{\nu}(1 - n_{\max}^{-1} + n^{1/\nu}/n_{\max})$ ($\ge \frac{\nu-1}{\nu}G^{1/\nu}n_{\max}^{-(1-1/\nu)}$ for equal $n_b$). Floored geometric scales also avoid sample-median zero-collapse when $\mathbb{P}(R=0\mid b)\ge 0.5$.
+\end{proposition}
+
+\begin{theorem}[Zero-wind-up, delay-block invariance, and coverage of \texttt{Phase-ACI+}]
+\label{thm:phase_qaci}
+Fix positive causal scales $\hat s_b\ge s_{\min}>0$ on partition $b(t)$, test origins $t_1<\dots<t_N$ with lag $H\ge 1$, spacing $\Delta t_{\min}:=\min_j(t_{j+1}-t_j)\ge 1$, and concurrency $K:=\lceil H/\Delta t_{\min}\rceil$ ($1$ if $N=1$). With $\tilde r_j:=r_j/\hat s_{b(t_j)}$, $\tilde q_1:=\tilde q_0\ge 0$, $\tilde q_{\mathrm{step}}:=\max(\tilde q_0,\varepsilon_\gamma)$, and $\gamma=(\eta_{\mathrm{blk}}/K)\tilde q_{\mathrm{step}}$ ($\eta_{\mathrm{blk}}>0$), update over newly resolved origins $\mathcal{U}_j:=\{i<j: t_i+H\le t_j,\; (j=1\text{ or }t_i+H>t_{j-1})\}$:
+\begin{equation}
+\tilde q_j = \tilde q_{j-1} + \gamma\sum_{i\in\mathcal{U}_j}\bigl(\mathrm{err}_i^{\mathrm{trk}}-\alpha\bigr),
+\qquad \mathrm{err}_i^{\mathrm{trk}}:=\mathbf{1}\{\tilde r_i>\tilde q_i\},
+\qquad q_j:=\hat s_{b(t_j)}\max(0,\tilde q_j).
+\label{eq:phase_qaci}
+\end{equation}
+With $B_N:=\max_{i\le N}\tilde r_i$, $N_{\mathrm{eff}}:=N/K$, and $Z_{\mathrm{neg}}:=\sum_{i=1}^N\mathbf{1}\{\tilde q_i<0,\tilde r_i=0\}$, every sequence $\{r_i\}_{i=1}^N$ satisfies:
+\textup{(a)}~\emph{Delay-invariant zero-wind-up:} $-\eta_{\mathrm{blk}}\alpha\tilde q_{\mathrm{step}}\le\tilde q_j\le\max(\tilde q_0,B_N)+\eta_{\mathrm{blk}}(1-\alpha)\tilde q_{\mathrm{step}}$;
+\textup{(b)}~\emph{Exact $O(1/N_{\mathrm{eff}})$ coverage:}
+\begin{equation}
+-\frac{\tilde q_0/\tilde q_{\mathrm{step}}+\alpha\eta_{\mathrm{blk}}}{\eta_{\mathrm{blk}}N_{\mathrm{eff}}}
+\le \frac{1}{N}\sum_{i=1}^N\bigl(\mathrm{err}_i^{\mathrm{trk}}-\alpha\bigr)
+\le \frac{(B_N-\tilde q_0)_+/\tilde q_{\mathrm{step}}+(1-\alpha)\eta_{\mathrm{blk}}}{\eta_{\mathrm{blk}}N_{\mathrm{eff}}},
+\label{eq:qaci_cov}
+\end{equation}
+and $\frac{1}{N}\sum_{i=1}^N\mathbf{1}\{r_i\le q_i\} = 1-\frac{1}{N}\sum_{i=1}^N\mathrm{err}_i^{\mathrm{trk}}+\frac{Z_{\mathrm{neg}}}{N}\ge 1-\alpha-\frac{(B_N-\tilde q_0)_+/\tilde q_{\mathrm{step}}+(1-\alpha)\eta_{\mathrm{blk}}}{\eta_{\mathrm{blk}}N_{\mathrm{eff}}}$;
+\textup{(c)}~\emph{Heavy-tail asymptotic coverage:} If $B_N/N\to 0$ a.s.\ (implied without independence or stationarity by $\sup_i\mathbb{E}[\tilde r_i^{1+\delta}]<\infty$ or identically distributed $\tilde r_i$ with $\mathbb{E}[\tilde r_1]<\infty$), then $\frac{1}{N}\sum_{i=1}^N\mathrm{err}_i^{\mathrm{trk}}\to\alpha$ and $\liminf_{N\to\infty}\frac{1}{N}\sum_{i=1}^N\mathbf{1}\{r_i\le q_i\}\ge 1-\alpha$ a.s.\ (equality when $\mathbb{P}(r_i=0)=0$). Setting $\eta_{\mathrm{blk}}=0$ recovers static normalized split CP.
+\end{theorem}
+
+Delay-block normalization caps worst-case lag overshoot at $0.27\,\tilde q_0$ and negative excursion at $-0.03\,\tilde q_0$ ($\eta_{\mathrm{blk}}=\RemEtaBlk$, $\alpha=0.10$) across every $H$ and stride, preventing stride-1 oscillation at $K=336$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_theory_synthetic.pdf}
-\caption{Idealized i.i.d.\ verification of \cref{prop:winkler_extended,thm:finite_shift,cor:zero_split_tax,prop:phase_norm} ($\alpha=0.10$, \supptab{S16}). (a) Regime~I confirms 100\% Outcome~A; Regime~II confirms \SynRegTwoOutcomeBRate\% Outcome~B power and non-sparse Phase-norm (\SynRegTwoPhaseNormFallbackPct\% fallbacks) over sparse Phase+State (\SynRegTwoPhaseStateFallbackPct\% fallbacks). (b) \Cref{thm:finite_shift} (lines) matches Monte Carlo (markers) within \rel{\SynRegThreeMaxThmErr} across the $G$-sweep, reproducing Solar vs.\ heavy-tailed $|t_3|$ Weather and \cref{cor:zero_split_tax} pooling. (c) Profile drift confirms the \cref{thm:finite_shift}c crossover at $r\approx\SynRegThreeDriftCoarseCross$.}
+\includegraphics[width=0.96\linewidth]{figures/fig_theory_synthetic.pdf}
+\caption{Controlled i.i.d.\ simulation verification ($\alpha=0.10$, \supptab{S16}). (a) Regime~I gives 100\% Outcome~A; Regime~II reaches \SynRegTwoOutcomeBRate\% Outcome~B power while Phase-norm avoids cross-cell fallbacks (\SynRegTwoPhaseNormFallbackPct\% vs.\ \SynRegTwoPhaseStateFallbackPct\%). (b) Analytical curves match Monte Carlo within \rel{\SynRegThreeMaxThmErr}. (c) Profile drift reproduces the $r\approx\SynRegThreeDriftCoarseCross$ crossover ($r\ge 0.8$ shaded).}
 \label{fig:theory_synthetic}
 \end{figure}
 
-Three idealized i.i.d.\ simulations (\cref{fig:theory_synthetic}, \suppsec{S10}) verify these analytical formulas without temporal overlap. In \emph{Regime~I} (pure phase proxy, $\Delta_{X\mid P}=0$, 30 runs), K-means (\rel{\SynRegOneKmeansRelFlat}), kernel (\rel{\SynRegOneKernelRelFlat}), and scaled (\rel{\SynRegOneScaledRelFlat}) beat Flat paired yet lose to Coarse (\rel{\SynRegOneScaledRelCoarse} to \rel{\SynRegOneKmeansRelCoarse}) and Phase (100\% Outcome~A; \cref{prop:winkler_extended} max error \rel{\SynRegOneMaxErrFlat}). In \emph{Regime~II} (within-phase volatility, $T=144, G=5, n=3600$), state K-means beats Coarse (\rel{\SynRegTwoStateRelCoarse}) and Phase (\rel{\SynRegTwoStateRelPhase}) in \SynRegTwoOutcomeBRate\% of runs; Phase+State suffers \SynRegTwoPhaseStateFallbackPct\% fallbacks (\rel{\SynRegTwoPhaseStateRelPhase}), whereas non-sparse Phase-norm has \SynRegTwoPhaseNormFallbackPct\% fallbacks (\rel{\SynRegTwoPhaseNormRelPhase}) and recovers \SynRegTwoPhaseNormRecoveryPct\% of oracle $\Delta_{Z\mid P}$ at $n=14400$. In \emph{Regime~III} ($n=3500$), \cref{thm:finite_shift} matches Monte Carlo across all 24 $(G, \text{tail}, \text{budget})$ cells within \rel{\SynRegThreeMaxThmErr}, reproducing Solar-like ($G=144$: \rel{\SynRegThreeSolarFine} vs.\ \rel{\SynRegThreeSolarFineThm}) vs.\ $|t_3|$ Weather-like ($G=5$: \rel{\SynRegThreeWeatherCoarse}; $G=144$: \rel{\SynRegThreeWeatherFine} vs.\ \rel{\SynRegThreeWeatherFineThm}) and cutting Weather $G=144$ cost by \SynRegThreeCorOneEstRedPct\% via \cref{cor:zero_split_tax} (\rel{\SynRegThreeWeatherFineFull}); Regimes~IIIb--IIIc verify the crossover ($r\approx \SynRegThreeDriftCoarseCross$--\SynRegThreeDriftStateCross) and pooling gains under stationary (\rel{\SynRegThreePoolStat}) and full mean-reverting (\rel{\SynRegThreePoolRev}) drift vs.\ loss under monotone drift (\rel{\SynRegThreePoolMono}).
+Three controlled i.i.d.\ simulations verify these predictions (\cref{fig:theory_synthetic}, \supptab{S16}). Regime~I gives 100\% Outcome~A (max error \rel{\SynRegOneMaxErrFlat}); Regime~II reaches \SynRegTwoOutcomeBRate\% Outcome~B power while Phase-norm recovers \SynRegTwoPhaseNormRecoveryPct\% of oracle $\Delta_{Z\mid P}$ with zero fallbacks. Across all 24 $(G,\text{tail},\text{budget})$ cells of Regime~III, analytical curves match Monte Carlo within \rel{\SynRegThreeMaxThmErr}, reproducing the Solar ($G=144$: \rel{\SynRegThreeSolarFine}) versus heavy-tailed $|t_3|$ Weather reversal (\rel{\SynRegThreeWeatherFine}, cut \SynRegThreeCorOneEstRedPct\% by pooling), the $r\approx\SynRegThreeDriftCoarseCross$ crossover, and stationary or mean-reverting pooling gains (\rel{\SynRegThreePoolStat}/\rel{\SynRegThreePoolRev}) versus monotone drift loss (\rel{\SynRegThreePoolMono}).
 
-\section{Experimental setup and pre-registered protocol}
+\section{Experimental setup and prospective evaluation}
 \label{sec:protocol}
 
 \begin{table}[t]
 \centering
-\caption{Nine benchmark datasets and stride-one window counts ($H=336$; $^\ast$Traffic at primary $H=96$). Traffic, ETTm1, and ETTm2 were untouched before the sealed prespecification (\cref{sec:protocol}).}
+\caption{Eleven public benchmark datasets and stride-one window counts ($H=336$; $^\star$Traffic at $H=96$; $^\ddagger$Cohort~2 shown at $H=96$). Prospective Cohorts~1 and 2 were held out under fixed evaluation protocols established before accessing test observations.}
 \label{tab:datasets}
 \footnotesize
-\renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.01}
+\setlength{\tabcolsep}{3.2pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrlrrrrrl}
 \toprule
 Dataset & Ch. & Freq. & $T$ & Train & Cal. & Val. & Test & Role \\
 \midrule
-ECL & 321 & 1 h & 24 & 14299 & 3347 & 2295 & 4927 & Historical (stage 1) + desc. DLinear \\
-Solar & 137 & 10 min & 144 & 29003 & 7023 & 4921 & 10177 & Historical (stage 1) + multi-family \\
-ETTh1 & 7 & 1 h & 24 & 6481 & 1393 & 2545 & 2545 & Development diagnostic \\
-ETTh2 & 7 & 1 h & 24 & 6481 & 1393 & 2545 & 2545 & Reused + RevIN ablation \\
-Weather & 21 & 10 min & 144 & 29079 & 7042 & 4934 & 10205 & Reused + RevIN ablation \\
-Exchange & 8 & 1 day & 7 & 3818 & 727 & 423 & 1184 & Reused placebo (no daily cycle) \\
+ECL & 321 & 1 h & 24 & 14,299 & 3,347 & 2,295 & 4,927 & Historical + descriptive DLinear \\
+Solar & 137 & 10 min & 144 & 29,003 & 7,023 & 4,921 & 10,177 & Historical + multi-family \\
+ETTh1 & 7 & 1 h & 24 & 6,481 & 1,393 & 2,545 & 2,545 & Development diagnostic \\
+ETTh2 & 7 & 1 h & 24 & 6,481 & 1,393 & 2,545 & 2,545 & Historical + RevIN ablation \\
+Weather & 21 & 10 min & 144 & 29,079 & 7,042 & 4,934 & 10,205 & Historical + RevIN ablation \\
+Exchange & 8 & 1 day & 7 & 3,818 & 727 & 423 & 1,184 & Placebo (no daily cycle) \\
 \midrule
-Traffic$^\ast$ & 862 & 1 h & 24 & 9633 & 2361 & 1659 & 3415 & \textbf{Prospective independent ($H=96$)} \\
-ETTm1 & 7 & 15 min & 96 & 27217 & 6577 & 11185 & 11185 & Prospective period-96 replication \\
-ETTm2 & 7 & 15 min & 96 & 27217 & 6577 & 11185 & 11185 & Prospective period-96 replication \\
+Traffic$^\star$ & 862 & 1 h & 24 & 9,633 & 2,361 & 1,659 & 3,415 & Cohort~1 independent ($H=96$) \\
+ETTm1 & 7 & 15 min & 96 & 27,217 & 6,577 & 11,185 & 11,185 & Cohort~1 period-96 replication \\
+ETTm2 & 7 & 15 min & 96 & 27,217 & 6,577 & 11,185 & 11,185 & Cohort~1 period-96 replication \\
+\midrule
+AusElec$^\ddagger$ & 5 & 30 min & 48 & 39,080 & 9,723 & 6,917 & 13,932 & \textbf{Cohort~2 independent ($H\in\{96,336\}$)} \\
+BeijingAir$^\ddagger$ & 10 & 1 h & 24 & 19,444 & 4,814 & 3,411 & 6,919 & \textbf{Cohort~2 independent ($H\in\{96,192\}$)} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-We evaluate nine public datasets (\cref{tab:datasets}): six historical series \citep{lai2018modeling,zhou2021informer,wu2021autoformer} (ECL, Solar, ETTh1, ETTh2, Weather, Exchange) and three untouched prospective series (Traffic \citep{lai2018modeling,wu2021autoformer}, ETTm1, ETTm2 \citep{zhou2021informer}). Chronological splits follow Train$\to$Cal.$\to$Val.$\to$Test with pre-calibration train standardization and causal RevIN; placing Val.\ between Cal.\ and Test creates a 1--4 month gap amplifying shift for all static calibrators, and our custom-CSV loader shifts test starts 1--2 rows earlier than reference LTSF scripts while keeping paired calibrators aligned (\suppsec{S6}). Forecasters train up to 20 epochs (patience 5, Adam, lr $10^{-3}\to 10^{-5}$ cosine, batch 128, dropout $0.05$, seeds $42,123,456$). Hardware provenance is separated (\suppsec{S6}): H100 runs (Machine~B: \HistMachineBRuns{} grid + \HistMachineBSolarBase{} Solar baseline runs) supply historical ECL/Solar comparisons alongside supplementary MC-Dropout \citep{gal2016dropout}, deep ensembles \citep{lakshminarayanan2017simple}, DeepState-lite \citep{rangapuram2018deep}, and signed-rank \citep{wilcoxon1945individual} checks (\suppsec{S2}, \suppsec{S3}, \suppsec{S5}); RTX~5080 Laptop runs (Machine~A: \HistMachineACissn{} CISSN, \HistMachineADeepstate{} DeepState-lite, \HistMachineASolarBase{} Solar baselines, \HistMachineAReloaded{} reloaded, 12 RevIN ablation, and \ProspTotalRuns{} prospective runs) supply multi-family, causal RevIN, and prospective evaluations, matching historical Weather/ETTh2/Exchange identically, Solar DLinear to 6 decimals, and Solar PatchTST-lite within $0.03\%$--$0.17\%$.
+We evaluate 11 public benchmarks (\cref{tab:datasets}): six historical series \citep{lai2018modeling,zhou2021informer,wu2021autoformer}, three held-out series in Prospective Cohort~1 (Traffic \citep{lai2018modeling,wu2021autoformer}, ETTm1, ETTm2 \citep{zhou2021informer}), and two held-out domains in Prospective Cohort~2. Australian Electricity Demand (\emph{AusElec}) records 5-state regional grid load (\RemAusRows{} half-hourly rows, 2011--2015 AEST, $T=\RemAusPeriod$, $2T=\RemAusPeriodTwoT$; \citealp{godahewa2021monash}); Beijing Air Quality (\emph{BeijingAir}) averages 12 Beijing air-pollution and meteorological stations (\RemBeijingRows{} hourly rows, 2013--2017 UTC+8, \RemBeijingChannels{} channels, $T=\RemBeijingPeriod$, $2T=\RemBeijingPeriodTwoT$; \citealp{zhang2017cautionary}), filling \RemBeijingFfillMin\%--\RemBeijingFfillMax\% all-station outages strictly causally via forward-fill. Chronological splits follow Train$\to$Cal.$\to$Val.$\to$Test with pre-calibration train scaling and causal RevIN; placing validation between calibration and test adds a 1--4 month gap that amplifies shift for static calibrators. Forecasters train up to 20 epochs (patience 5, Adam, cosine LR $10^{-3}\to 10^{-5}$, batch 128, dropout $0.05$) across three independent random initializations ($42,123,456$). Historical ECL/Solar benchmarks plus supplementary MC-Dropout \citep{gal2016dropout}, deep ensembles \citep{lakshminarayanan2017simple}, DeepState-lite \citep{rangapuram2018deep}, and signed-rank checks \citep{wilcoxon1945individual} trained on H100 GPUs; multi-family, causal RevIN, existing-benchmark remedy checks (\RemExistingRuns{} fits), and both prospective cohorts trained on RTX~5080 Laptop GPUs (\suppsec{S6}).
 
-Paired calibrators share identical $r_t$ per origin and seed. Scores average over three seeds per origin, then origins; 95\% CIs use 5000 moving-block bootstrap resamples \citep{kunsch1989jackknife} with block length $\lceil mH/\text{stride}\rceil$ ($m=1$; $m\in\{2,4\}$ in \suppsec{S3}, \suppsec{S11}, \suppsec{S12}). Multi-family and ablation sections report ratio-of-means CIs ($\bar W^*(A)/\bar W^*(B)-1$) while the prospective section reports fixed-denominator relative CIs ($\bar d^*/\bar W(B)$); both agree closely. Averaging three seeds before resampling conditions on the three-fit mean and omits retraining variance (seed spreads can exceed CI width on Weather, ETTh2, and Traffic H2.3; \supptab{S18}). Calibration \emph{Prof.\ $r$} is the Pearson correlation between phase-centered $(T,H)$ mean absolute residual profiles on $\mathcal{D}_{\mathrm{fit}}$ and $\mathcal{D}_{\mathrm{q}}$ (empirical proxy for Theorem~1c's $r_{\mathrm{prof}}$).
+Paired calibrators share identical residuals per origin and model fit. Scores average across the three fits per origin, then across origins; 95\% CIs use 5000 moving-block resamples \citep{kunsch1989jackknife} with block length $\lceil mH/\text{stride}\rceil$ ($m=1$; sensitivity at $m\in\{2,4\}$ in the supplement). Prospective and remedy analyses use fixed-denominator relative CIs ($\bar d^*/\bar W(B)$) and unified 5-draw half-width averaging for ResCP-style, while historical multi-family tables retain closely matching ratio-of-means CIs; per-fit sign agreement is reported beside CIs because three-fit averaging omits retraining variance. Calibration profile correlation (\emph{Prof.\ $r$}) is the Pearson correlation between phase-centered $(T,H)$ mean residual profiles on $\mathcal{D}_{\mathrm{fit}}$ and $\mathcal{D}_{\mathrm{q}}$.
 
-Before inspecting any test value of Traffic, ETTm1, or ETTm2, we sealed \texttt{docs/prespecification\_prospective\_20261224.md} (SHA-256 \texttt{\ProspLockHashShort}), verifying zero prior runs and zero missing values on training/calibration rows only. Because ETTm1 and ETTm2 record the same two transformer plants as ETTh1 and ETTh2 at 15-minute resolution ($T=96$), they are prospective period-96 replications; only Traffic (862 freeway sensors, $T=24$) provides domain-independent confirmation. Every prospective cell achieves $\ge 29.8$ horizon blocks: Traffic $H=96$ (stride 23, \ProspTrafficBlocks{} blocks; $H=336$ excluded at $9.3<10$ blocks, PatchTST-lite excluded by 862-channel GPU memory), ETTm1/ETTm2 $H=96$ (stride 19, \ProspEttmShortBlocks{} blocks) and $H=336$ (\ProspEttmLongBlocks{} blocks). All \ProspTotalRuns{} runs (6 Traffic, 36 ETTm1/ETTm2, plus 3 descriptive non-prospective ECL DLinear runs excluded from verdicts) passed validity on the first run. Three Holm-adjusted hypotheses were pre-registered at $\alpha=0.10$: \textbf{H1} ($r\ge 0.80$ rule across \ProspCells{} cells: H1a 100\% Outcome~A and $\ge 80\%$ wins when $r\ge 0.80$; H1b $<50\%$ strict Coarse wins when $r<0.80$), \textbf{H2} (Traffic $H=96$ 2-control Holm $97.5\%\to 95\%$ vs.\ Coarse and Phase: H2.1 HopCPT-style DLinear, H2.2 ResCP-style DLinear, H2.3 State-CISSN), and \textbf{H3} (Traffic 3-family Holm replicated on ETTm1/ETTm2: H3.1 Phase full vs.\ Phase, H3.2 CalSelect vs.\ Flat paired, H3.3 Phase-ACI vs.\ ACI on Winkler and vs.\ Phase on $|\text{Cov}-0.90|$).
+\paragraph{Two held-out prospective cohorts.}
+Splits, horizons, hyperparameters, and Holm-adjusted decision rules for both cohorts were fixed before accessing any validation or test observation. \textbf{Prospective Cohort~1} covers Traffic ($H=96$, \ProspTrafficBlocks{} blocks) and period-96 ETTm1/ETTm2 replications (\ProspTotalRuns{} fits, including 3 descriptive ECL DLinear fits). \textbf{Prospective Cohort~2} applies a $\ge 25$ effective-block cutoff to select AusElec $H\in\{96,336\}$ and BeijingAir $H\in\{96,192\}$ (excluding BeijingAir $H=336$ at $19.4$ blocks), evaluated at stride 23 across DLinear, PatchTST-lite, and CISSN (\RemTotalCells{} cells, \RemTotalRuns{} fits, fixed $\eta_{\mathrm{blk}}=\RemEtaBlk$), testing four Holm families plus deterministic tracker-bound parity. All fits passed structural validity; advisory diagnostic warnings (CISSN trailing seasonal naive or early stopping) occurred on 34/\ProspTotalRuns{} Cohort~1 and \RemAdvisoryWarnRuns/\RemTotalRuns{} Cohort~2 fits, yet zero-warning DLinear reproduces every headline finding (\suppsec{S12}, S15).
 
 \section{Results}
 \label{sec:results}
 
-Unless noted otherwise, forecasters use RevIN, $\alpha=0.10$, and negative percentages favor the evaluated method.
+Unless stated otherwise, forecasters use RevIN, $\alpha=0.10$, and negative percentages favor the evaluated method.
 
-\subsection{Multi-family confounding and causal RevIN ablation}
+\subsection{Multi-family confounding, causal RevIN ablation, and single-cluster collapse}
 \label{sec:mp_results}
 
-In the historical Stage-1 tests against Flat paired at $H=336$ (\supptab{S7}), CISSN state clusters lowered Winkler scores on single-hour ECL (stride 24; \rel{\PrimaryRel}, 95\% CI \rel{\PrimaryLo} to \rel{\PrimaryHi}, \PrimaryBlocks{} blocks, coverage \PrimaryCovFlat$\to$\PrimaryCovCluster) and on Solar (stride 25; \rel{\SolarOneRel}, Holm 97.5\% CI \rel{\SolarOneLoWide} to \rel{\SolarOneHiWide}, \SolarBlocks{} blocks, coverage \SolarCovFlat$\to$\SolarCovCluster; per-cell State scaled \rel{\SolarTwoRel}). Yet across the 18 historical matched-control cells (stride-23 ECL, Solar across CISSN/DLinear/PatchTST-lite, Weather, ETTh2, Exchange), matched 5-bin Coarse phase beat CISSN clusters in all \StableCellsCount/\StableCellsCount{} cells with $r\ge 0.80$ (CIs above zero in \StableCellsCoarseCiPos/\StableCellsCount{}, and \StableAllAlphaCoarseWins/\StableAllAlphaTotal{} across $\alpha\in\{0.05,0.10,0.20\}$; \suppsec{S7.3} and \supptab{S11}). On Solar $H=336$, Phase reached \rel{\ClusterSolarLongPhaseRelFlat} vs.\ Flat paired (cutting miss cost from \ClusterSolarLongFlatPairedMiss{} for Flat paired and \ClusterSolarLongStateMiss{} for CISSN clusters to \ClusterSolarLongPhaseMiss{}), with CISSN clusters trailing Phase by \rel{\ClusterSolarLongVsPhaseRel} (\rel{\HistSolarLongPhaseVsStateRel} for Phase vs.\ CISSN), while 144-bin Phase degraded Weather (\rel{\FollowupWeatherLongPhaseRelFlat}) as \cref{thm:finite_shift}b predicts. On Solar $H=336$, Cartesian Phase+State fell back to Phase in \HistSolarCrossFallbackMin--\HistSolarCrossFallbackMax{} of \HistSolarCrossTotal{} crossed bins, preventing within-slot inference. CISSN also trailed DLinear in MSE on \CissnTrailsDlinearCells/\CissnDlinearCells{} historical cells (\supptab{S1}).
+Historical comparisons against Flat paired at $H=336$ initially suggested strong gains for CISSN clusters on ECL (\rel{\PrimaryRel}, \PrimaryBlocks{} blocks) and Solar (\rel{\SolarOneRel}, \SolarBlocks{} blocks; \supptab{S7}). Yet matched 5-bin Coarse phase beat CISSN clusters in every stable historical cell (\StableCellsCount/\StableCellsCount{} cells with $r\ge 0.80$; \StableAllAlphaCoarseWins/\StableAllAlphaTotal{} across $\alpha\in\{0.05,0.10,0.20\}$). On Solar $H=336$, 144-bin Phase lowered Winkler score by \rel{\ClusterSolarLongPhaseRelFlat} (cutting miss cost from \ClusterSolarLongFlatPairedMiss{} to \ClusterSolarLongPhaseMiss) while CISSN trailed Phase by \rel{\ClusterSolarLongVsPhaseRel}, whereas the same 144-bin partition degraded heavy-tailed Weather (\rel{\FollowupWeatherLongPhaseRelFlat}) because thin upper-tail density inflates order-statistic variance. Cartesian Phase+State also fell back in \HistSolarCrossFallbackMin--\HistSolarCrossFallbackMax{} of \HistSolarCrossTotal{} Solar bins, and CISSN trailed DLinear in MSE on \CissnTrailsDlinearCells/\CissnDlinearCells{} historical cells. Across all \RemAllCells{} cells spanning 11 benchmarks (\cref{fig:mp_prospective}a), Coarse phase beat Flat paired in \RemAllHighRCells/\RemAllHighRCells{} high-$r$ cells ($r\ge 0.80$) versus $0/\RemAllLowRCells$ low-$r$ cells.
 
 \begin{table}[t]
 \centering
-\caption{Multi-family confounding across representative adaptive CP families, matched clocks, and remedies ($\alpha=0.10$; per-cell scaled in \cref{sec:mp_results} and \suppsec{S11}). Entries: Winkler change vs.\ Flat paired (\%) and (coverage). $^\dagger$Descriptive extension. $^\star$Prospective. Full tables: \suppsec{S11}--\suppsec{S12}.}
+\caption{Multi-family confounding across representative adaptive CP families, matched clocks, and clipped Phase-ACI ($\alpha=0.10$; full Cohort~2 grid in \suppsec{S15}). Entries show Winkler change vs.\ Flat paired (\%) and (coverage). $^\dagger$Descriptive. $^\star$Prospective Cohort~1.}
 \label{tab:multiparadigm}
 \footnotesize
-\renewcommand{\arraystretch}{1.02}
+\renewcommand{\arraystretch}{1.01}
 \setlength{\tabcolsep}{2.4pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrllllllll}
 \toprule
@@ -515,20 +744,20 @@ ETTm2 $336$ (CISSN)$^\star$ & 0.27 & $+4.25$ (0.89) & $+8.47$ (0.86) & $+4.34$ (
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_multiparadigm_prospective.pdf}
-\caption{Profile stability and multi-family confounding across \AllStabilityTotalCells{} settings (18 historical + \ProspCells{} prospective; ETTh1 excluded). (a) Coarse phase minus Flat paired vs.\ Prof.\ $r$: all \AllStabilityHighRCells/\AllStabilityHighRCells{} high-$r$ cells improve (8/8 prospective) vs.\ 0/10 low-$r$ cells (0/6 prospective). (b) Paired 95\% CIs of adaptive families minus matched clocks (PT: PatchTST-lite, DL: DLinear, CI: CISSN, pr.: prospective); Weather RevIN-KM does not separate from Coarse (\rel{\MpWthLongRevinCoarseRel}), while Traffic HopCPT-style beats 24-hour Phase (Outcome~B).}
+\includegraphics[width=0.96\linewidth]{figures/fig_multiparadigm_prospective.pdf}
+\caption{Profile stability and multi-family confounding across \RemAllCells{} cells on 11 datasets (18 historical, \ProspCells{} Cohort~1, \RemTotalCells{} Cohort~2; diagnostic ETTh1 excluded). (a) Coarse minus Flat vs.\ Prof.\ $r$: \RemAllHighRCells/\RemAllHighRCells{} high-$r$ cells improve (20/20 prospective) vs.\ $0/\RemAllLowRCells$ low-$r$ cells. (b) Paired 95\% CIs vs.\ matched clocks across Historical, Cohort~1 (P1), and Cohort~2 (P2); AusElec $H=336$ PatchTST kernel flips from diurnal B to 3-clock A-weak.}
 \label{fig:mp_prospective}
 \end{figure}
 
-\Cref{tab:multiparadigm} and \cref{fig:mp_prospective}b show calendar confounding does \emph{not} require CISSN's $2\pi/T$ rotation. On Solar $H=336$, PatchTST-lite 5-means reaches phase NMI \MpSolLongPtPhaseNmi{} and beats Flat paired (\rel{\MpSolLongPtKmFlatRel} [\rel{\MpSolLongPtKmFlatLo}, \rel{\MpSolLongPtKmFlatHi}]), yet loses strictly to Coarse (\rel{\MpSolLongPtKmCoarseRel} [\rel{\MpSolLongPtKmCoarseLo}, \rel{\MpSolLongPtKmCoarseHi}]) and Phase (\rel{\MpSolLongPtKmPhaseRel}); kernel weights (\rel{\MpSolLongPtKernFlatRel} vs.\ Flat) do not separate from Phase (\rel{\MpSolLongPtKernPhaseRel} [\rel{\MpSolLongPtKernPhaseLo}, \rel{\MpSolLongPtKernPhaseHi}]), and on prospective ETTm1 $H=336$ PatchTST K-means trails Coarse by \rel{\ProspEttmOneLongPtKmCoarseRel}. Similarly, on Solar $H=336$ PatchTST-lite, ResCP-style beats Flat paired (\rel{\MpSolLongPtResFlatRel}) yet loses to Coarse (\rel{\MpSolLongPtResCoarseRel} [\rel{\MpSolLongPtResCoarseLo}, \rel{\MpSolLongPtResCoarseHi}]). HopCPT-style beats Flat paired on Solar PatchTST-lite (\rel{\MpSolLongPtHopFlatRel}), Solar DLinear (\rel{\MpSolLongDlHopFlatRel}), and Weather (\rel{\MpWthLongHopFlatRel}), yet loses to Phase on Solar DLinear (\rel{\MpSolLongDlHopPhaseRel} [\rel{\MpSolLongDlHopPhaseLo}, \rel{\MpSolLongDlHopPhaseHi}]), does not separate on Solar PatchTST-lite (\rel{\MpSolLongPtHopPhaseRel}), and loses to Coarse on Weather ($H=96$: \rel{\MpWthShortHopCoarseRel}; $H=336$: \rel{\MpWthLongHopCoarseRel}). For per-cell scaling, \emph{Phase scaled} (\rel{\MpEttOnePhScaledFlatRel}) beats per-cell \emph{State scaled} (\rel{\MpEttOneStScaledFlatRel}) on ETTh1 $H=336$; under shift (ETTh2, Exchange, Solar PatchTST-lite, ETTm2), wide-range log-linear scaling (per-cell State scaled and RevIN scaled, clipped at $|\log\sigma|\le 10$ where guarded) explodes (\rel{\MpBlowupMinPct} to $\MpBlowupMaxSci\%$) and RevIN scaled degrades on stationary Weather and Traffic, whereas bounded \emph{Phase scaled} and discrete \emph{RevIN K-means} stay finite (\suppsec{S11}).
+Calendar confounding does not require CISSN's $2\pi/T$ rotation (\cref{tab:multiparadigm}, \cref{fig:mp_prospective}b). On Solar $H=336$, PatchTST-lite 5-means reaches phase NMI \MpSolLongPtPhaseNmi{} and beats Flat paired (\rel{\MpSolLongPtKmFlatRel}), yet trails Coarse (\rel{\MpSolLongPtKmCoarseRel}, 3/3 fits) while kernel weights tie Phase (\rel{\MpSolLongPtKernPhaseRel}). ResCP-style similarly beats Flat paired on Solar (\rel{\MpSolLongPtResFlatRel}) yet trails Coarse (\rel{\MpSolLongPtResCoarseRel}, 3/3 fits), and HopCPT-style trails Phase on Solar DLinear (\rel{\MpSolLongDlHopPhaseRel}) and Coarse on Weather (\rel{\MpWthLongHopCoarseRel}, both 3/3 fits). Under shift (ETTh2, Exchange, ETTm2), unbounded log-linear scaling explodes (\rel{\MpBlowupMinPct} to $\MpBlowupMaxSci\%$), whereas bounded \emph{Phase scaled} (\rel{\MpEttOnePhScaledFlatRel} vs.\ \rel{\MpEttOneStScaledFlatRel} for State scaled on ETTh1) stays finite (\suppsec{S11}).
 
 \begin{table}[t]
 \centering
-\caption{Causal RevIN ablation on Weather and ETTh2 ($H=336$, 3 seeds, $\alpha=0.10$, CISSN). Right columns: relative Winkler changes (\%) with 95\% ratio-of-means CIs; full 12-run metrics appear in \suppsec{S11} (\supptab{S17}).}
+\caption{Causal RevIN ablation on Weather and ETTh2 ($H=336$, three independent fits, $\alpha=0.10$, CISSN). Right columns show relative Winkler changes (\%) with 95\% ratio-of-means CIs; full 12-fit metrics appear in \supptab{S17}.}
 \label{tab:mechanistic}
 \footnotesize
-\renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.01}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{llrrrrlll}
 \toprule
 Dataset & Condition & MSE & Phase NMI & $h{=}1$ R-NMI & State Cov. & State vs.\ Flat & State vs.\ Coarse & RevIN-KM vs.\ Flat \\
@@ -541,81 +770,91 @@ ETTh2 & With RevIN & 1.288 & 0.197 & 0.012 & 0.893 & $-2.21$ [$-3.52$, $-1.05$] 
 \end{tabular}}
 \end{table}
 
-\Cref{tab:mechanistic} tests causally on saved RevIN vs.\ no-RevIN CISSN checkpoints how RevIN induces clock collapse. On Weather ($H=336$, 30.4 blocks), RevIN lowers MSE (\MechWthNoRevinMse$\to$\MechWthRevinMse) while multiplying state--phase NMI \MechWthPhaseNmiRatio$\times$ (\MechWthNoRevinPhaseNmi$\to$\MechWthRevinPhaseNmi; untrained NMI rises \MechWthUntrRatio$\times$). Without RevIN, State beats Flat paired (\rel{\MechWthNoRevinVsFlatRel}), Coarse (\rel{\MechWthNoRevinVsCoarseRel} [\rel{\MechWthNoRevinVsCoarseLo}, \rel{\MechWthNoRevinVsCoarseHi}]; cov.\ \MechWthNoRevinStateCov{} vs.\ \MechWthNoRevinCoarseCov), and Phase (\rel{\MechWthNoRevinVsPhaseRel}); RevIN flips State minus Coarse to \rel{\MechWthRevinVsCoarseRel} ([\rel{\MechWthRevinVsCoarseLo}, \rel{\MechWthRevinVsCoarseHi}]), giving paired difference-in-differences $\MechWthDidMean$ standardized Winkler units (95\% CI [$\MechWthDidLo$, $\MechWthDidHi$]): $\MechWthDidStatePart$ ($31.6\%$) from State-vs.-Flat weakening plus $\MechWthDidCoarsePart$ (\MechWthDidCoarseSharePct\%) from Coarse-vs.-Flat improving as Prof.\ $r$ rises \MechWthNoRevinProfR$\to$\MechWthRevinProfR. On ETTh2 ($H=336$), removing RevIN destabilizes MSE ($7.837$) and reverses the sign (DID $\MechEttTwoDidMean$ units), so the flip is a single-cell CISSN Weather finding.
+The causal Weather ablation explains why normalized neural states collapse into clocks (\cref{tab:mechanistic}). Adding RevIN lowers Weather MSE (\MechWthNoRevinMse$\to$\MechWthRevinMse) while multiplying state--phase NMI \MechWthPhaseNmiRatio$\times$ (\MechWthNoRevinPhaseNmi$\to$\MechWthRevinPhaseNmi; untrained NMI rises \MechWthUntrRatio$\times$). Without RevIN, State beats Coarse (\rel{\MechWthNoRevinVsCoarseRel}, coverage \MechWthNoRevinStateCov{} vs.\ \MechWthNoRevinCoarseCov) and Phase (\rel{\MechWthNoRevinVsPhaseRel}), yet RevIN flips State minus Coarse to \rel{\MechWthRevinVsCoarseRel} (3/3 fits; paired difference-in-differences $\MechWthDidMean$ standardized units, 95\% CI [$\MechWthDidLo$, $\MechWthDidHi$]). Weaker state gain ($\MechWthDidStatePart$) and a cleaner clock ($\MechWthDidCoarsePart$, \MechWthDidCoarseSharePct\% share as Prof.\ $r$ climbs \MechWthNoRevinProfR$\to$\MechWthRevinProfR) jointly drive that reversal. Because removing RevIN destabilizes ETTh2 MSE ($7.837$, difference-in-differences $\MechEttTwoDidMean$), this flip remains a single-cell Weather finding.
 
-Because RevIN divides out input $(\mu_{t,d},\sigma_{t,d})$ before encoding and reapplies $\sigma_{t,d}$ at denormalization (\cref{fig:protocol_dag}b), restoring those 4-D statistics via discrete \emph{RevIN K-means} yields \MechWthRnmiRatio$\times$ higher origin-mean residual NMI (\MechWthRevinStatsRnmi{} vs.\ \MechWthStateRnmi), while \cref{tab:mechanistic}'s $h=1$ residual NMI reverses (\MechWthRevinHOneNmi{} vs.\ \MechWthStateHOneNmi) because diurnal phase dominates 10-minute errors whereas $\sigma_t$ tracks multi-day volatility. RevIN K-means beats Flat paired on Weather ($H=336$: \rel{\MpWthLongRevinFlatRel} [\rel{\MpWthLongRevinFlatLo}, \rel{\MpWthLongRevinFlatHi}]; $H=96$: \rel{\MpWthShortRevinFlatRel}), does not separate from Coarse (\rel{\MpWthLongRevinCoarseRel} [\rel{\MpWthLongRevinCoarseLo}, \rel{\MpWthLongRevinCoarseHi}]), lowers ETTh2 $H=336$ Winkler (\rel{\MpEttTwoLongRevinFlatRel} [\rel{\MpEttTwoLongRevinFlatLo}, \rel{\MpEttTwoLongRevinFlatHi}], dropping coverage \MechEttTwoRevinKmCovDropPp~pp from \MechEttTwoFlatCov{} to \MechEttTwoRevinKmCov), and degrades on stable non-Weather high-$r$ series (\cref{tab:multiparadigm}).
+Restoring RevIN's stripped $(\mu,\log\sigma)$ via \emph{RevIN K-means} splits into two distinct regimes. On Weather $H=336$, RevIN K-means separates two active test volatility clusters (origin-mean residual NMI \MechWthRevinStatsRnmi{} vs.\ \MechWthStateRnmi{} for State, coverage $0.933$), beating Flat paired (\rel{\MpWthLongRevinFlatRel}, 3/3 fits) while tying Coarse (\rel{\MpWthLongRevinCoarseRel}). On ETTh2 $H=336$ (and ETTh1), however, per-origin inspection reveals collapse to \emph{one active test cluster} with zero width variance and zero residual NMI; its \rel{\MpEttTwoLongRevinFlatRel} drop comes solely from constant narrower intervals and a \MechEttTwoRevinKmCovDropPp~pp coverage drop (\MechEttTwoFlatCov$\to$\MechEttTwoRevinKmCov), not scale recovery. Separately, pooled CalSelect chose 7-day clocks in 3/3 fits on placebo Exchange ($r<0$), motivating chronological \emph{CalSelect+}.
 
-\subsection{Pre-registered prospective study on Traffic and ETTm1/ETTm2}
+\subsection{Held-out prospective cohorts}
 \label{sec:prosp_results}
 
 \begin{table}[t]
 \centering
-\caption{Pre-registered prospective verdicts on untouched Traffic ($H=96$, \ProspTrafficBlocks{} blocks) and ETTm1/ETTm2 ($T=96$, \ProspEttmLongBlocks{}--\ProspEttmShortBlocks{} blocks) at $\alpha=0.10$ under SHA-256 lock \texttt{\ProspLockHashShort}. Columns show unadjusted 95\% fixed-denominator CIs ($B=5000$; discrete Holm p-value floors $0.0004$/$0.0006$); verdicts use Holm step-down CIs; slash (\texttt{/}) separates DLinear and CISSN.}
+\caption{Held-out prospective evaluations ($\alpha=0.10$, fixed-denominator relative CIs, $B=5000$, fixed $\eta_{\mathrm{blk}}=\RemEtaBlk$; full Cohort~2 tables in \suppsec{S15}).}
 \label{tab:prospective}
-\footnotesize
-\renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{2.6pt}
-\resizebox{\linewidth}{!}{\begin{tabular}{llllll}
+\scriptsize
+\renewcommand{\arraystretch}{1.01}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{1.34in}>{\raggedright\arraybackslash}p{2.48in}l@{}}
 \toprule
-Hyp. & Scope (Blocks) & Comparison & Estimate (\%) [95\% CI] & $p_{\mathrm{Holm}}$ & Pre-registered verdict \\
+Test & Scope & Evaluation rule & Observed result & Verdict \\
 \midrule
-H1a & 8 high-$r$ cells (Traffic, ETTm1) & Outcome A vs.\ Coarse ($r \ge 0.80$) & 19/23 (82.6\%); Traffic 1/5 & -- & \textbf{Refuted} (Cal.\ vs.\ Flat 8/8; ETTm1 18/18) \\
-H1b & 6 low-$r$ cells (ETTm2) & Strict Coarse wins ($r < 0.80$) & 14/18 (77.8\%) & -- & \textbf{Refuted} (Cal.\ vs.\ Flat 0/6; ETTm2 drift) \\
+\multicolumn{5}{@{}l}{\emph{Prospective Cohort~1 (45 fits: Traffic $H=96$, ETTm1/ETTm2 $T=96$)}} \\
+C1-H1 & 8 high-$r$/6 low-$r$ & 100\% A / $<50\%$ Coarse & 19/23 (Traffic 1/5) / 14/18 (ETTm2); Cal.\ vs.\ Flat 14/14 & Ref./Ref. \\
+C1-H2 & Traffic 96 (DL/CI) & 2-clock Holm (Hop/Res/St.) & $-6.30\%$ ($p{=}0.0004$) / $+2.38\%$ ($p{=}0.057$) / $+5.84\%$ ($p{=}0.0004$) & B/A-w/A-s \\
+C1-H3 & Traffic \& ETTm1 & Ph.\ full, CalSel, Ph-ACI & DL: $-4.46\%$, $-25.1\%$, $-23.6\%$ (cov.\ $-3.61$~pp); 6/6 ETTm1 & \textbf{Confirmed} \\
 \midrule
-H2.1 & Traffic 96, DLinear (29.8) & HopCPT-st. $-$ Phase (24h) & $-6.30$ [$-8.75$, $-4.21$] & 0.0004 & \textbf{Outcome B} (structure beyond 24h) \\
-H2.2 & Traffic 96, DLinear (29.8) & ResCP-st. $-$ Phase (Coarse) & $+2.38$ [$-0.06$, $+4.65$] ($-3.06$) & 0.0574 & \textbf{Outcome A-weak} (Phase cov.\ 0.832 vs.\ 0.877) \\
-H2.3 & Traffic 96, CISSN (29.8) & State $-$ Coarse (Phase) & $+5.84$ [$+4.37$, $+7.38$] ($+10.7$) & 0.0004 & \textbf{Outcome A-strong} (clock wins) \\
-\midrule
-H3.1 & Traffic 96, DLinear / CISSN & Phase full $-$ Phase & $-4.46$ [$-6.40$, $-2.71$] / $-3.49$ & 0.0006 & \textbf{Confirmed} (2/2 Traffic; 6/6 ETTm1) \\
-H3.2 & Traffic 96, DLinear / CISSN & CalSelect $-$ Flat paired & $-25.1$ [$-26.8$, $-23.8$] / $-19.7$ & 0.0006 & \textbf{Confirmed} (2/2 Traffic; 6/6 ETTm1) \\
-H3.3 & Traffic 96, DLinear / CISSN & Phase-ACI $-$ ACI & $-23.6$ [$-25.3$, $-22.3$] / $-18.5$ & 0.0006 & \textbf{Confirmed} (Traffic cov.\ err.\ $-3.61$ pp; ETTm1 Winkler 6/6) \\
+\multicolumn{5}{@{}l}{\emph{Prospective Cohort~2 (36 fits: held-out AusElec $T=48,2T=96$ and BeijingAir $T=24,2T=48$)}} \\
+Parity & All 36 fits & $10^{-12}$ tracker; 0 clips & 36/36 pass, 0 clips, 0 single-cluster collapses & \textbf{Verified} \\
+C2-H1 & 12 cells ($r\ge 0.80$) & 100\% neg., $\ge 80\%$ Holm & 12/12 neg.\ (3/3 fits), 10/12 $U_{0.95}<0$, 8/12 Holm & Refuted \\
+C2-H2a & AusElec (6, $2T$) & $\ge 5/6$ Holm ($2T$ vs.\ $T$) & Paired: 0/6; Full: 6/6 neg.\ (3/3 fits), 4/6 Holm & Ref./Ref. \\
+C2-H2b & AusElec (18 pairs) & $\ge 15/18$ Outcome A & 12/18 Out.\ A (10 A-s, 2 A-w, 1 flip); 6/6 HopCPT B & Refuted \\
+C2-H3a & AusElec (6 cells) & 6/6 CalSel+, $\ge 5/6$ full vs.\ pair. & 6/6 Holm vs.\ Flat ($-7.85$ to $-15.3\%$); 4/6 full vs.\ paired & \textbf{Conf.}/Ref. \\
+C2-H3b & BeijingAir (6) & 0/6 deg., $\ge 4/6$ Holm win & 0/6 deg.\ vs.\ Flat (6/6 neg.); 2/6 vs.\ pooled ($+0.63$ to $+0.90\%$) & Refuted \\
+C2-H4a & AusElec (6 cells) & $\ge 5/6$ Holm vs.\ ACI, 0 deg. & 6/6 Holm vs.\ ACI ($-2.72$ to $-11.6\%$), 0/6 deg. & \textbf{Confirmed} \\
+C2-H4b & BeijingAir (6) & 0/6 deg., $\ge 4/6$ Holm win & 0/6 deg., 6/6 neg.\ vs.\ both; 3/3 Holm at $H=96$ ($-4.90$ to $-5.77\%$) & Refuted \\
+C2-H4c & 12 cells (10 trig.) & $\ge 75\%$ Holm \& lower err. & Mean $|\mathrm{err}|$: $2.19\to 1.08$~pp (11/12 better); 5/5 Aus., 4/10 Holm & Refuted \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
-\Cref{tab:prospective} reports all \ProspTotalRuns{} runs across \ProspCells{} prospective cells with zero exclusions. Under \textbf{H1} (Prof.\ $r \ge 0.80$ rule), \textbf{both H1a and H1b were refuted}: on Traffic, HopCPT-style and ResCP-style beat 5-bin Coarse (high-$r$ Outcome~A vs.\ Coarse \ProspHighROutcomeA{} = \ProspHighROutcomeAPct\%; independent Traffic \ProspTrOutcomeACount{} = \ProspTrOutcomeAPct\%); on low-$r$ ETTm2 ($r=\ProspLowRMin$--\ProspLowRMax), learned methods degraded more than Coarse under drift (\ProspLowRCoarseWins{} relative wins despite losing to Flat). In exploratory inspection (\ProspHighRCells{} high-$r$ at $r=\ProspHighRMin$--\ProspHighRMax{}; \ProspLowRCells{} low-$r$; 12/14 ETT replications), $r\ge 0.80$ still separated Coarse vs.\ Flat in \ProspCalVsFlatHits{} cells (\cref{fig:mp_prospective}a: \rel{\ProspHighRCalMean} vs.\ \rel{\ProspLowRCalMean}), and ETTm1 gave \ProspEttmOneOutcomeA{} Outcome~A pairs (\ProspEttmOneStrictWins{} strict wins at $m=1,2$; two HopCPT-style pairs soften at $m=4$).
+\Cref{tab:prospective} summarizes both held-out cohorts with zero excluded fits. In \textbf{Cohort~1}, strict composite C1-H1 rules failed because Traffic carries multi-day variation beyond 24 hours and ETTm2 drifts, yet $r\ge 0.80$ cleanly separated Coarse against Flat in \ProspCalVsFlatHits{} cells (\rel{\ProspHighRCalMean} vs.\ \rel{\ProspLowRCalMean}) and ETTm1 yielded \ProspEttmOneOutcomeA{} Outcome~A pairs. On Traffic $H=96$, State-CISSN gave Outcome~A-strong (\rel{\ProspTrStCissnCoarseRel} vs.\ Coarse) and ResCP-style tied Phase (\rel{\ProspTrResDlPhaseRel}, though Phase under-covered by \ProspTrDlPhCovGapPp~pp). HopCPT-style beat 24-hour Phase (\rel{\ProspTrHopDlPhaseRel}, Outcome~B, within-phase AMI $\ProspTrDlCondAmi$ vs.\ $\le\ProspEttmOneShortMaxCondAmi$ on ETTm1), yet 24-hour Phase still accounted for \ProspTrDlPhaseSharePct\% of its gain over Flat and Phase full narrowed the deployment gap to \rel{\ProspTrDlPhaseFullGapPct}. All C1-H3 Winkler tests passed on Traffic and 6/6 ETTm1 cells; on Traffic, clipped Phase-ACI cut coverage error by \ProspTrDlCovErrAbs{}~pp on DLinear (95\% CI $[2.74, 4.53]$~pp) and \ProspTrCissnCovErrAbs{}~pp on CISSN, while Phase-norm state beat sparse Coarse+State (\rel{\ProspTrCissnPnVsCrossRel}) and 4/4 ETTm1 cells.
 
-On independent Traffic $H=96$ (\textbf{H2}), H2.3 (State-CISSN) confirmed \textbf{Outcome~A-strong} (\rel{\ProspTrStCissnFlatRel} vs.\ Flat; lost to Coarse \rel{\ProspTrStCissnCoarseRel}, $p_{\mathrm{Holm}}=\ProspTrStCissnCoarseHolmP$, and Phase \rel{\ProspTrStCissnPhaseRel}). H2.2 (ResCP-style DLinear) beat Flat (\rel{\ProspTrResDlFlatRel}) and Coarse (\rel{\ProspTrResDlCoarseRel}) yet tied 24-hour Phase (\rel{\ProspTrResDlPhaseRel} [\rel{\ProspTrResDlPhaseLo}, \rel{\ProspTrResDlPhaseHi}], $p_{\mathrm{Holm}}=\ProspTrResDlPhaseHolmP$, \textbf{Outcome~A-weak}), though Phase under-covered ResCP-style by \ProspTrDlPhCovGapPp~pp (\ProspTrDlPhCov{} vs.\ \ProspTrDlResCov, miss \ProspTrDlPhMiss{} vs.\ \ProspTrDlResMiss). H2.1 (HopCPT-style DLinear) achieved \textbf{Outcome~B}, beating Flat (\rel{\ProspTrHopDlFlatRel}), Coarse (\rel{\ProspTrHopDlCoarseRel}), and 24-hour Phase (\rel{\ProspTrHopDlPhaseRel} [\rel{\ProspTrHopDlPhaseLo}, \rel{\ProspTrHopDlPhaseHi}], $p_{\mathrm{Holm}}=\ProspTrHopDlPhaseHolmP$; CISSN \rel{\ProspTrHopCissnPhaseRel}). Traffic's 96-hour lookbacks capture multi-day variation absent from a 24-hour clock (likely weekly $T_2=168$-hour calendar structure; within-phase residual adjusted mutual information, AMI: $\ProspTrDlCondAmi$/$\ProspTrCissnCondAmi$ vs.\ $\le\ProspEttmOneShortMaxCondAmi$ on ETTm1 $H=96$). Still, 24-hour Phase explains \ProspTrDlPhaseSharePct\% of HopCPT-style's gain over Flat (\rel{\ProspTrDlPhaseRelFlat} of \rel{\ProspTrHopDlFlatRel}), and $2n$-budget Phase full narrows the deployment gap vs.\ split ($n$) HopCPT-style to \rel{\ProspTrDlPhaseFullGapPct}.
+\paragraph{Timestamp shift on standard benchmarks versus authentic clocks.}
+Fitting \emph{WeekPhase} ($2T$) on Cohort~1 Traffic and descriptive ECL revealed a calendar-stamp artifact (\suppsec{S14}). Standard Autoformer benchmark files \citep{wu2021autoformer} attach a constructed \texttt{2016-07-01} date shifting weekend troughs by $+1$ day on Traffic (lowest loads Mon/Sun: \RemTrafficShiftLowMean{} vs.\ \RemTrafficShiftHighMean) and $-1$ day on ECL (Sat/Fri: \RemEclShiftLowMean{} vs.\ \RemEclShiftHighMean). Naive Sat/Sun WeekPhase therefore splits true Traffic weekends, letting HopCPT-style beat paired (\rel{\RemTrafficDlHopVsWkday}) and full WeekPhase (\rel{\RemTrafficDlHopVsWkdayFull} DLinear, \rel{\RemTrafficCiHopVsWkdayFull} CISSN), whereas on ECL HopCPT-style trails full WeekPhase by \rel{\RemEclDlHopVsWkdayFull}. By contrast, Cohort~2 AusElec carries authentic AEST timestamps with exact Sat/Sun troughs (\RemAusWkndMean{} vs.\ \RemAusWkdayMean).
 
-For constructive remedies (\textbf{H3}), all three primary Winkler tests and the H3.3 coverage-error check passed on Traffic $H=96$ across DLinear and CISSN ($p_{\mathrm{Holm}}=0.0006$; post-seal 2-test Holm verification in \suppsec{S12} confirms unchanged verdicts). Phase full beat paired Phase (\rel{\ProspTrDlPhFullPhRel}/\rel{\ProspTrCissnPhFullPhRel}; 6/6 ETTm1: \rel{\ProspEttmOnePhFullMin} to \rel{\ProspEttmOnePhFullMax}); CalSelect picked Phase full on 6/6 Traffic fits (\rel{\ProspTrDlCalSelFlatRel}/\rel{\ProspTrCissnCalSelFlatRel}; 6/6 ETTm1: \rel{\ProspEttmOneCalSelMin} to \rel{\ProspEttmOneCalSelMax}); Phase-ACI beat clipped ACI (\rel{\ProspTrDlPaciAciRel}/\rel{\ProspTrCissnPaciAciRel}; 6/6 ETTm1: \rel{\ProspEttmOnePaciMin} to \rel{\ProspEttmOnePaciMax}), beat static Phase on Winkler (\rel{\ProspTrDlPaciPhaseRel}/\rel{\ProspTrCissnPaciPhaseRel}), and cut coverage error vs.\ paired Phase by \ProspTrDlCovErrAbs{} pp ($\ProspTrDlCovErrPp$ pp, $[\ProspTrDlCovErrLo, \ProspTrDlCovErrHi]$) and \ProspTrCissnCovErrAbs{} pp ($\ProspTrCissnCovErrPp$ pp) on Traffic. On already well-calibrated ETTm1, H3.3 coverage-error change was neutral (0/6), and on Traffic DLinear static Phase full (\ProspTrDlPhFullWnk, cov.\ \ProspTrDlPhFullCov) matched Phase-ACI (\ProspTrDlPaciWnk, cov.\ \ProspTrDlPaciCov) without test feedback. Phase-norm state beat sparse Coarse+State on Traffic (\rel{\ProspTrCissnPnVsCrossRel}) and 4/4 ETTm1 cells (\cref{prop:phase_norm}), whereas Phase-norm RevIN degraded under shift (\rel{\ExtPnRevinEclRel} ECL to $\ExtPnRevinExchMaxPct\%$ Exchange).
+\paragraph{Cohort~2 on held-out AusElec and BeijingAir.}
+Every Cohort~2 fit satisfied the tracker bound to $10^{-12}$ (\RemThmThreePassed/\RemThmThreeTotal{}, zero clips, \RemCollapseCount{} single-cluster collapses). Under \textbf{C2-H1}, all \RemHoneHighRCount/\RemHoneHighRCount{} cells had $r\ge 0.80$ with negative Coarse-vs.-Flat differences (3/3 fits; \RemHoneUciCount/12 $U_{0.95}<0$, \RemHoneHolmCount/12 Holm), missing the 80\% Holm bar only because BeijingAir diurnal gains are tiny (\rel{\RemHoneBjMin} to \rel{\RemHoneBjMax} vs.\ AusElec \rel{\RemHoneAusMin} to \rel{\RemHoneAusMax}). Under \textbf{C2-H2} on AusElec, paired WeekPhase tied Phase (\RemHtwoPairedHolmCount/6 Holm, reflecting the $2T/n$ variance tax), whereas $2n$-budget WeekPhase full improved all \RemHtwoFullNegCount/6 cells (3/3 fits, \RemHtwoFullHolmCount/6 Holm). All 12/12 non-attention proxies gave 3-clock Outcome~A (\RemHtwoPairsOutcomeAStrong{} A-strong, \RemHtwoPairsOutcomeAWeak{} A-weak), with PatchTST kernel at $H=336$ flipping from diurnal B to 3-clock A-weak (\cref{fig:mp_prospective}b). Although \RemHtwoPairsOutcomeB/6 HopCPT-style pairs beat paired $2T$ WeekPhase (two with lower coverage at $H=336$), exploratory $7T$ weekly full beat HopCPT-style on \RemAusWeeklyBeatsHopCount/6 AusElec cells (e.g., $H=96$ DLinear \RemAusShortDlWeeklyWinkler{} vs.\ \RemAusShortDlHopWinkler{}, \rel{\RemAusShortDlWeeklyVsHop}), showing that fine weekly structure accounts for most remaining gain. Under \textbf{C2-H3}, \emph{CalSelect+} passed \RemHthreeAusCspHolmCount/6 Holm tests against Flat on AusElec (3/3 fits) with \RemHthreeBjDegVsFlat/6 degradations on BeijingAir, paying only \rel{\RemHthreeBjVsCsMin}--\rel{\RemHthreeBjVsCsMax} against pooled CalSelect (\RemHthreeBjDegVsCs/6 Holm at $H=192$). Under \textbf{C2-H4}, fixed-$\eta_{\mathrm{blk}}$ \emph{Phase-ACI+} passed \RemHfourAusHolmCount/6 Holm tests against ACI on AusElec (0 degradations), won 6/6 point comparisons on BeijingAir with \RemHfourBjHolmWinCount/3 Holm wins at $H=96$ (DLinear \rel{\RemBjShortDlQaciVsAci} vs.\ ACI, \rel{\RemBjShortDlQaciVsPaci} vs.\ clipped Phase-ACI, ranking first among all 12 methods), and halved Cohort~2 mean coverage error relative to static Phase (\RemHfourCovPhaseMeanPp{} to \RemHfourCovQaciMeanPp{}~pp, improving \RemHfourCovImprovedCells/12 cells and 5/5 triggered AusElec cells at $U_{0.95}<0$).
 
-\subsection{Constructive calendar remedies and clipped-ACI trade-offs}
+\subsection{Constructive calendar remedies across all 11 benchmarks}
 \label{sec:remedies_results}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_constructive_remedies.pdf}
-\caption{Constructive remedies and \cref{cor:zero_split_tax} pooling vs.\ drift (PT: PatchTST-lite, DL: DLinear, CI: CISSN, pr.: prospective, desc.: descriptive). (a) Coverage--Winkler frontier across four periodic series (lines link Flat $\to$ Phase $\to$ Phase full $\to$ Phase-ACI; hollow squares show clipped ACI): Phase full and Phase-ACI beat Flat and ACI while recovering paired Phase's coverage drop on Traffic ($0.832\to 0.869/0.868$). (b) Phase full minus Phase paired (95\% CI): pooling helps stationary positive-density series, is neutral on zero-atom Solar (\rel{\MpSolLongPtPhFullPhRel}), and hurts under monotone drift (\cref{thm:finite_shift}b--c).}
+\includegraphics[width=0.96\linewidth]{figures/fig_constructive_remedies.pdf}
+\caption{Constructive remedies across benchmarks ($\alpha=0.10$, $\eta_{\mathrm{blk}}=\RemEtaBlk$). (a) Coverage--Winkler frontier from ACI (squares) to unclipped Phase-ACI+ (stars): geometric scaling plus delay-block updates turn clipped Phase-ACI's Weather blowup (\rel{\RemWeatherLongPaciVsFlat}) into a \rel{\RemWeatherLongQaciVsFlat} gain over Flat. (b) Paired 95\% CIs for Phase-ACI+ minus ACI (top) and CalSelect+ drift fixes or wins (bottom).}
 \label{fig:constructive}
 \end{figure}
 
-Comparing \emph{Phase full $-$ Phase} to \emph{Flat full $-$ Flat paired} (\cref{fig:constructive}b) separates finite-sample pooling gains (\cref{cor:zero_split_tax}) from seasonal shift. True bin-size variance reduction drives Traffic (\rel{\ProspTrDlPhFullPhRel} vs.\ Flat full \rel{\ProspTrDlFlatFullFlatRel} DLinear; \rel{\ProspTrCissnPhFullPhRel} vs.\ \rel{\ProspTrCissnFlatFullFlatRel} CISSN), ETTm1 (\rel{\ProspEttmOnePhFullMin} to \rel{\ProspEttmOnePhFullMax}), and Weather 144-bin pooling (\rel{\MpWthShortPhFullPhRel}/\rel{\MpWthLongPhFullPhRel}, despite Flat full shift \rel{\FollowupWeatherLongFlatFullRelFlat}, though Phase full \rel{\MpWthLongPhFullFlatRel} and CalSelect \rel{\MpWthLongCalSelFlatRel} still trail Flat paired). On descriptive ECL DLinear ($H=336$, $r=\DescEclDlProfR$), Phase full / CalSelect hits the lowest overall score (\DescEclDlPhFullWnk, \rel{\DescEclDlPhFullFlatRel} vs.\ Flat, \rel{\DescEclDlPhFullPhRel} vs.\ Phase, cov.\ \DescEclDlPhFullCov), with seasonal shift (Flat full \rel{\DescEclDlFlatFullFlatRel}) supplying three-fifths of the pooling gain (and dominating ETTh1 \rel{\MpEttOneFlatFullFlatRel} and placebo Exchange \rel{\MpExchShortFlatFullFlatRel}). On ECL's matched $\mathcal{D}_{\mathrm{q}}$ split, HopCPT-style beat paired Phase (\rel{\DescEclDlHopPhRel} [\rel{\DescEclDlHopPhLo}, \rel{\DescEclDlHopPhHi}]) and Coarse (\rel{\DescEclDlHopCoarseRel} [\rel{\DescEclDlHopCoarseLo}, \rel{\DescEclDlHopCoarseHi}]; cov.\ $0.875$ vs.\ $0.887$ Coarse), trailing only $2n$-budget Phase full (\rel{\DescEclDlHopVsPhFull}). On zero-atom Solar $H=336$, Phase full is neutral on PatchTST-lite (\rel{\MpSolLongPtPhFullPhRel}) and slightly worse on DLinear (\rel{\MpSolLongDlPhFullPhRel} [\rel{\MpSolLongDlPhFullPhLo}, \rel{\MpSolLongDlPhFullPhHi}]). Under monotone drift, pooling raises score on ETTm2 (\rel{\ProspEttmTwoPhFullMin} to \rel{\ProspEttmTwoPhFullMax}) and ETTh2 (\rel{\MpEttTwoLongPhFullPhRel}), and CalSelect over-pools on ETTm2 (\rel{\ProspEttmTwoCalSelMin} to \rel{\ProspEttmTwoCalSelMax}).
+Across all \RemQaciTotalEvaluatedCells{} evaluated cells on 11 datasets (\RemExistingCells{} existing-benchmark + \RemTotalCells{} Cohort~2; \cref{fig:constructive}), unclipped \emph{Phase-ACI+} suffers \RemQaciBlowupCells{} blowups. On heavy-tailed Weather $H=336$, clipped arithmetic-scaled Phase-ACI degraded ACI by \rel{\MpWthLongPaciAciRel}, whereas Phase-ACI+ lowers Weather Winkler (\rel{\RemWeatherLongQaciVsPaci} vs.\ clipped Phase-ACI, \rel{\RemWeatherLongQaciVsAci} vs.\ ACI; \RemWeatherLongQaciWinkler{}, coverage \RemWeatherLongQaciCov{}, \rel{\RemWeatherLongQaciVsFlat} vs.\ Flat; $H=96$: \rel{\RemWeatherShortQaciVsPaci} vs.\ clipped Phase-ACI). Strong gains against ACI persist across Solar (\rel{\RemSolarLongPtQaciVsAci}/\rel{\RemSolarLongDlQaciVsAci}), Traffic (\rel{\RemTrafficDlQaciVsAci}), ETTm1 (\rel{\RemEttmOneLongDlQaciVsAci}), AusElec (\rel{\RemAusShortDlQaciVsAci}), BeijingAir $H=96$ (\rel{\RemBjShortDlQaciVsAci}), ETTh1 (\rel{\RemEtthOneLongQaciVsAci}), and ECL (\rel{\RemEclLongDlQaciVsAci}; \cref{fig:constructive}b).
 
-Across the coverage--Winkler frontier (\cref{fig:constructive}a), Phase-ACI lowers ACI Winkler on Solar PatchTST-lite (\rel{\MpSolLongPtPaciAciRel}, cov.\ \MpSolLongPtPaciCov{} vs.\ \MpSolLongPtAciCov{} ACI, \MpSolLongPtPhaseCov{} Phase), Solar DLinear (\rel{\MpSolLongDlPaciAciRel}, cov.\ \MpSolLongDlPaciCov{} vs.\ \MpSolLongDlAciCov{} ACI, \MpSolLongDlPhaseCov{} Phase), Traffic (\rel{\ProspTrDlPaciAciRel}), ETTm1 (\rel{\ProspEttmOnePaciMin} to \rel{\ProspEttmOnePaciMax}), ECL (\rel{\DescEclDlPaciAciRel}, cov.\ \DescEclDlPaciCov), and ETTh1 (\rel{\MpEttOnePaciAciRel}), and beats static Phase on ETTm2 (\rel{\ProspEttmTwoPaciPhMin} to \rel{\ProspEttmTwoPaciPhMax}). Three boundaries hold: Phase-ACI trails static Phase on Solar (\rel{\MpSolPaciPhMin} to \rel{\MpSolPaciPhMax}); standard ACI edges out Phase-ACI in 6/6 drifting ETTm2 cells (\rel{\ProspEttmTwoPaciAciMin} to \rel{\ProspEttmTwoPaciAciMax}); and on heavy-tailed 144-bin Weather, Phase-ACI degrades vs.\ ACI (\rel{\MpWthLongPaciAciRel}) due to noisy arithmetic-mean scales at $n_g\approx 24$.
+Chronological sub-half \emph{CalSelect+} reverses pooled over-pooling under monotone drift, improving ETTh2 (\rel{\RemEtthTwoShortCspVsCs} at $H=96$, \rel{\RemEtthTwoLongCspVsCs} at $H=336$) and ETTm2 PatchTST-lite (\rel{\RemEttmTwoShortPtCspVsCs}, \rel{\RemEttmTwoLongPtCspVsCs}; \cref{fig:constructive}b). Three boundaries follow the drift trade-off cleanly: seasonal reversion on ECL ($H=336$) selects \texttt{recent} (\rel{\RemEclLongDlCspVsCs} vs.\ pooled CalSelect); placebo Exchange drops pooled calibration while staying within \rel{\RemExchangeShortCspVsFp}--\rel{\RemExchangeLongCspVsFp} of Flat paired; and weak-weekday BeijingAir pays a \rel{\RemHthreeBjVsCsMin}--\rel{\RemHthreeBjVsCsMax} variance tax.
 
-Clipped vs.\ unclipped delayed-feedback ACI (\suppsec{S13}) shows a wind-up vs.\ coverage trade-off. Finite-score capping at $\max_{\mathcal{D}_{\mathrm{q}}} r_i$ permits misses at $\alpha_t \le 0$, driving lower wind-up across $\eta\in\{0.002,0.005,0.01\}$ (matching \HistEclAciCapMin\%--\HistEclAciCapMax\% capped pairs on historical unclipped ECL): on Weather $H=336$ ($\eta=0.005$), unclipped $\alpha_t$ hits $\MpWthLongAciUnclipMin$, inflating Winkler \rel{\MpWthLongAciUnclipPct} (\MpWthLongAciUnclipWnk{} vs.\ clipped \MpWthLongAciClipWnk; $\eta=0.002$: \MpWthLongAciEtaTwoWnk). On ECL DLinear, unclipped $\alpha_t$ reaches $\DescEclDlAciUnclipMin$ ($\DescEclDlAciUnclipCapM\,\text{M}$ capped cells/fit at $\eta=0.005$) and $\DescEclDlAciTenUnclipMin$ ($\DescEclDlAciTenCapM\,\text{M}$ at $\eta=0.01$), while clipping stabilizes Winkler (\DescEclDlAciUnclipWnk$\to$\DescEclDlAciClipWnk). Hard clipping breaks \citet{gibbs2021adaptive}'s asymptotic coverage guarantee, dropping Weather $H=336$ coverage from \MpWthLongAciUnclipCov{} to \MpWthLongAciClipCov{} ($\eta=0.005$) and \MpWthLongAciTenClipCov{} ($\eta=0.010$); quantile-space or adaptive-step updates \citep{zaffran2022adaptive,angelopoulos2023conformal,gibbs2024conformal} avoid hard clipping.
+Comparing probability-space clipped versus unclipped ACI (\suppsec{S13}) shows why quantile-space \emph{Phase-ACI+} matters. Finite-score capping allows $\alpha_t$ to wind below zero under lag-$H$ bursts: on Weather $H=336$ ($\eta=0.005$), unclipped $\alpha_t$ drops to \MpWthLongAciUnclipMin{}, inflating Winkler \rel{\MpWthLongAciUnclipPct} (\MpWthLongAciUnclipWnk{} vs.\ \MpWthLongAciClipWnk; ECL $\min\alpha_t=\DescEclDlAciUnclipMin$, $\DescEclDlAciUnclipCapM\,\text{M}$ capped cells per fit). Hard clipping removes wind-up yet breaks \citet{gibbs2021adaptive}'s asymptotic guarantee, dropping Weather coverage from \MpWthLongAciUnclipCov{} to \MpWthLongAciClipCov{} ($\eta=0.005$) and \MpWthLongAciTenClipCov{} ($\eta=0.010$). Unclipped \emph{Phase-ACI+} avoids both failures at once, complementing adaptive-step and PID controllers \citep{zaffran2022adaptive,angelopoulos2023conformal,gibbs2024conformal}.
 
-\section{Discussion and limitations}
+\section{Discussion, limitations, and future directions}
 \label{sec:discussion}
 
-Our findings yield a three-step checklist for periodic time-series CP. First, compute calibration Prof.\ $r$ on $(\mathcal{D}_{\mathrm{fit}}, \mathcal{D}_{\mathrm{q}})$: when $r\ge 0.80$, report paired Coarse phase and Phase alongside any adaptive calibrator, add multi-period controls (such as weekday/weekend $\times$ hour for $T_2=168$-hour series like Traffic and ECL), and report Phase full as the $2n$ deployment reference. Across \AllStabilityHighRCells/\AllStabilityHighRCells{} high-$r$ cells, 5-bin clocks beat Flat paired and exposed diurnal confounding across four adaptive families while detecting structure beyond 24 hours (Traffic and ECL HopCPT-style) and non-RevIN volatility (Weather). Second, on scale-heteroscedastic or shifting series under RevIN (Weather vs.\ Flat, ETTh2), discrete RevIN K-means recovers scale signal without exponential blowup, though it underperforms clocks on stable periodic series (ETTm1, ECL, ETTh1). Third, with lag-$H$ feedback, run Phase-ACI on stable periodic series (using coarse-bin or geometric-scale normalization when bins are small and heavy-tailed, and avoiding hard clipping when strict long-run coverage is required).
+These findings yield a three-step checklist for periodic time-series CP. First, compute calibration Prof.\ $r$ on $(\mathcal{D}_{\mathrm{fit}},\mathcal{D}_{\mathrm{q}})$: when $r\ge 0.80$, pair adaptive methods against Coarse, Phase ($T$), and multi-period ($2T$/$7T$) clocks, check timestamp alignment, and include full clocks as the $2n$ reference. Second, log unique test widths for RevIN-statistic calibrators to catch shift collapses like ETTh2 $H=336$. Third, use \emph{CalSelect+} under unknown drift and unclipped delay-block \emph{Phase-ACI+} ($\eta_{\mathrm{blk}}=\RemEtaBlk$) under lag-$H$ feedback.
 
-Six limitations bound these findings. (1) Overlapping horizons break exchangeability and our Val.\ split adds a 1--4 month gap before Test, so split-conformal coverages are empirical rates rather than finite-sample guarantees. (2) ETTm1/ETTm2 share physical plants with ETTh1/ETTh2 and PatchTST-lite was omitted on 862-channel Traffic by GPU memory, leaving Traffic ($H=96$, DLinear/CISSN) as the lone domain-independent prospective test. (3) Averaging three seeds before resampling omits retraining variance (full per-seed signs and flips: \supptab{S4}, \supptab{S18}). (4) CalSelect searches only full-calibration candidates and over-pools under drift (ETTh2, ETTm2, Weather); adding paired options (Flat paired, Coarse phase) is future work. (5) Full-$T$ arithmetic-mean Phase-ACI degrades on heavy-tailed 144-bin Weather, favoring coarse-bin or geometric scaling. (6) HopCPT-style and ResCP-style isolate untrained, RevIN-standardized, static-memory cosine weighting (omitting Auer et al.'s trained $(W_Q,W_K)$, error-alignment loss, signed quantiles, and online memory, and Neglia et al.'s continuous leaky reservoir), so full trained or non-RevIN implementations may recover non-calendar signal missed in this study, especially on Weather and ETTh2.
+Five limitations bound this study. Overlapping horizons break exchangeability and the 1--4 month validation gap leaves split coverages empirical (unlike our online bound). Three-fit averaging omits retraining variance (\supptab{S18}). Advisory warnings appeared on 34/\ProspTotalRuns{} Cohort~1 and \RemAdvisoryWarnRuns/\RemTotalRuns{} Cohort~2 fits, though zero-warning DLinear replicates every headline finding. \emph{CalSelect+} trades mild conservatism under reversion (ECL) or weak weekday cycles (BeijingAir) for drift safety. Finally, \emph{HopCPT-style} and \emph{ResCP-style} isolate untrained RevIN-standardized weights rather than \citet{auer2023conformal}'s trained $(W_Q,W_K)$, alignment loss, signed quantiles, and online memory or \citet{neglia2026rescp}'s leaky reservoir, so trained or non-RevIN encoders may capture extra non-calendar signal.
+
+\paragraph{Future directions.}
+Four extensions follow: pairing trained attention localizers and scale-preserving encoders with $T$, $2T$, and $7T$ clocks; adding complexity-regularized selection to \emph{CalSelect+} to remove weak-weekday taxes without losing drift safety; extending geometric calendar normalization to joint trajectory regions \citep{stankeviciute2021conformal,sun2024copula}; and coupling delay-block \emph{Phase-ACI+} with adaptive-step or Conformal PID control \citep{angelopoulos2023conformal,gibbs2024conformal}.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Beating constant-width conformal prediction (CP) on a periodic time series does not establish skill beyond time of day. We tested six adaptive CP families across nine benchmarks against zero-parameter calendar controls matched in forecaster, residuals, and group count. Across diurnal settings with stable calibration profiles ($r \ge 0.80$), matched clocks beat flat CP in all \AllStabilityHighRCells/\AllStabilityHighRCells{} cells and matched or outperformed learned representations without periodic encoder initialization. On Weather ($H=336$), a causal ablation on the Conformal Interval State-Space Network (CISSN) showed that reversible instance normalization (RevIN) strips input scale while denormalization reapplies it to residuals, multiplying state--phase normalized mutual information (NMI) \MechWthPhaseNmiRatio$\times$ and flipping state clusters from beating coarse clocks (\rel{\MechWthNoRevinVsCoarseRel}) to losing (\rel{\MechWthRevinVsCoarseRel}).
+Beating constant-width conformal prediction (CP) on a periodic time series does not establish skill beyond time of day. Across 11 public benchmarks and two held-out prospective cohorts, matching six adaptive CP families to zero-parameter clocks separated calendar gains in \RemAllHighRCells/\RemAllHighRCells{} stable cells ($r\ge 0.80$) versus $0/\RemAllLowRCells$ low-$r$ cells and accounted for apparent gains from neural states, Transformer embeddings, and reservoir weights. On Weather, a causal ablation showed that reversible instance normalization (RevIN) strips input scale and reapplies it at denormalization, multiplying state--phase mutual information \MechWthPhaseNmiRatio$\times$ and flipping state clusters from beating coarse clocks (\rel{\MechWthNoRevinVsCoarseRel}) to trailing them (\rel{\MechWthRevinVsCoarseRel}).
 
-Finite-sample and shift theory explains where simple clocks help and where they fail. Because estimation error scales inversely with quantile density and bin size, 144-bin Phase improved Solar (\rel{\ClusterSolarLongPhaseRelFlat} vs.\ flat CP) yet degraded heavy-tailed Weather (\rel{\FollowupWeatherLongPhaseRelFlat}), whereas pooling both calibration halves removed splitting loss under non-monotone drift. In the pre-registered prospective study, matched controls stayed sensitive to structure beyond 24 hours: on Traffic ($H=96$), HopCPT-style beat 24-hour Phase (\rel{\ProspTrHopDlPhaseRel}), though 24-hour Phase still explained \ProspTrDlPhaseSharePct\% of its gain over flat CP. In practice, Phase full, CalSelect, and phase-normalized adaptive conformal inference (Phase-ACI; \rel{\ProspTrDlPaciAciRel} vs.\ clipped ACI on Traffic DLinear) offer strong baselines when bins are populated and drift is non-monotone.
+Two constructive calibrators resolve drift and heavy-tail failures. Chronological \emph{CalSelect+} reversed over-pooling on ETTh2 and ETTm2 (\rel{\RemEtthTwoLongCspVsCs} to \rel{\RemEtthTwoShortCspVsCs}) and won \RemHthreeAusCspHolmCount/6 Holm tests on Australian Electricity Demand. Unclipped delay-block \emph{Phase-ACI+} recorded \RemQaciBlowupCells{} blowups across \RemQaciTotalEvaluatedCells{} cells, lowered Weather Winkler score versus adaptive conformal inference (ACI; \rel{\RemWeatherLongQaciVsAci}) and clipped Phase-ACI (\rel{\RemWeatherLongQaciVsPaci}), and halved Cohort~2 coverage error (\RemHfourCovPhaseMeanPp{} to \RemHfourCovQaciMeanPp{}~pp). Matched clocks belong in every periodic CP evaluation.
 
-These findings remain bounded by our evaluation design. Overlapping horizons break exchangeability, Traffic ($H=96$) is the lone domain-independent prospective test, three-fit averaging omits retraining variance, and our localized comparators test untrained, RevIN-standardized cosine weights rather than full trained or non-RevIN architectures. Evaluating trained attention localizers and non-RevIN encoders on scale-heteroscedastic series, pairing multi-period clocks on $168$-hour domains, adding paired candidates to CalSelect, and replacing hard clipping with quantile-space online updates would directly probe those limits. Until adaptive calibrators clear matched calendar controls on shared residuals, apparent gains over flat intervals remain confounded by the clock.
+These findings remain bounded by overlapping horizons, three-fit averaging, and untrained static-memory proxies. Testing trained attention localizers and scale-preserving encoders against multi-period clocks, and pairing geometric normalization with joint regions or adaptive controllers, will locate genuine non-calendar gains.
 
 \section*{Broader impact}
-In operational forecasting such as electricity dispatch and traffic management, narrower prediction intervals can mask an increase in missed events. Reporting empirical coverage and miss penalty beside interval width, and checking learned intervals against simple calendar baselines, prevents deploying complex uncertainty models that under-cover or only replicate a clock.
+In electricity dispatch, air-quality alerting, and traffic management, narrower intervals can mask higher miss rates. Reporting coverage and miss cost beside width, logging unique cluster counts, and benchmarking against simple clocks helps prevent deploying under-covering or clock-redundant models.
 
 \section*{Data availability and disclosure}
-All nine datasets are publicly available from the sources cited in \cref{sec:protocol}. The anonymous supplementary material contains all code, sealed prespecifications, saved summary artifacts, and scripts that regenerate every number, table, and figure offline. AI tools assisted with code verification and manuscript editing; the authors take full responsibility for all scientific content.
+All 11 public datasets come from the cited archives. The anonymous supplement provides all code, fixed evaluation protocol documents, stored summaries, and offline regeneration tools. AI tools assisted with code verification and manuscript editing; the authors take full responsibility for all scientific content.
 \clearpage
 \bibliography{refs}
 \bibliographystyle{tmlr}

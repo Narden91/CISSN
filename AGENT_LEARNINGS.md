@@ -1,152 +1,51 @@
 # Agent learnings
 
-Each entry: the concrete failure, then the rule that prevents it.
+Each entry states a concrete failure and the durable rule that prevents it.
 
-## Pytest temporary directories in the Windows sandbox
+## Conformal calibration and time-series methodology
 
-- **Failure:** tests using `tmp_path` failed during setup because pytest could not
-  read `AppData/Local/Temp/pytest-of-emanu`, although ordinary tests passed.
-  **Rule:** pass a new, unused `--basetemp` path inside the repository for these
-  checks. Never reuse a directory containing user files: pytest clears that path.
+- **Delay-block normalization under multi-step lag (`Phase-ACI+`):**
+  - *Failure:* Fixed per-origin step sizes $\gamma$ oscillate on stride-1 series where concurrency $K = \lceil H / \Delta t_{\min} \rceil$ reaches 336, while unclipped probability-space $\alpha_t$ winds below zero under lag-$H$ bursts and hard clipping breaks coverage guarantees.
+  - *Rule:* Track normalized quantiles $\tilde q_j \in \mathbb{R}$ without clipping at delay-block step size $\gamma = (\eta_{\mathrm{blk}} / K)\max(\tilde q_0, \varepsilon_\gamma)$ ($\eta_{\mathrm{blk}} = 0.30$), and output non-negative half-widths $q_j = \hat s_{b(t_j)}\max(0, \tilde q_j)$.
+- **Strict tracker indicator on zero-atom series:**
+  - *Failure:* Updating the online tracker with the clipped output error $\mathbf{1}\{r_i > q_i\}$ instead of $\mathbf{1}\{\tilde r_i > \tilde q_i\}$ breaks the telescoping coverage identity whenever $\tilde q_i < 0$ and $r_i = 0$ (such as nighttime Solar).
+  - *Rule:* Always update the tracker with strict indicator $\mathrm{err}_i^{\mathrm{trk}} = \mathbf{1}\{\tilde r_i > \tilde q_i\}$ while keeping $q_i = \hat s_{b(t_i)}\max(0, \tilde q_i)$ for evaluation.
+- **Floored geometric scales vs. arithmetic means and medians:**
+  - *Failure:* Arithmetic bin means suffer polynomial worst-bin blowups under Pareto heavy tails (Weather $+37.7\%$ in clipped Phase-ACI), whereas sample medians collapse to zero whenever $\mathbb{P}(R = 0 \mid b) \ge 0.5$ (nighttime Solar).
+  - *Rule:* Use shrunk floored geometric scales $\hat s_b^{\mathrm{geom},\lambda}$ fit strictly on $\mathcal{D}_{\mathrm{fit}}$, which concentrate sub-exponentially for every Pareto tail index $\nu > 0$ and remain positive on zero-heavy slots.
+- **Single-cluster collapse under distribution shift:**
+  - *Failure:* `RevIN-KM` on `ETTh2` ($H=336$) and `ETTh1` appeared to lower Winkler score ($-28.8\%$) while actually assigning every test origin to one cluster (`n_unique_test_widths = 1`, zero residual NMI, $-3.67$~pp coverage drop).
+  - *Rule:* Log `n_unique_test_widths` for every discrete calibrator and inspect it before claiming adaptive recovery.
+- **Standard LTSF timestamp shift before weekday binning:**
+  - *Failure:* Standard Autoformer CSVs for `traffic` and `ECL` carry constructed `2016-07-01 02:00:00` timestamps shifted $+1$ day on `traffic` (lowest load Mon/Sun) and $-1$ day on `ECL` (Sat/Fri), splitting true weekends under naive Sat/Sun clocks.
+  - *Rule:* Verify empirical day-of-week load troughs on training data before fitting $2T$ or $7T$ calendar clocks.
+- **Per-dataset calendar periods and fallback rules:**
+  - *Failure:* Carrying one dataset's period (such as 24) to other datasets misstated bin counts and fallback thresholds across `ECL`/`ETTh1`/`ETTh2`/`traffic`/`beijing_air` ($T=24$), `aus_elec` ($T=48$), `ETTm1`/`ETTm2` ($T=96$), `solar`/`weather` ($T=144$), and `exchange_rate` ($T=7$).
+  - *Rule:* Read the dataset's true period from `cissn/data/registry.py` and verify minimum bin occupancy on $\mathcal{D}_{\mathrm{q}}$ and $\mathcal{D}_{\mathrm{fit},2}$ (weekend fallback avoidance requires $N \ge \frac{7}{2}mT$).
+- **Match evaluation unit to calibrator unit:**
+  - *Failure:* Selecting a calendar partition using horizon-averaged residual levels reversed the Solar ranking relative to per-step quantiles.
+  - *Rule:* Compare partitions on the exact $(h, d)$ unit the calibrator fits, evaluated strictly on the chronological future calibration slice.
+- **Explicit method dispatch in evaluation runners:**
+  - *Failure:* A catch-all `else:` branch in `experiments/run_paper_suite.py::score_cache` silently routed unrecognized method names to ACI.
+  - *Rule:* End every calibrator dispatch with explicit `elif` branches and `raise ValueError`, backed by a unit test covering every registered method name.
 
-## Editing files with LaTeX or regex strings
+## Windows, PowerShell, LaTeX, and packaging
 
-- **Failure:** three Python heredoc patches (`s.replace(old, new)`) to a script that writes
-  LaTeX failed or corrupted it: the shell and Python each consumed a backslash level, so
-  `"$^\\ast$"` became `"$^\ast$"` and `\a` turned into a bell character.
-  **Rule:** change strings that hold backslashes with the Edit tool, which takes the text
-  literally; do not route them through a heredoc into Python.
-
-## PowerShell run blocks
-
-- **Failure:** `$flag = if ($x) { @('--revin') } else { @() }` followed by `@flag` passed
-  `- - r e v i n` to the program. An `if` expression unrolls a one-element array into a
-  string, and splatting a string passes each character as an argument.
-  **Rule:** assign arrays directly (`$flag = @(); if ($x) { $flag = @('--revin') }`) before
-  splatting.
-- **Failure:** `--ablations a,b,c` split into separate arguments. An unquoted comma list is a
-  PowerShell array.
-  **Rule:** quote comma lists, or use a value that needs no comma.
-- **Failure:** run commands were written into `experiments.md` after a parse check only, and the
-  first launch failed.
-  **Rule:** before writing a launch command into a doc, run it through the target script's
-  real argument parser with the real PowerShell block (override `uv` to call a parse-only
-  wrapper). Check every skip-check wildcard against the runner's real name builder.
-- **Failure:** `HPC_JOBS.md` gave `--basetemp results/_pytest_<date>_a`. The user pasted it as
-  is; Windows rejects `<` and `>` in folder names, so 9 `tmp_path` tests errored at setup.
-  **Rule:** a copy-and-paste command has no placeholder the user must edit. Compute the value
-  in the command (`$(Get-Date -Format yyyyMMdd_HHmmss)`) and run the exact text once.
-
-## Dataset-specific facts in review notes
-
-- **Failure:** a review plan stated that the phase control has 24 groups on every exposed
-  dataset. The phase definition differs by dataset: hour of day for hourly data, the native
-  within-day slot for subhourly data, and weekday for Exchange-rate. The group count, the
-  fallback count, and the stride therefore differ per dataset.
-  **Rule:** before writing a group count, fallback count, or stride for a dataset, read the
-  phase definition in the code (`first_target_phases`, `phase_from_timestamps`) and the saved
-  calibration counts for that dataset. Do not carry one dataset's value to the others.
-- **Failure:** a plan said to skip the coarse phase control when `period <= G` and named
-  Exchange-rate as the example. Exchange has period 7 and `G` is at most 5, so the rule never
-  skips it. The rule was written without computing it for each dataset.
-  **Rule:** when a plan states a skip or fallback rule, evaluate it for every dataset
-  (ECL 24, ETTh2 24, Weather 144, Solar 144, Exchange 7) before you write it down.
-
-## Scoring code that silently accepts new names
-
-- **Failure:** in `experiments/run_paper_suite.py::score_cache`, the last `else` sends every
-  method name that is not flat, state, or phase to `adaptive_conformal_quantiles`. A new
-  method added to `METHODS` without its own branch is scored as ACI and raises no error.
-  **Rule:** when you add a method name, end each dispatch with an explicit `elif` and a
-  `raise ValueError`, and add a test that every name in `METHODS` returns widths of the right
-  shape. Grep `manuscript/analysis/build_strengthening.py` for hard-coded method lists too.
-- **Failure:** `run_paper_suite.py --inventory-only` still writes `protocol.yaml`,
-  `analysis_manifest.json`, and `inventory.json` into `output_root`. Run against the real
-  config, it overwrites the provenance of a finished run.
-  **Rule:** test every run command with a copy of the config whose `output_root` is a scratch
-  folder outside `results/`.
-
-## Numbers in review notes
-
-- **Failure:** a review plan gave the forecast-head rank as "up to 37" without a computation.
-  The value came from an estimate.
-  **Rule:** compute every numeric claim with a script or cite the saved artifact. If the value
-  is an estimate, label it as one or leave it out.
-
-## Write hook on an existing plan file
-
-- **Failure:** a Write call that replaced `plan.md` returned a Fact-Forcing Gate error. The
-  same call passed on retry. The cause was not confirmed. It happened again on 2026-11-11 for
-  `plan_ICML.md`, `plan.md`, and this file (the hook asks for callers, overlap, data files, and
-  the user's words), and for the first Bash command of the session.
-  **Rule:** when a hook blocks a write, present the facts the hook asks for, then retry the
-  same call. For a small change to an existing file, use Edit.
-
-- **Failure:** on 2026-11-16 the same hook denied the first Edit or Write of each file in the
-  session, 15 times, one file at a time (generator, test, every manuscript section, `plan.md`).
-  **Rule:** before a multi-file change, state the hook facts for all files in one message
-  (callers, affected functions, data fields, the user's words), then send each first edit alone
-  and retry it once. Do not batch a second edit of the same file with the denied first edit.
-
-## Two generated macro files in one LaTeX document
-
-- **Failure:** `build_strengthening.py --prefix cluster` and the default prefix wrote the same
-  macro names (`\FollowupRuns`, ...) into two files. `main.tex` could not input both, because
-  `\newcommand` rejects a duplicate name.
-  **Rule:** a generator that runs once per result folder puts the folder's prefix in every macro
-  name. After you add a macro file to `main.tex`, build the PDF; a clean build is the check.
-
-## Overwriting untracked files
-
-- **Failure:** `plan.md` and `plan_ICML.md` are untracked, so Git holds no copy. A Write
-  replaced the first `plan_ICML.md` and dropped items (the ICML call details and the verified
-  citation table) that the later merge had to rebuild from the chat.
-  **Rule:** before a Write replaces an untracked file, copy it to the scratchpad, and carry
-  every unique item into the new file. Ask before you delete the second file of a merge.
-
-## Cluster resources versus local inventory
-
-- **Failure:** a plan said "train DLinear on ECL and Solar, 12 runs" because
-  `strengthening_status.tex` counted 60 blocked runs. That count came from the local
-  inventory. `HPC_JOBS.md` lists 18 frozen ECL runs (CISSN, DLinear, PatchTST) on the cluster,
-  and `slurm/paper_jobs.py` says only Solar lacks DLinear and PatchTST configurations.
-  **Rule:** before you plan a training run, read `plan.md` section 5, `TASKS.md`, `slurm/paper_jobs.py`, and the
-  cluster preflight output. A local "blocked" count describes this machine only.
-- **Failure:** a plan described the local weights from the folder names alone. The local
-  `checkpoints/publication` holds DLinear and PatchTST folders, but they are the runs without
-  RevIN (no `fullrevin` in the name). The 36 blocked baseline runs on ETTh2, Weather, and
-  Exchange need the RevIN weights, which are not on this machine.
-  **Rule:** to state which weights exist, read the `reason` field of
-  the suite's `inventory.json` (the October copy in `results/paper_strengthening` was deleted on
-2026-11-16) and match the full run name, with its
-  `fullrevin` part and hash, against `checkpoints/publication`.
-
-## Diagnostics for calibrator design
-
-- **Failure:** a plan chose a calendar grouping (`phase_ranked`) from one residual level per
-  phase, averaged over the whole horizon. Calendar calibrators fit one quantile per group and
-  horizon step, and the target phase moves with the step. The horizon average hid this and
-  favoured the wrong grouping on Solar (0.95 against 0.78). The per-step profile reversed the
-  order (0.40 to 0.50 against 0.82).
-  **Rule:** before you compare partitions for a calibrator, measure them on the same unit the
-  calibrator fits: per group, horizon step, and (where possible) channel. Score on the other
-  calibration half, and give the chance level for random groups.
-
-## Backups and removed files that documents cite
-
-- **Failure:** `plan.md` and `manuscript/README.md` said that the old Elsevier manuscript
-  sources were backed up under `results/_manuscript_layout_backup_20261112/`. On 2026-11-17 the
-  folder was not on disk, after a cleanup of the `_*` scratch folders in `results/`. The
-  documents kept the claim, and `manuscript/` was not in Git, so no copy is left.
-  **Rule:** do not put a backup in a folder whose name matches a cleanup pattern
-  (`results/_*`). Before you delete a folder or a document, grep the repository for its path,
-  and correct every sentence that names it in the same change.
-
-## Line endings after Python rewrites on Windows
-
-- **Failure:** `Path.read_text()` then `Path.write_text()` patches turned eight LF files into
-  CRLF, because Windows Python writes `\n` as `\r\n`. A `grep -c $'\r$'` check in Git Bash
-  reported 0 and missed it. `git diff` hid it too, because `core.autocrlf=true`.
-  **Rule:** patch through `read_bytes()`/`write_bytes()` or the Edit tool. Check endings with
-  `git ls-files --eol <files>`. The index size in `git ls-files --debug` shows the original
-  ending: it equals the blob size for LF, and blob size plus line count for CRLF.
+- **Line endings on Windows Python rewrites:**
+  - *Failure:* `Path.write_text()` converted LF files into CRLF on Windows, which also alters SHA-256 protocol hashes.
+  - *Rule:* Write binary UTF-8 (`write_bytes(text.encode("utf-8"))`) or use `edit_file`, and verify `CRLF=0` before hashing or compiling.
+- **Single-writer ZIP and PDF builds on Windows:**
+  - *Failure:* Running two overlapping `build_tmlr_submission.py` processes or editing a `.tex` file while `latexmk` runs causes Windows file locks or stale PDFs.
+  - *Rule:* Run `latexmk` only after all `.tex` edits finish, sync `build/*.pdf` to root `manuscript/*.pdf`, and run `build_tmlr_submission.py` from a single process.
+- **Pytest temporary directories in the Windows sandbox:**
+  - *Failure:* Default `AppData/Local/Temp` permissions caused `tmp_path` fixture setup failures.
+  - *Rule:* Pass a fresh `--basetemp` folder inside a scratch location when needed, and remove any temporary `_pytest_*` directory right after running.
+- **PowerShell array splatting and quoting:**
+  - *Failure:* Assigning an `if (...) { @('--flag') }` expression directly into a variable unrolled a one-element array into a string, and unquoted comma lists split into separate arguments.
+  - *Rule:* Initialize arrays explicitly (`$argsList = @(); if (...) { $argsList = @('--flag') }`), quote comma-separated flag values, and avoid placeholder angle brackets (`<date>`) in copy-paste commands.
+- **Backslashes in LaTeX generators and duplicate macro names:**
+  - *Failure:* Shell-escaped Python strings corrupted LaTeX backslashes, and unprefixed generated macro files collided on `\newcommand`.
+  - *Rule:* Edit LaTeX or backslash-heavy strings with `edit_file`, assign every offline generator its own unique macro prefix (`\Cluster...`, `\Followup...`, `\Prosp...`, `\Rem...`), and verify via `manuscript/analysis/verify_manuscript_numbers.py` and clean `latexmk` builds.
+- **Updating docs when renaming or removing files:**
+  - *Failure:* Deleting scratch folders or obsolete docs left stale references in `README.md` and `CLAUDE.md`.
+  - *Rule:* Search the full repository for any renamed or deleted path and update all active docs in the same pass.

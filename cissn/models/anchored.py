@@ -23,8 +23,8 @@ Two differences from legacy matter:
 
 This is a stronger structural prior, not a more expressive model. It is a
 prespecified variant to be selected on validation, not a claim of physical
-identification: see the naming rule in RUNBOOK.md ("level-like", not "level",
-unless synthetic recovery checks pass).
+identification: treat learned coordinates as "level-like" rather than physical
+levels unless recovery checks pass.
 """
 from __future__ import annotations
 

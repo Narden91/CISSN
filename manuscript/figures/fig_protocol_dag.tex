@@ -22,9 +22,9 @@
 \definecolor{palCoral}{HTML}{E58B7B}
 \definecolor{palCoralDark}{HTML}{B84A39}
 \definecolor{palCoralBg}{HTML}{FDF1EE}
-\definecolor{palOlive}{HTML}{97B319}
-\definecolor{palOliveDark}{HTML}{586B0C}
-\definecolor{palOliveBg}{HTML}{F4F7E6}
+\definecolor{palOlive}{HTML}{9D8EC7}
+\definecolor{palOliveDark}{HTML}{5B4B8A}
+\definecolor{palOliveBg}{HTML}{F3F0FA}
 \definecolor{inkDark}{HTML}{1F2933}
 \definecolor{inkMuted}{HTML}{52606D}
 \definecolor{lineGray}{HTML}{9AA5B1}
@@ -165,44 +165,51 @@
 \filldraw[fill=palTealBg, draw=palTeal, line width=0.95pt, rounded corners=2.2pt] (2.40, 1.15) rectangle (5.56, 2.05);
 \drawClock{2.81}{1.60}{0.22}{palTeal}
 \node[lbl, text=palTeal, font=\fontsize{6.4}{7.2}\selectfont\bfseries, anchor=west] at (3.18, 1.74) {Matched Clocks};
-\node[sub, font=\fontsize{5.6}{6.4}\selectfont, anchor=west] at (3.18, 1.43) {Coarse $\cdot$ Phase $\cdot$ Full};
+\node[sub, font=\fontsize{5.5}{6.3}\selectfont, anchor=west] at (3.18, 1.43) {Coarse $\cdot$ $T$ $\cdot$ $2T$ $\cdot$ Full};
 
 % Routing arrows from Shared r_t (Col 1) to Col 2
 \draw[arr] (2.02, 2.79) -- (2.36, 2.79);
 \draw[arr] (2.19, 2.79) |- (2.36, 3.92);
 \draw[arr] (2.19, 2.79) |- (2.36, 1.60);
 
-% Routing down from D_q to Calibrators
+% Routing down from D_fit (dashed) to Adaptive families, and from D_q to Calibrators
+\draw[arr, draw=palTeal, densely dashed, line width=0.65pt, preaction={draw=white, line width=1.8pt}]
+  (2.265, 4.74) |- (2.37, 3.06);
 \draw[arr, draw=palTeal] (3.925, 4.74) -- (3.925, 4.35);
 
-% --- Column 3: Paired CI & Outcomes card (x = 5.96 .. 8.04, width 2.08 cm) ---
-\filldraw[fill=white, draw=inkDark, line width=0.75pt, rounded corners=2.5pt] (5.96, 1.15) rectangle (8.04, 4.30);
+% --- Column 3: Paired CI & Outcomes card (x = 5.90 .. 8.10, width 2.20 cm) ---
+\filldraw[fill=white, draw=inkDark, line width=0.75pt, rounded corners=2.5pt] (5.90, 1.15) rectangle (8.10, 4.30);
 \node[lbl, font=\fontsize{6.5}{7.3}\selectfont\bfseries] at (7.00, 4.05) {Paired CI test};
 \node[sub, font=\fontsize{5.6}{6.4}\selectfont] at (7.00, 3.79) {Method $-$ Clock};
 
-% Mini forest-plot icon inside Outcomes card
-\draw[inkMuted, line width=0.55pt, dashed] (7.00, 1.54) -- (7.00, 3.40);
-\node[sub, font=\fontsize{5.4}{6.0}\selectfont] at (7.00, 3.53) {$0$};
+% Mini forest-plot icon inside Outcomes card (strictly matches Sec. 3.1 definitions!)
+\draw[inkMuted, line width=0.55pt, dashed] (6.84, 1.30) -- (6.84, 3.44);
+\node[sub, font=\fontsize{5.4}{6.0}\selectfont] at (6.84, 3.57) {$0$};
 
-% Outcome A (Clock wins: Coral right of 0)
-\draw[palCoralDark, line width=1.1pt] (7.16, 3.04) -- (7.84, 3.04);
-\fill[palCoralDark] (7.50, 3.04) circle (0.062);
-\node[lbl, text=palCoralDark, font=\fontsize{5.3}{6.1}\selectfont\bfseries, anchor=east] at (6.94, 3.04) {A: Clock};
+% Outcome A (Clock wins or tied: U >= 0 vs. Clock; Coral right of / straddling 0)
+\draw[palCoralDark!55, densely dotted, line width=0.85pt] (6.68, 3.16) -- (7.02, 3.16);
+\draw[palCoralDark, line width=1.1pt] (7.02, 3.16) -- (7.74, 3.16);
+\fill[palCoralDark] (7.38, 3.16) circle (0.058);
+\node[lbl, text=palCoralDark, font=\fontsize{5.1}{5.9}\selectfont\bfseries, anchor=east] at (6.66, 3.16) {A: Clk};
+\node[sub, font=\fontsize{4.7}{5.3}\selectfont, anchor=west] at (6.92, 2.92) {$U\!\ge\!0$ vs.\ clk};
 
-% Outcome B (Beyond 24h: Olive left of 0, vertically centered square marker)
-\draw[palOliveDark, line width=1.1pt] (6.16, 2.38) -- (6.84, 2.38);
-\filldraw[fill=palOlive, draw=palOliveDark, line width=0.55pt] (6.445, 2.325) rectangle (6.555, 2.435);
-\node[lbl, text=palOliveDark, font=\fontsize{5.3}{6.1}\selectfont\bfseries, anchor=west] at (7.06, 2.38) {B: $>$24h};
+% Outcome C (Scale only: strictly left of 0 vs. Clock, U < 0, fails vs. Flat-scaled)
+\draw[palSandDark, line width=1.1pt] (6.04, 2.38) -- (6.70, 2.38);
+\filldraw[fill=palSand, draw=palSandDark, line width=0.6pt]
+  (6.37, 2.45) -- (6.44, 2.38) -- (6.37, 2.31) -- (6.30, 2.38) -- cycle;
+\node[lbl, text=palSandDark, font=\fontsize{5.1}{5.9}\selectfont\bfseries, anchor=west] at (6.92, 2.47) {C: Scale};
+\node[sub, font=\fontsize{4.7}{5.3}\selectfont, anchor=west] at (6.92, 2.25) {$U\!\ge\!0$ vs.\ sc.};
 
-% Outcome C (Scale only: Sand straddling 0)
-\draw[palSandDark, line width=1.1pt] (6.48, 1.76) -- (7.44, 1.76);
-\filldraw[fill=palSand, draw=palSandDark, line width=0.55pt] (6.90, 1.76) circle (0.058);
-\node[sub, font=\fontsize{5.8}{6.6}\selectfont] at (7.00, 1.38) {C: Scale only};
+% Outcome B (Beyond clocks & global scale: Teal strictly left of 0, CVD-safe!)
+\draw[palTeal, line width=1.15pt] (6.04, 1.66) -- (6.68, 1.66);
+\filldraw[fill=palSky, draw=palTeal, line width=0.6pt] (6.305, 1.605) rectangle (6.415, 1.715);
+\node[lbl, text=palTeal, font=\fontsize{5.1}{5.9}\selectfont\bfseries, anchor=west] at (6.92, 1.75) {B: $>$Clk};
+\node[sub, font=\fontsize{4.7}{5.3}\selectfont, anchor=west] at (6.92, 1.53) {$U\!<\!0$ vs.\ sc.};
 
 % Arrows from Col 2 to Col 3
-\draw[arr] (5.60, 3.92) -- (5.77, 3.92) |- (5.92, 2.79);
-\draw[arr] (5.60, 2.79) -- (5.92, 2.79);
-\draw[arr] (5.60, 1.60) -- (5.77, 1.60) |- (5.92, 2.79);
+\draw[arr] (5.60, 3.92) -- (5.75, 3.92) |- (5.87, 2.79);
+\draw[arr] (5.60, 2.79) -- (5.87, 2.79);
+\draw[arr] (5.60, 1.60) -- (5.75, 1.60) |- (5.87, 2.79);
 
 % Arrow from Held-out test down into Paired CI card
 \draw[arr, draw=palSandDark] (6.955, 4.74) -- (6.955, 4.35);
@@ -286,9 +293,9 @@
 % 4. RevIN Encoder -> State s_L
 \draw[arr, draw=palTeal, line width=0.85pt] (12.59, 3.56) -- (12.59, 2.91);
 
-% 5. State s_L -> Residual R (dotted coral: flips vs. Coarse; badge in open 0.94 cm gap)
+% 5. State s_L -> Residual R (dotted coral: flips vs. Coarse; badge cleanly centered in gap)
 \draw[arr, draw=palCoralDark, densely dotted, line width=0.95pt] (13.82, 2.32) -- (14.68, 2.86);
-\node[badge, fill=white, draw=palCoralDark!65, line width=0.45pt, text=palCoralDark, font=\fontsize{5.0}{5.8}\selectfont\bfseries, align=center, inner xsep=1.8pt, inner ysep=1.2pt] at (14.20, 3.24) {$-$3.7\%\\$\to$ +1.5\%};
+\node[badge, fill=white, draw=palCoralDark!65, line width=0.45pt, text=palCoralDark, font=\fontsize{4.9}{5.7}\selectfont\bfseries, align=center, inner xsep=1.6pt, inner ysep=1.1pt] at (14.16, 3.30) {$-$3.7\%\\$\to$ +1.5\%};
 
 % 6. Bottom Olive bypass: Scale -> Residual (curve smoothly passes behind centered pill)
 \draw[arr, draw=palOliveDark, line width=0.95pt]

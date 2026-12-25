@@ -1,9 +1,8 @@
 #!/usr/bin/env python
 """Hybrid against its own frozen DLinear base on the evaluated test origins.
 
-RUNBOOK Step 5 pairs each hybrid with the frozen base inside the same run. This
-script keeps that definition on test: it reloads a finished hybrid run's
-checkpoint, runs `forward_components` on the run's saved test origins, and
+Pairs each hybrid with the frozen base inside the same run on held-out test
+origins: it reloads a finished hybrid run's checkpoint, runs `forward_components` on the run's saved test origins, and
 compares the `base` output with the `total` output, overall and per feature.
 Both come from one set of weights and one data pass, so the pairing is exact and
 adds no training-run variance.

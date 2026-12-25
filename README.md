@@ -1,43 +1,70 @@
 # CISSN
 
-CISSN is a state-space forecasting model with state-conditional conformal intervals. Open steps are in [TASKS.md](TASKS.md); decisions, evidence, and rules are in [plan.md](plan.md). The protocol of the historical publication runs is [docs/RUNBOOK.md](docs/RUNBOOK.md) (closed).
+Matched calendar controls and constructive conformal calibrators for periodic multivariate time-series forecasting, alongside the Conformal Interval State-Space Network (CISSN).
 
-## Start here
+## Core findings
+
+- **Calendar confounding:** Across 44 cells on 11 public benchmarks, zero-parameter calendar controls beat constant-width split conformal prediction (flat CP) in 34/34 cells with high calibration profile stability ($r \ge 0.80$) versus 0/10 low-$r$ cells, accounting for apparent gains from neural states, Transformer embeddings, and reservoir weights.
+- **Causal RevIN effect:** On Weather ($H=336$), reversible instance normalization (RevIN) strips input scale before encoding and reapplies it at denormalization, multiplying state-phase normalized mutual information (NMI) $7.3\times$ and flipping state clusters from beating coarse clocks ($-3.73\%$) to trailing them ($+1.54\%$).
+- **Constructive remedies:**
+  - `WeekPhase` ($2T$ weekday/weekend $\times$ slot) and exploratory `WeeklyPhase` ($7T$) add multi-period controls when series carry authentic weekly calendars.
+  - Chronological `CalSelect+` reverses drift over-pooling on ETTh2 and ETTm2 ($-6.69\%$ to $-14.1\%$), wins 6/6 Holm tests on Australian Electricity Demand (`aus_elec`), and avoids degradations on Beijing Air Quality (`beijing_air`).
+  - Unclipped delay-block-normalized `Phase-ACI+` (floored geometric scales, fixed $\eta_{\mathrm{blk}} = 0.30$, strict tracker indicator) records 0 blowups across all 38 evaluated cells, cuts Weather Winkler score versus clipped ACI ($-13.9\%$) and clipped Phase-ACI ($-32.4\%$), wins 6/6 Holm tests on `aus_elec`, ranks first on `beijing_air` ($H=96$), and halves Cohort 2 coverage error ($2.19$ to $1.08$~pp).
+
+## Quick start
 
 ```powershell
 uv sync
 uv run python scripts/verify_datasets.py
-uv run python tests/run_tests.py
+uv run pytest -q
 ```
 
-Run a smoke test:
+Run a quick benchmark smoke test:
 
 ```powershell
 uv run python experiments/run_benchmark.py --data ETTh1 --pred_len 24 --train_epochs 2 --patience 2 --require_gpu --checkpoints ./checkpoints/smoke --results_dir ./results/smoke
 ```
 
-## Method
+## Main suites and scripts
 
-The encoder produces a five-dimensional latent state: level, trend, a seasonal pair, and residual. A forecast head maps the final state to the horizon. The best validation checkpoint is restored before interval construction.
+- `experiments/run_benchmark.py`: trains CISSN and calibrates paired flat, cluster, and state-scaled split CP on shared residuals.
+- `experiments/run_baseline.py`: runs DLinear, PatchTST-lite, DeepState-lite, MC-Dropout, and Deep Ensemble comparators.
+- `experiments/run_paper_suite.py`: reloads fixed historical checkpoints to compare flat, calendar, state, and delayed-feedback ACI calibrators.
+- `experiments/run_multiparadigm_suite.py`: evaluates six adaptive conformal families (`State`, `PatchTST`, `HopCPT-style`, `ResCP-style`, `RevIN`, `State scaled`) and runs the causal Weather/ETTh2 RevIN ablation.
+- `experiments/run_prospective_suite.py`: runs Prospective Cohort 1 (`traffic`, `ETTm1`, `ETTm2`, plus descriptive ECL DLinear).
+- `experiments/prepare_cohort2_data.py` and `experiments/run_cohort2_suite.py`: build and evaluate Prospective Cohort 2 (`aus_elec`, `beijing_air`) under `docs/protocol_cohort2_aus_beijing.md`.
+- `experiments/run_remedy_suite.py`: evaluates `WeekPhase`, `CalSelect+`, and unclipped `Phase-ACI+` across 78 saved checkpoints on existing benchmarks.
 
-The state partition (or the state-scaled `sigma`) is fitted on the first half of the chronological calibration split, then frozen. Split-conformal quantiles are estimated on the second half. The default `per_feature` score produces marginal horizon-feature coverage; `max` is available for simultaneous block coverage. Temporal dependence is diagnosed and reported, never “corrected” by heuristic interval inflation.
+## Regenerating manuscript assets and PDFs
 
-## Implemented comparators
+Every manuscript number, table, and figure regenerates offline from `results/` via `manuscript/analysis/` (see `manuscript/README.md` for all commands):
 
-`dlinear`, `patchtst`, `deepstate`, `mc_dropout`, `deep_ensemble`, and the `flat_cp` ablation are launched through `experiments/`. Flat CP shares CISSN’s score geometry. MC-Dropout and Deep Ensemble are conformalized by default; their raw intervals are secondary diagnostics.
+```powershell
+.\.venv\Scripts\python.exe manuscript/analysis/build_remedy_assets.py
+.\.venv\Scripts\python.exe manuscript/analysis/verify_manuscript_numbers.py
+```
 
-## Results contract
+Compile the standalone TMLR manuscript and supplementary PDFs:
 
-Each completed run saves predictions, targets, interval bounds when applicable, metrics, artifact review (`sanity.json`), history, runtime, configuration, environment, dataset verification, and a protocol hash. Use `scripts/generate_publication_tables.py`, `scripts/generate_publication_figures.py`, and `scripts/generate_reproducibility_appendix.py` only after the required grid is complete.
+```powershell
+Push-Location manuscript
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error supplementary.tex
+Pop-Location
+```
+
+Assemble the anonymous submission bundle:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_tmlr_submission.py --smoke-test-repro
+```
 
 ## Documentation
 
-- [TASKS.md](TASKS.md): open steps with commands.
-- [plan.md](plan.md): decisions, evidence, fixed design, result checks, and rules.
-- [docs/prespecification.md](docs/prespecification.md): confirmatory dataset, endpoint, and claim-reading rules.
-- [docs/RUNBOOK.md](docs/RUNBOOK.md): protocol of the historical publication runs (closed).
-- [docs/architecture.md](docs/architecture.md): implementation architecture.
-- [docs/datasets.md](docs/datasets.md): datasets and split protocol.
-- [docs/methodology.md](docs/methodology.md): scientific scope and reporting.
-- [docs/flow.md](docs/flow.md): execution flow.
-- [CLAUDE.md](CLAUDE.md): concise repository instructions.
+- [CLAUDE.md](CLAUDE.md): repository engineering and scientific contracts.
+- [docs/architecture.md](docs/architecture.md): encoder, forecasters, and conformal calibrators.
+- [docs/datasets.md](docs/datasets.md): 11-dataset inventory, chronological splits, and timestamp checks.
+- [docs/methodology.md](docs/methodology.md): matched-control evaluation rules, constructive remedies, and open research directions.
+- [docs/flow.md](docs/flow.md): chronological training, calibration, evaluation, and packaging steps.
+- [docs/protocol_cohort2_aus_beijing.md](docs/protocol_cohort2_aus_beijing.md): fixed Cohort 2 evaluation protocol for `aus_elec` and `beijing_air`.
+- [manuscript/README.md](manuscript/README.md): offline asset regeneration and LaTeX build guide.

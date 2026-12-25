@@ -7,16 +7,34 @@ import pandas as pd
 from cissn.conformal.state_conditional import split_conformal_q_level
 
 
+_SUBDAILY_PERIODS: tuple[int, ...] = (24, 48, 96, 144)
+
+
+def has_real_calendar_timestamps(dataset_name: str, period: int) -> bool:
+    """Return True when a dataset carries real wall-clock sub-daily timestamps.
+
+    Solar uses a synthetic 10-minute index without observed weekdays, and daily
+    or weekly datasets (`period` 7 or 52) do not have a sub-daily x weekday
+    multi-period hierarchy.
+    """
+    return str(dataset_name).lower() != "solar" and int(period) in _SUBDAILY_PERIODS
+
+
+def _parse_timestamps(timestamps) -> pd.DatetimeIndex:
+    dates = pd.DatetimeIndex(timestamps)
+    if dates.hasnans:
+        raise ValueError("Phase timestamps must not contain missing values.")
+    return dates
+
+
 def phase_from_timestamps(timestamps, period: int) -> np.ndarray:
     """Map first-target timestamps to daily slots, weekdays, or ISO weeks.
 
     Solar's loader supplies a deterministic date index, not observed timestamps.
     ISO week 53 shares bin zero with week 1 for the 52-bin annual partition.
     """
-    dates = pd.DatetimeIndex(timestamps)
-    if dates.hasnans:
-        raise ValueError("Phase timestamps must not contain missing values.")
-    if period in (24, 96, 144):
+    dates = _parse_timestamps(timestamps)
+    if period in _SUBDAILY_PERIODS:
         minutes = dates.hour * 60 + dates.minute
         return np.asarray(minutes // (1440 // period), dtype=np.int64)
     if period == 7:
@@ -24,6 +42,38 @@ def phase_from_timestamps(timestamps, period: int) -> np.ndarray:
     if period == 52:
         return (np.asarray(dates.isocalendar().week, dtype=np.int64) - 1) % 52
     raise ValueError(f"Unsupported phase period: {period}.")
+
+
+def is_weekend_from_timestamps(timestamps) -> np.ndarray:
+    """Return causal binary weekday (0 = Mon-Fri) vs weekend (1 = Sat-Sun) indicator."""
+    dates = _parse_timestamps(timestamps)
+    return np.asarray(dates.dayofweek >= 5, dtype=np.int64)
+
+
+def dayofweek_from_timestamps(timestamps) -> np.ndarray:
+    """Return causal day-of-week index in 0..6 (0 = Monday, 6 = Sunday)."""
+    dates = _parse_timestamps(timestamps)
+    return np.asarray(dates.dayofweek, dtype=np.int64)
+
+
+def weekday_phase_from_timestamps(timestamps, period: int) -> np.ndarray:
+    """Map sub-daily timestamps to 2T weekday/weekend x slot bins (`is_weekend * T + slot`)."""
+    if period not in _SUBDAILY_PERIODS:
+        raise ValueError(f"Multi-period weekday x slot requires sub-daily period in {_SUBDAILY_PERIODS}; got {period}.")
+    dates = _parse_timestamps(timestamps)
+    slots = phase_from_timestamps(dates, period)
+    weekend = is_weekend_from_timestamps(dates)
+    return weekend * int(period) + slots
+
+
+def weekly_phase_from_timestamps(timestamps, period: int) -> np.ndarray:
+    """Map sub-daily timestamps to 7T day-of-week x slot bins (`dayofweek * T + slot`)."""
+    if period not in _SUBDAILY_PERIODS:
+        raise ValueError(f"Weekly day-of-week x slot requires sub-daily period in {_SUBDAILY_PERIODS}; got {period}.")
+    dates = _parse_timestamps(timestamps)
+    slots = phase_from_timestamps(dates, period)
+    dow = dayofweek_from_timestamps(dates)
+    return dow * int(period) + slots
 
 
 class PhaseConformal:
@@ -162,3 +212,156 @@ class PhaseConformal:
     def stats(self):
         return {"n_calibration": self.calibration_samples_, "minimum_group_count": max(5, int(np.ceil(1 / self.alpha))),
                 "counts": self.group_counts_, "fallbacks": self.fallbacks_}
+
+
+class WeekdayPhaseConformal:
+    """Multi-period 2T weekday/weekend x sub-daily slot Mondrian calibrator.
+
+    Respects the nested calendar hierarchy P_0 <= P_1 <= P_2: any (slot, is_weekend)
+    bin below ``m = max(5, ceil(1/alpha))`` falls back to its diurnal ``slot``
+    quantile, and if that is below ``m``, to the global quantile. When all 2T bins
+    meet ``m``, half-widths are identical to a flat 2T-bin ``PhaseConformal``.
+    """
+
+    def __init__(self, alpha: float, period: int):
+        if not 0 < alpha < 1 or period < 1:
+            raise ValueError("alpha must be in (0, 1) and period must be positive.")
+        self.alpha = float(alpha)
+        self.period = int(period)
+        self.calibrator_: PhaseConformal | None = None
+        self.min_bin_count_: int = 0
+        self.all_bins_supported_: bool = False
+
+    def _split_wkday(self, wkday_phases, n: int) -> tuple[np.ndarray, np.ndarray]:
+        arr = np.asarray(wkday_phases)
+        if arr.shape != (n,) or not np.issubdtype(arr.dtype, np.integer):
+            raise ValueError("Provide one integer weekday-phase per origin.")
+        if np.any((arr < 0) | (arr >= 2 * self.period)):
+            raise ValueError(f"Weekday phases must lie in [0, {2 * self.period - 1}].")
+        return arr % self.period, arr // self.period
+
+    def fit(self, residuals, wkday_phases, *, global_quantile=None, _skip_score_validation: bool = False):
+        scores = np.asarray(residuals)
+        slots, is_weekend = self._split_wkday(wkday_phases, len(scores))
+        cal = PhaseConformal(self.alpha, self.period).fit(
+            scores,
+            slots,
+            clusters=is_weekend,
+            n_clusters=2,
+            global_quantile=global_quantile,
+            _skip_score_validation=_skip_score_validation,
+        )
+        self.calibrator_ = cal
+        counts = np.bincount(np.asarray(wkday_phases, dtype=np.int64), minlength=2 * self.period)
+        minimum = max(5, int(np.ceil(1.0 / self.alpha)))
+        self.min_bin_count_ = int(counts.min())
+        self.all_bins_supported_ = bool(self.min_bin_count_ >= minimum)
+        return self
+
+    def half_widths(self, wkday_phases) -> np.ndarray:
+        if self.calibrator_ is None:
+            raise RuntimeError("Fit weekday-phase calibration before prediction.")
+        slots, is_weekend = self._split_wkday(wkday_phases, len(wkday_phases))
+        return self.calibrator_.half_widths(slots, clusters=is_weekend)
+
+    def stats(self) -> dict:
+        if self.calibrator_ is None:
+            raise RuntimeError("Fit weekday-phase calibration before reading stats().")
+        out = dict(self.calibrator_.stats())
+        out["min_bin_count"] = self.min_bin_count_
+        out["all_bins_supported"] = self.all_bins_supported_
+        return out
+
+
+class WeeklyPhaseConformal:
+    """Full 7T day-of-week x sub-daily slot calibrator with nested fallback.
+
+    Nested fallback hierarchy: ``(slot, dow) -> (slot, is_weekend) -> slot -> global``.
+    """
+
+    def __init__(self, alpha: float, period: int):
+        if not 0 < alpha < 1 or period < 1:
+            raise ValueError("alpha must be in (0, 1) and period must be positive.")
+        self.alpha = float(alpha)
+        self.period = int(period)
+        self._table: np.ndarray | None = None
+        self.min_bin_count_: int = 0
+        self.all_bins_supported_: bool = False
+        self.fallbacks_: dict[str, str | None] = {}
+        self.group_counts_: dict[str, int] = {}
+        self.calibration_samples_: int = 0
+
+    def _split_weekly(self, weekly_phases, n: int) -> tuple[np.ndarray, np.ndarray]:
+        arr = np.asarray(weekly_phases)
+        if arr.shape != (n,) or not np.issubdtype(arr.dtype, np.integer):
+            raise ValueError("Provide one integer weekly-phase per origin.")
+        if np.any((arr < 0) | (arr >= 7 * self.period)):
+            raise ValueError(f"Weekly phases must lie in [0, {7 * self.period - 1}].")
+        return arr % self.period, arr // self.period
+
+    def fit(self, residuals, weekly_phases, *, global_quantile=None, _skip_score_validation: bool = False):
+        scores = np.asarray(residuals)
+        if scores.ndim < 1 or scores.shape[0] == 0:
+            raise ValueError("Residuals must be finite, non-negative, and non-empty.")
+        if not _skip_score_validation and (not np.all(np.isfinite(scores)) or np.any(scores < 0)):
+            raise ValueError("Residuals must be finite, non-negative, and non-empty.")
+        slots, dow = self._split_weekly(weekly_phases, len(scores))
+        wkday_phases = (dow >= 5).astype(np.int64) * self.period + slots
+        wkday_cal = WeekdayPhaseConformal(self.alpha, self.period).fit(
+            scores, wkday_phases, global_quantile=global_quantile, _skip_score_validation=True
+        )
+        assert wkday_cal.calibrator_ is not None
+        wkday_table = wkday_cal.calibrator_._cross_table
+        assert wkday_table is not None
+
+        minimum = max(5, int(np.ceil(1.0 / self.alpha)))
+        arr = np.asarray(weekly_phases, dtype=np.int64)
+        total_bins = 7 * self.period
+        counts = np.bincount(arr, minlength=total_bins)
+        order = np.argsort(arr, kind="stable")
+        groups = np.split(order, np.cumsum(counts[:-1]))
+
+        q_shape = np.asarray(wkday_cal.calibrator_.global_quantile_).shape
+        table = np.empty((total_bins, *q_shape), dtype=np.asarray(wkday_cal.calibrator_.global_quantile_).dtype)
+        self.fallbacks_, self.group_counts_ = {}, {}
+        for bin_id in range(total_bins):
+            slot = bin_id % self.period
+            day = bin_id // self.period
+            wknd = 1 if day >= 5 else 0
+            idx = groups[bin_id]
+            cnt = int(idx.size)
+            self.group_counts_[str(bin_id)] = cnt
+            if cnt >= minimum:
+                sub = scores[idx]
+                q_level = split_conformal_q_level(cnt, self.alpha)
+                k = min(int(np.ceil((cnt - 1) * q_level)), cnt - 1)
+                sub.partition(k, axis=0)
+                table[bin_id] = sub[k]
+                self.fallbacks_[str(bin_id)] = None
+            else:
+                table[bin_id] = wkday_table[slot, wknd]
+                wk_fb = wkday_cal.calibrator_.fallbacks_[f"{slot}:{wknd}"]
+                self.fallbacks_[str(bin_id)] = "wkday" if wk_fb is None else wk_fb
+
+        self._table = table
+        self.min_bin_count_ = int(counts.min())
+        self.all_bins_supported_ = bool(self.min_bin_count_ >= minimum)
+        self.calibration_samples_ = len(scores)
+        return self
+
+    def half_widths(self, weekly_phases) -> np.ndarray:
+        if self._table is None:
+            raise RuntimeError("Fit weekly-phase calibration before prediction.")
+        arr = np.asarray(weekly_phases)
+        self._split_weekly(arr, len(arr))
+        return self._table[arr]
+
+    def stats(self) -> dict:
+        return {
+            "n_calibration": self.calibration_samples_,
+            "minimum_group_count": max(5, int(np.ceil(1.0 / self.alpha))),
+            "min_bin_count": self.min_bin_count_,
+            "all_bins_supported": self.all_bins_supported_,
+            "counts": self.group_counts_,
+            "fallbacks": self.fallbacks_,
+        }

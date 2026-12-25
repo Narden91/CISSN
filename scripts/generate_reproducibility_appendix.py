@@ -110,7 +110,7 @@ def _write_appendix(
         "",
         "## Execution Commands",
         "",
-        "Canonical commands are in `RUNBOOK.md`:",
+        "Canonical commands are in `README.md` and `docs/flow.md`:",
         "",
         "- Setup, reference reproduction, and end-to-end steps",
         "- Main CISSN, baseline, and ablation grids",
