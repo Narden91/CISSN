@@ -1045,7 +1045,7 @@ def make_fig2_theory_synthetic(fig_dir: Path, data: dict[str, Any]) -> None:
 
 
 def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> None:
-    """Figure 3: (a) ALL 44 cells (11 datasets, 34/34 high-r vs 0/10 low-r); (b) Multi-family + AusElec 3-clock forest."""
+    """Figure 3: (a) ALL 44 cells (10 datasets, 34/34 high-r vs 0/10 low-r); (b) Multi-family + AusElec 3-clock forest."""
     _set_pub_rc()
     hist_diag = data["hist_diag"]
     hist_sum10 = data["hist_sum"][np.isclose(data["hist_sum"].alpha, 0.1)]
@@ -1140,7 +1140,7 @@ def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> 
     axL.set_ylabel("Coarse \u2212 Flat paired (%)")
     axL.set_xlabel("$r < 0.80$")
     axH.set_xlabel(r"$r \geq 0.80$ (zoom)")
-    _panel_header(axL, "a", "44 cells (11 datasets): Prof. $r$")
+    _panel_header(axL, "a", "44 cells (10 datasets): Prof. $r$")
 
     d_brk = 0.020
     axL.plot((1 - d_brk, 1 + d_brk), (-d_brk, +d_brk), transform=axL.transAxes, color=MUTED, clip_on=False, lw=0.8)
