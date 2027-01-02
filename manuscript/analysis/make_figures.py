@@ -88,7 +88,15 @@ def trade() -> None:
     ax.set_xlabel("Mean width, cluster SCCP vs flat CP (% change)")
     ax.set_ylabel("Coverage, cluster minus flat\n(percentage points)")
     ax.grid(color=GRID, lw=0.6)
-    ax.legend(frameon=False, fontsize=7, loc="lower left", ncol=2, handletextpad=0.3, columnspacing=0.8)
+    ax.legend(
+        frameon=False,
+        fontsize=7,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        ncol=4,
+        handletextpad=0.25,
+        columnspacing=0.75,
+    )
     fig.tight_layout()
     fig.savefig(FIG / "coverage_width_trade.pdf", bbox_inches="tight")
     fig.savefig(FIG / "coverage_width_trade.png", dpi=200, bbox_inches="tight")

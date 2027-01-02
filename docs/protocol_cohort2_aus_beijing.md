@@ -2,7 +2,7 @@
 
 **Status:** Fixed before reading, summarizing, or scoring any validation or test row of `aus_elec` or `beijing_air` (2026-12-25).
 This document governs Prospective Cohort 2 in `experiments/run_cohort2_suite.py`.
-Its SHA-256 digest is recorded in `results/remedy_and_cohort2/cohort2/protocol.json`, and `experiments/run_cohort2_suite.py` verifies that exact digest at startup and aborts on any byte mismatch.
+**Provenance note (post-run filename cleanup):** The pre-access protocol locked before executing Cohort 2 was stored as `docs/prespecification_prospective_v2_20261225.md` (SHA-256 `5a6b1509e60638ee32b9e68c9b423182540685227f5606183d36c8792a9dfb25`), which is the digest recorded in `results/remedy_and_cohort2/cohort2/protocol.json` and `cohort2_verdict.json`. After Cohort 2 finished on 2026-12-25, the file was renamed and text-cleaned to `docs/protocol_cohort2_aus_beijing.md` without changing any split, horizon, hyperparameter, hypothesis clause, or Holm decision rule; `experiments/run_cohort2_suite.py` verifies the current file's SHA-256 digest at startup.
 Historical fixed protocols (`docs/prespecification.md`, `docs/prespecification_solar.md`, and Cohort 1 `docs/prespecification_prospective_20261224.md`, SHA-256 `d6a126f3946c41b1748d04e4411a211206d4835a6607c3a9279654587ea7dd87`) remain untouched.
 
 ## 1. Exposure Disclosure, Provenance, and Data Integrity

@@ -1,6 +1,6 @@
 # Configurations for CISSN
 
-This directory contains example configuration files for CISSN benchmark experiments.
+This directory documents CLI configuration options for CISSN benchmark experiments.
 
 ## Usage
 
@@ -8,13 +8,13 @@ This directory contains example configuration files for CISSN benchmark experime
 python experiments/run_benchmark.py --data ETTh1 --features M --pred_len 96
 ```
 
-Run `python experiments/run_benchmark.py --help` for all available parameters. CISSN uses CLI arguments rather than YAML config files for benchmark experiments — see the argument parser in `experiments/run_benchmark.py` for the full list.
+Run `python experiments/run_benchmark.py --help` for all available parameters. CISSN uses CLI arguments rather than YAML config files for benchmark runs; see the argument parser in `experiments/run_benchmark.py` for the full list.
 
 ## Key Parameters (CLI)
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `--data` | str | ETTh1 | Dataset name (ETTh1, ETTh2, ETTm1, ETTm2, weather, exchange_rate, ECL, traffic, ILI, solar) |
+| `--data` | str | ETTh1 | Dataset name (`ETTh1`, `ETTh2`, `ETTm1`, `ETTm2`, `weather`, `exchange_rate`, `ECL`, `traffic`, `solar`, `aus_elec`, `beijing_air`) |
 | `--features` | str | M | Forecasting task: M (multivariate), S (univariate), MS (multivariate→univariate) |
 | `--seq_len` | int | 96 | Input sequence length |
 | `--pred_len` | int | 96 | Prediction horizon |

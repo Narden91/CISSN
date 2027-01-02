@@ -205,37 +205,58 @@ def main():
                            f"{row.mean:.4f}", f"[{row.ci_low:.4f}, {row.ci_high:.4f}]"])
     table(tables / f"tab_{prefix}_additional_ci.tex", ["Dataset", "$H$", "Model", "Comparison", "Metric",
           r"$\Delta$", r"95\% CI"], extra_rows, "lrlllrl", long=True)
-    plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
+    plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42, "ps.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
+    line_styles = ["-", "--", "-.", ":", "-", "--", "-.", ":", "-"]
+
+    def _plot_cov_width(subset_cells, stem: str) -> None:
+        fig, axes = plt.subplots((len(subset_cells) + 1) // 2, 2, figsize=(8, 2.7 * ((len(subset_cells) + 1) // 2)), squeeze=False)
+        for ax, ((dataset, horizon, model), group) in zip(axes.flat, subset_cells):
+            for idx_m, method in enumerate(methods):
+                color = COLORS[METHODS.index(method)]
+                ls = line_styles[idx_m % len(line_styles)]
+                rows = group[group.method == method].sort_values("alpha")
+                ax.plot(rows.coverage, rows.width, ls=ls, label=LABEL[method], color=color, lw=1.15)
+                for row in rows.itertuples():
+                    ax.plot(row.coverage, row.width, marker={0.05: "^", 0.1: "o", 0.2: "s"}[row.alpha], color=color, ms=4)
+            ax.set(title=f"{dataset}, H={horizon}, {model}", xlabel="Empirical cellwise coverage", ylabel="Width (training SD units)")
+        for ax in list(axes.flat)[len(subset_cells):]:
+            ax.set_visible(False)
+        axes[0, 0].legend(ncol=2, fontsize=7.5)
+        fig.legend(handles=[Line2D([], [], color="#333333", marker=m, linestyle="none", label=f"alpha={a}")
+                            for a, m in ((0.05, "^"), (0.10, "o"), (0.20, "s"))], loc="upper center", ncol=3)
+        fig.tight_layout(rect=(0, 0, 1, 0.96))
+        save(fig, figdir, stem)
+
     cells = list(frame.groupby(["dataset", "horizon", "model"]))
-    fig, axes = plt.subplots((len(cells) + 1) // 2, 2, figsize=(8, 2.7 * ((len(cells) + 1) // 2)), squeeze=False)
-    for ax, ((dataset, horizon, model), group) in zip(axes.flat, cells):
-        for method in methods:
-            color = COLORS[METHODS.index(method)]
-            rows = group[group.method == method].sort_values("alpha")
-            ax.plot(rows.coverage, rows.width, "-", label=LABEL[method], color=color)
-            for row in rows.itertuples():
-                ax.plot(row.coverage, row.width, marker={0.05: "^", 0.1: "o", 0.2: "s"}[row.alpha], color=color, ms=4)
-        ax.set(title=f"{dataset}, H={horizon}, {model}", xlabel="Empirical cellwise coverage", ylabel="Width (training SD units)")
-    for ax in list(axes.flat)[len(cells):]:
-        ax.set_visible(False)
-    axes[0, 0].legend(ncol=2, fontsize=6)
-    fig.legend(handles=[Line2D([], [], color="#333333", marker=m, linestyle="none", label=f"alpha={a}")
-                        for a, m in ((0.05, "^"), (0.10, "o"), (0.20, "s"))], loc="upper center", ncol=3)
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
-    save(fig, figdir, f"{prefix}_coverage_width")
+    _plot_cov_width(cells, f"{prefix}_coverage_width")
+    if prefix == "cluster":
+        for ds_tag in ("ECL", "solar"):
+            sub_cells = [c for c in cells if c[0][0] == ds_tag]
+            if sub_cells:
+                _plot_cov_width(sub_cells, f"{prefix}_coverage_width_{ds_tag}")
+
     # Plot available phase results; do not label another dataset as ECL.
+    def _plot_phase_eff(subset_cells, stem: str) -> None:
+        fig, axes = plt.subplots((len(subset_cells) + 1) // 2, 2, figsize=(8, 2.5 * ((len(subset_cells) + 1) // 2)), squeeze=False)
+        for ax, ((dataset, horizon, model), group) in zip(axes.flat, subset_cells):
+            group = group.sort_values("phase")
+            ax.plot(group.phase, group.state_minus_baseline, "o-", ms=3)
+            ax.axhline(0, color="#777777", lw=0.7)
+            ax.set(title=f"{dataset}, H={horizon}, {model}", xlabel="Phase of first target", ylabel="State minus Flat Winkler")
+        fig.tight_layout()
+        for ax in list(axes.flat)[len(subset_cells):]:
+            ax.set_visible(False)
+        save(fig, figdir, stem)
+
     select = phases[(phases.baseline == "flat_paired") & (phases.metric == "winkler") & np.isclose(phases.alpha, 0.1)]
     cells_phase = list(select.groupby(["dataset", "horizon", "model"]))
-    fig, axes = plt.subplots((len(cells_phase) + 1) // 2, 2, figsize=(8, 2.5 * ((len(cells_phase) + 1) // 2)), squeeze=False)
-    for ax, ((dataset, horizon, model), group) in zip(axes.flat, cells_phase):
-        group = group.sort_values("phase")
-        ax.plot(group.phase, group.state_minus_baseline, "o-", ms=3)
-        ax.axhline(0, color="#777777", lw=0.7)
-        ax.set(title=f"{dataset}, H={horizon}, {model}", xlabel="Phase of first target", ylabel="State minus Flat Winkler")
-    fig.tight_layout()
-    for ax in list(axes.flat)[len(cells_phase):]:
-        ax.set_visible(False)
-    save(fig, figdir, f"{prefix}_phase_effects")
+    _plot_phase_eff(cells_phase, f"{prefix}_phase_effects")
+    if prefix == "cluster":
+        for ds_tag in ("ECL", "solar"):
+            sub_phase = [c for c in cells_phase if c[0][0] == ds_tag]
+            if sub_phase:
+                _plot_phase_eff(sub_phase, f"{prefix}_phase_effects_{ds_tag}")
+
     diagnostics = []
     for run_name, sdir in ordered_score_dirs:
         path = sdir / "diagnostics.json"
@@ -252,30 +273,41 @@ def main():
     for ax, (key, (_, run, data)) in zip(axes.flat, sorted(chosen.items())):
         counts = np.asarray(data["cluster_phase_counts"], dtype=float)
         proportions = counts / np.maximum(counts.sum(axis=1, keepdims=True), 1)
-        im = ax.imshow(proportions, aspect="auto", origin="lower", cmap="Blues")
+        im = ax.pcolormesh(proportions, cmap="Blues", shading="flat", edgecolors="none")
+        ax.set_yticks(np.arange(proportions.shape[0]) + 0.5, [str(i) for i in range(proportions.shape[0])])
         ax.set(title=f"{key[0]}, H={key[1]}, seed {run['seed']}: NMI={data['cluster_phase_nmi']:.3f}",
                xlabel="Phase of first target", ylabel="State cluster")
-        fig.colorbar(im, ax=ax, label="Phase fraction within cluster")
+        cbar = fig.colorbar(im, ax=ax, label="Phase fraction within cluster")
+        cbar.solids.set_rasterized(False)
     fig.tight_layout()
     for ax in list(axes.flat)[len(chosen):]:
         ax.set_visible(False)
     save(fig, figdir, f"{prefix}_cluster_phase")
+
+    def _plot_paired_ci(sub_plot: pd.DataFrame, stem: str) -> None:
+        fig, ax = plt.subplots(figsize=(6.5, max(3, 0.22 * len(sub_plot))))
+        if not sub_plot.empty:
+            ys = np.arange(len(sub_plot))
+            ax.hlines(ys, sub_plot.ci_low.to_numpy(), sub_plot.ci_high.to_numpy(), colors="#0072b2")
+            solid = (sub_plot.n_origins / sub_plot.block_len >= 10).to_numpy()
+            means_arr = sub_plot["mean"].to_numpy()
+            if np.any(solid):
+                ax.plot(means_arr[solid], ys[solid], "o", color="#d55e00", ms=4, mfc="#d55e00", ls="none")
+            if np.any(~solid):
+                ax.plot(means_arr[~solid], ys[~solid], "o", color="#d55e00", ms=4, mfc="white", ls="none")
+        ax.set_yticks(range(len(sub_plot)), [f"{r.dataset} H={r.horizon}, {r.model}, {LABEL[r.baseline]}" for r in sub_plot.itertuples()])
+        ax.axvline(0, color="#777777", lw=0.7)
+        ax.set(xlabel="State minus baseline Winkler (95% moving-block CI)")
+        fig.tight_layout()
+        save(fig, figdir, stem)
+
     plot = block[(block.metric == "winkler") & block.baseline.isin(["flat_paired", "flat_full", "phase", "phase_coarse", "flat_scaled", "aci"])]
-    fig, ax = plt.subplots(figsize=(6.5, max(3, 0.22 * len(plot))))
-    if not plot.empty:
-        ys = np.arange(len(plot))
-        ax.hlines(ys, plot.ci_low.to_numpy(), plot.ci_high.to_numpy(), colors="#0072b2")
-        solid = (plot.n_origins / plot.block_len >= 10).to_numpy()
-        means_arr = plot["mean"].to_numpy()
-        if np.any(solid):
-            ax.plot(means_arr[solid], ys[solid], "o", color="#d55e00", ms=4, mfc="#d55e00", ls="none")
-        if np.any(~solid):
-            ax.plot(means_arr[~solid], ys[~solid], "o", color="#d55e00", ms=4, mfc="white", ls="none")
-    ax.set_yticks(range(len(plot)), [f"{r.dataset} H={r.horizon}, {r.model}, {LABEL[r.baseline]}" for r in plot.itertuples()])
-    ax.axvline(0, color="#777777", lw=0.7)
-    ax.set(xlabel="State minus baseline Winkler (95% moving-block CI)")
-    fig.tight_layout()
-    save(fig, figdir, f"{prefix}_paired_ci")
+    _plot_paired_ci(plot, f"{prefix}_paired_ci")
+    if prefix == "cluster":
+        for ds_tag in ("ECL", "solar"):
+            sub_ci = plot[plot.dataset == ds_tag]
+            if not sub_ci.empty:
+                _plot_paired_ci(sub_ci, f"{prefix}_paired_ci_{ds_tag}")
     completed = sum(r["status"] == "completed" for r in inventory)
     blocked = sum(r["status"] == "blocked" for r in inventory)
     (gen / f"{prefix}_status.tex").write_text(

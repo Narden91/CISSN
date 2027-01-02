@@ -15,6 +15,8 @@ Run from the repository root:
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import os
 import re
@@ -92,9 +94,12 @@ TEXT_EXTENSIONS = {
 # Patterns checked across all staged archive text files and compiled PDFs.
 # Note: this script itself is explicitly excluded from the ZIP archive.
 PII_PATTERNS: dict[str, re.Pattern[str]] = {
-    "author_name": re.compile(r"\b(?:emanuele|nardone|enardone)\b", re.IGNORECASE),
-    "email_domain": re.compile(r"unicas\.it|\bunicas\b|uef\.fi", re.IGNORECASE),
-    "affiliation": re.compile(r"\bcassino\b|southern\s+lazio|eastern\s+finland|\buef\b", re.IGNORECASE),
+    "author_name": re.compile(r"\b(?:emanuele|nardone|enardone|eminik)\b", re.IGNORECASE),
+    "email_domain": re.compile(r"unicas\.it|\bunicas\b|uef\.fi|gmail\.com", re.IGNORECASE),
+    "affiliation": re.compile(
+        r"\bcassino\b|southern\s+lazio|eastern\s+finland|\buef\b|\bjoensuu\b|\bfinland\b",
+        re.IGNORECASE,
+    ),
     "windows_user_path": re.compile(
         r"\bemanu\b|C:[\\/]+Users[\\/]+|\\\\Users\\\\|/Users/|/home/[\w.-]+|progetti_python",
         re.IGNORECASE,
@@ -104,7 +109,10 @@ PII_PATTERNS: dict[str, re.Pattern[str]] = {
         r"|dcgp_fua_prod|dcgp_usr_prod|boost_usr_prod|\blrdn\d+\b|hpc\.cineca",
         re.IGNORECASE,
     ),
-    "github_handle_or_repo": re.compile(r"\bnarden91\b|\bbssnn\b", re.IGNORECASE),
+    "github_handle_or_repo": re.compile(
+        r"\bnarden91\b|\bbssnn\b|orcid\.org|25541283|submission_ecml_pkdd",
+        re.IGNORECASE,
+    ),
 }
 
 FORBIDDEN_ZIP_EXACT_NAMES = {
@@ -209,24 +217,87 @@ def _write_sanitized_text(src: Path, dst: Path) -> None:
     dst.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
 
 
-def _sanitize_json_obj(obj):
+COMMIT_KEY_NAMES = {"git_commit", "training_commit", "commit"}
+HEX_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$", re.IGNORECASE)
+
+
+def _collect_commit_prefixes(obj, found: set[str]) -> None:
     if isinstance(obj, dict):
-        return {
-            (_sanitize_path_string(k) if isinstance(k, str) else k): _sanitize_json_obj(v)
-            for k, v in obj.items()
-        }
+        for k, v in obj.items():
+            if k in COMMIT_KEY_NAMES and isinstance(v, str) and HEX_SHA_RE.match(v.strip()):
+                found.add(v.strip()[:7].lower())
+            else:
+                _collect_commit_prefixes(v, found)
+    elif isinstance(obj, list):
+        for item in obj:
+            _collect_commit_prefixes(item, found)
+
+
+def _build_commit_map(root: Path, json_paths: list[Path], runs_csv_path: Path | None) -> dict[str, str]:
+    """Build a deterministic 7-char opaque commit map preserving commit equality/inequality."""
+    found: set[str] = set()
+    for jp in json_paths:
+        if jp.is_file():
+            try:
+                _collect_commit_prefixes(json.loads(jp.read_text(encoding="utf-8")), found)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+    if runs_csv_path is not None and runs_csv_path.is_file():
+        with runs_csv_path.open("r", encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                val = (row.get("commit") or "").strip()
+                if HEX_SHA_RE.match(val):
+                    found.add(val[:7].lower())
+    return {prefix: f"anon{idx:03d}" for idx, prefix in enumerate(sorted(found), start=1)}
+
+
+def _map_commit(val: str, commit_map: dict[str, str]) -> str:
+    s = val.strip()
+    if HEX_SHA_RE.match(s):
+        return commit_map.get(s[:7].lower(), "anon000")
+    return s
+
+
+def _sanitize_json_obj(obj, *, commit_map: dict[str, str] | None = None):
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            clean_k = _sanitize_path_string(k) if isinstance(k, str) else k
+            if clean_k == "git_status":
+                out[clean_k] = ""
+            elif clean_k in COMMIT_KEY_NAMES and isinstance(v, str) and commit_map is not None:
+                out[clean_k] = _map_commit(v, commit_map)
+            else:
+                out[clean_k] = _sanitize_json_obj(v, commit_map=commit_map)
+        return out
     if isinstance(obj, list):
-        return [_sanitize_json_obj(v) for v in obj]
+        return [_sanitize_json_obj(v, commit_map=commit_map) for v in obj]
     if isinstance(obj, str):
         return _sanitize_path_string(obj)
     return obj
 
 
-def _write_sanitized_json(src: Path, dst: Path) -> None:
+def _write_sanitized_json(src: Path, dst: Path, *, commit_map: dict[str, str] | None = None) -> None:
     data = json.loads(src.read_text(encoding="utf-8"))
-    cleaned = _sanitize_json_obj(data)
+    cleaned = _sanitize_json_obj(data, commit_map=commit_map)
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(cleaned, indent=2) + "\n", encoding="utf-8")
+
+
+def _write_sanitized_runs_csv(src: Path, dst: Path, *, commit_map: dict[str, str]) -> None:
+    with src.open("r", encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        fieldnames = reader.fieldnames or []
+        rows = list(reader)
+    for row in rows:
+        if "commit" in row and row["commit"]:
+            row["commit"] = _map_commit(row["commit"], commit_map)
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(buf.getvalue().encode("utf-8"))
 
 
 def _stage_tree(
@@ -269,6 +340,27 @@ def stage_supplementary_archive(
 ) -> dict[str, int]:
     """Populate ``stage`` with the anonymised Lean-Complete supplementary tree."""
     counts: dict[str, int] = {}
+
+    # Pre-scan staged JSONs and runs.csv to build a deterministic anonymous commit map
+    candidate_jsons: list[Path] = []
+    for scan_dir in (
+        root / "results" / "publication",
+        root / "results" / "selection",
+        root / "results" / "validation",
+        root / "results" / "phase6_statistics",
+        cluster_results,
+        strengthening_results,
+        root / "results" / "tmlr_extension_20261224",
+        root / "results" / "remedy_and_cohort2",
+    ):
+        if scan_dir.is_dir():
+            for jp in sorted(scan_dir.rglob("*.json")):
+                if not _should_skip_parts(jp.relative_to(root).parts) and "cache" not in jp.parts:
+                    candidate_jsons.append(jp)
+    if solar_scores.is_file():
+        candidate_jsons.append(solar_scores)
+    runs_csv_src = root / "manuscript" / "generated" / "runs.csv"
+    commit_map = _build_commit_map(root, candidate_jsons, runs_csv_src)
 
     # 1. Archive root files
     supp_readme = root / "manuscript" / "SUPPLEMENTARY_README.md"
@@ -329,13 +421,26 @@ def stage_supplementary_archive(
     for sub in ("analysis", "generated", "tables"):
         if (ms_src / sub).is_dir():
             ms_count += _stage_tree(ms_src / sub, ms_dst / sub)
+    staged_runs_csv = ms_dst / "generated" / "runs.csv"
+    if runs_csv_src.is_file() and staged_runs_csv.is_file():
+        _write_sanitized_runs_csv(runs_csv_src, staged_runs_csv, commit_map=commit_map)
+    staged_numbers_tex = ms_dst / "generated" / "numbers.tex"
+    if staged_numbers_tex.is_file():
+        txt_num = staged_numbers_tex.read_text(encoding="utf-8")
+        for pref, anon in commit_map.items():
+            txt_num = re.sub(
+                rf"(\\newcommand\{{\\Commit[A-Za-z]+\}}\{{){re.escape(pref)}(\}})",
+                rf"\g<1>{anon}\g<2>",
+                txt_num,
+                flags=re.IGNORECASE,
+            )
+        staged_numbers_tex.write_bytes(txt_num.replace("\r\n", "\n").encode("utf-8"))
     for sub in ("figures", "suppl_figure"):
         if (ms_src / sub).is_dir():
             allowed = {".pdf", ".tex"} if sub == "figures" else {".pdf"}
             ms_count += _stage_tree(
                 ms_src / sub,
                 ms_dst / sub,
-                exclude_names={"fig_stability_and_decomp.pdf"},
                 allowed_suffixes=allowed,
             )
     rank_json = ms_src / "hpc" / "ecl_forecast_rank.json"
@@ -368,8 +473,8 @@ def stage_supplementary_archive(
         ):
             include = True
         if include:
-            if p.name.startswith("aci_vs_flat_") and p.name.endswith("_clipped.json"):
-                _write_sanitized_json(p, pub_dst / rel)
+            if suf == ".json":
+                _write_sanitized_json(p, pub_dst / rel, commit_map=commit_map)
             else:
                 _copy_file(p, pub_dst / rel)
             pub_count += 1
@@ -384,10 +489,20 @@ def stage_supplementary_archive(
     ):
         src_sub = root / sub
         if src_sub.is_dir():
-            small_count += _stage_tree(src_sub, stage / sub, allowed_suffixes=exts)
+            for p in sorted(src_sub.rglob("*")):
+                if not p.is_file():
+                    continue
+                rel = p.relative_to(src_sub)
+                if _should_skip_parts(rel.parts) or p.suffix.lower() not in exts:
+                    continue
+                if p.suffix.lower() == ".json":
+                    _write_sanitized_json(p, stage / sub / rel, commit_map=commit_map)
+                else:
+                    _copy_file(p, stage / sub / rel)
+                small_count += 1
     if not solar_scores.is_file():
         raise FileNotFoundError(f"Missing Solar saved-score audit JSON: {solar_scores}")
-    _copy_file(solar_scores, stage / solar_scores.relative_to(root))
+    _write_sanitized_json(solar_scores, stage / solar_scores.relative_to(root), commit_map=commit_map)
     small_count += 1
     counts["results_aux"] = small_count
 
@@ -406,8 +521,8 @@ def stage_supplementary_archive(
         suf = p.suffix.lower()
         if suf in {".json", ".csv", ".yaml", ".yml", ".npy"}:
             dst_file = cluster_dst / rel
-            if p.name == "analysis_manifest.json":
-                _write_sanitized_json(p, dst_file)
+            if suf == ".json":
+                _write_sanitized_json(p, dst_file, commit_map=commit_map)
             elif p.name == "protocol.yaml":
                 _write_sanitized_text(p, dst_file)
             else:
@@ -435,8 +550,8 @@ def stage_supplementary_archive(
         )
         if include:
             dst_file = stren_dst / rel
-            if p.name == "analysis_manifest.json":
-                _write_sanitized_json(p, dst_file)
+            if suf == ".json":
+                _write_sanitized_json(p, dst_file, commit_map=commit_map)
             elif p.name == "protocol.yaml":
                 _write_sanitized_text(p, dst_file)
             else:
@@ -460,7 +575,7 @@ def stage_supplementary_archive(
                     continue
                 dst_file = stage / "results" / "tmlr_extension_20261224" / sub_name / p.name
                 if suf == ".json":
-                    _write_sanitized_json(p, dst_file)
+                    _write_sanitized_json(p, dst_file, commit_map=commit_map)
                 else:
                     _write_sanitized_text(p, dst_file)
                 ext_count += 1
@@ -482,7 +597,7 @@ def stage_supplementary_archive(
                     continue
                 dst_file = stage / "results" / "remedy_and_cohort2" / sub_name / p.name
                 if suf == ".json":
-                    _write_sanitized_json(p, dst_file)
+                    _write_sanitized_json(p, dst_file, commit_map=commit_map)
                 else:
                     _write_sanitized_text(p, dst_file)
                 rem_count += 1
@@ -749,15 +864,20 @@ def verify_zip_archive(zip_path: Path, max_zip_mb: float) -> list[str]:
                 if hits:
                     errors.append(f"PII match in ZIP entry {arcname}: {hits}")
 
-        if "supplementary_material.pdf" in names:
+        pdf_entries = [n for n in names if n.lower().endswith(".pdf")]
+        if pdf_entries:
             with tempfile.TemporaryDirectory() as tmp:
-                extracted_supp = Path(tmp) / "supplementary_material.pdf"
-                extracted_supp.write_bytes(zf.read("supplementary_material.pdf"))
-                supp_pages, pdf_errs = verify_pdf_anonymity(
-                    extracted_supp, "supplementary_material.pdf"
-                )
-                errors.extend(pdf_errs)
-                print(f"[verify] supplementary_material.pdf: {supp_pages} pages, metadata/text scanned")
+                scanned_figs = 0
+                for arcname in pdf_entries:
+                    extracted = Path(tmp) / Path(arcname).name
+                    extracted.write_bytes(zf.read(arcname))
+                    pgs, pdf_errs = verify_pdf_anonymity(extracted, arcname)
+                    errors.extend(pdf_errs)
+                    if arcname == "supplementary_material.pdf":
+                        print(f"[verify] supplementary_material.pdf: {pgs} pages, metadata/text scanned")
+                    else:
+                        scanned_figs += 1
+                print(f"[verify] scanned {scanned_figs} figure/supplementary PDF(s) inside ZIP for PII")
 
     return errors
 
@@ -833,6 +953,7 @@ def smoke_test_repro(
             "manuscript/generated/main_assets_numbers.tex",
             "manuscript/generated/extension_numbers.tex",
             "manuscript/generated/remedy_numbers.tex",
+            "manuscript/generated/remedy_extra_checks.json",
             "manuscript/tables/tab_datasets_all.tex",
             "manuscript/tables/tab_remedy_datasets.tex",
             "manuscript/tables/tab_remedy_existing.tex",
@@ -856,14 +977,24 @@ def smoke_test_repro(
             "manuscript/tables/tab_cluster_scores_wide.tex",
             "manuscript/tables/tab_controls_merged.tex",
             "manuscript/tables/tab_phase6_sensitivity.tex",
-            "manuscript/figures/fig_protocol_dag.pdf",
-            "manuscript/figures/fig_theory_synthetic.pdf",
-            "manuscript/figures/fig_multiparadigm_prospective.pdf",
-            "manuscript/figures/fig_constructive_remedies.pdf",
-            "manuscript/figures/fig_stability_and_decomp.pdf",
+            "manuscript/figures/fig1a_protocol_dag.pdf",
+            "manuscript/figures/fig1b_revin_ablation.pdf",
+            "manuscript/figures/fig2a_regimes_i_ii.pdf",
+            "manuscript/figures/fig2b_heavy_tail_gsweep.pdf",
+            "manuscript/figures/fig2c_drift_crossover.pdf",
+            "manuscript/figures/fig3a_profile_stability.pdf",
+            "manuscript/figures/fig3b_confounding_forest.pdf",
+            "manuscript/figures/fig4a_coverage_winkler.pdf",
+            "manuscript/figures/fig4b_remedy_forest.pdf",
             "manuscript/suppl_figure/forest_winkler.pdf",
             "manuscript/suppl_figure/coverage_width_trade.pdf",
             "manuscript/suppl_figure/origin_difference.pdf",
+            "manuscript/suppl_figure/cluster_phase_effects_ECL.pdf",
+            "manuscript/suppl_figure/cluster_phase_effects_solar.pdf",
+            "manuscript/suppl_figure/cluster_coverage_width_ECL.pdf",
+            "manuscript/suppl_figure/cluster_coverage_width_solar.pdf",
+            "manuscript/suppl_figure/cluster_paired_ci_ECL.pdf",
+            "manuscript/suppl_figure/cluster_paired_ci_solar.pdf",
             "manuscript/suppl_figure/fig_cohort2_summary.pdf",
         )
         missing = [rel for rel in expected_outputs if not (tmp_root / rel).is_file()]
@@ -955,6 +1086,18 @@ def main(argv: Iterable[str] | None = None) -> int:
         raise FileNotFoundError(
             f"Missing compiled main PDF: {main_pdf}. Compile manuscript/main.tex first."
         )
+    if not supp_pdf.is_file():
+        raise FileNotFoundError(
+            f"Missing compiled supplementary PDF: {supp_pdf}. Compile manuscript/supplementary.tex first."
+        )
+    for label, tex_p, pdf_p in (
+        ("main", root / "manuscript" / "main.tex", main_pdf),
+        ("supplementary", root / "manuscript" / "supplementary.tex", supp_pdf),
+    ):
+        if tex_p.is_file() and pdf_p.stat().st_mtime + 1.0 < tex_p.stat().st_mtime:
+            raise RuntimeError(
+                f"Stale compiled {label} PDF ({pdf_p}) is older than {tex_p}. Recompile before packaging."
+            )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     out_main_pdf = out_dir / "tmlr_manuscript.pdf"

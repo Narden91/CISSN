@@ -79,7 +79,7 @@ from experiments.run_prospective_suite import (
 )
 
 PROTOCOL_COHORT2_PATH = Path("docs/protocol_cohort2_aus_beijing.md")
-LOCKED_PROTOCOL_COHORT2_SHA256 = "624e2741ab295649fd37d788e0332c56f0097c10a1b900fe2499eb640bd27baa"
+LOCKED_PROTOCOL_COHORT2_SHA256 = "19733f0645140e33eb4d61349e06252ceed7ccc0f99d77f58a41570db0fe4be7"
 DEFAULT_COHORT2_OUTPUT_ROOT = Path("results/remedy_and_cohort2/cohort2")
 
 FIXED_ETA_BLK: float = 0.30

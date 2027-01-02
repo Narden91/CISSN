@@ -105,6 +105,9 @@ build/
 !manuscript/analysis/
 results_*
 *.tar
+check-reports/
+PROJECT.md  
+IDEA.md
 
 # Latex
 *.aux

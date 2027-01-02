@@ -3,8 +3,8 @@
 Not included by the anonymous manuscript. Exclude from anonymous review archives.
 
 - Author: Emanuele Nardone
-- Corresponding email: emanuele.nardone@unicas.it
-- Affiliation: University of Cassino and Southern Lazio, Italy
+- Corresponding email: emanuele.nardone@uef.fi
+- Affiliation: University of Eastern Finland, Joensuu, Finland
 
 ## Declaration of competing interest
 

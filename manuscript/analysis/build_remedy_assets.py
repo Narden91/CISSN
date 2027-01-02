@@ -11,6 +11,7 @@ supplementary ZIP.
 
 Writes:
   - manuscript/generated/remedy_numbers.tex (all macros strictly prefixed with \\Rem)
+  - manuscript/generated/remedy_extra_checks.json
   - manuscript/tables/tab_remedy_datasets.tex
   - manuscript/tables/tab_remedy_existing.tex
   - manuscript/tables/tab_remedy_cohort2_verdicts.tex
@@ -20,10 +21,10 @@ Writes:
   - manuscript/tables/tab_remedy_tracker_check.tex
   - manuscript/tables/tab_remedy_aci_sensitivity.tex
   - manuscript/tables/tab_remedy_date_shift.tex
-  - manuscript/figures/fig_protocol_dag.{pdf,png}
-  - manuscript/figures/fig_theory_synthetic.{pdf,png}
-  - manuscript/figures/fig_multiparadigm_prospective.{pdf,png}
-  - manuscript/figures/fig_constructive_remedies.{pdf,png}
+  - manuscript/figures/fig1{a_protocol_dag,b_revin_ablation}.{pdf,png}
+  - manuscript/figures/fig2{a_regimes_i_ii,b_heavy_tail_gsweep,c_drift_crossover}.{pdf,png}
+  - manuscript/figures/fig3{a_profile_stability,b_confounding_forest}.{pdf,png}
+  - manuscript/figures/fig4{a_coverage_winkler,b_remedy_forest}.{pdf,png}
   - manuscript/suppl_figure/fig_cohort2_summary.pdf
 """
 from __future__ import annotations
@@ -850,53 +851,145 @@ def build_remedy_tables(table_dir: Path, data: dict[str, Any]) -> None:
         (table_dir / "tab_remedy_date_shift.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def ensure_fig1_protocol(fig_dir: Path) -> None:
-    """Compile Figure 1 standalone TikZ if pdflatex is present and sync PNG."""
-    tex_path = fig_dir / "fig_protocol_dag.tex"
-    pdf_path = fig_dir / "fig_protocol_dag.pdf"
-    pdflatex = shutil.which("pdflatex")
-    if tex_path.is_file() and pdflatex is not None:
-        subprocess.run(
-            [pdflatex, "-interaction=nonstopmode", "-halt-on-error", tex_path.name],
-            cwd=fig_dir,
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+def build_remedy_extra_checks(ext_root: Path, gen_dir: Path) -> Path:
+    """Save reproducible JSON backing for Traffic H3.3 Holm CIs and RevIN-KM active test clusters.
+
+    When raw per-origin ``.npy`` arrays are present (full workspace), recomputes every value
+    from disk and writes ``manuscript/generated/remedy_extra_checks.json``. Inside the lean
+    supplementary ZIP (where per-origin arrays under ``prospective/scores`` and
+    ``multiparadigm/per_origin`` are omitted), validates that the shipped JSON already exists.
+    """
+    out_path = gen_dir / "remedy_extra_checks.json"
+    scores_dir = ext_root / "prospective" / "scores"
+    mp_po_dir = ext_root / "multiparadigm" / "per_origin"
+    if not (scores_dir.is_dir() and mp_po_dir.is_dir()):
+        if not out_path.is_file():
+            raise FileNotFoundError(
+                f"Missing {out_path} and raw per-origin arrays are absent for regeneration."
+            )
+        json.loads(out_path.read_text(encoding="utf-8"))
+        return out_path
+
+    import math
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from experiments.run_prospective_suite import (
+        BOOTSTRAP_N_BOOT,
+        BOOTSTRAP_SEED,
+        _paired_bootstrap_single,
+        coverage_error_bootstrap,
+    )
+
+    traffic_holm: dict[str, Any] = {}
+    bl = math.ceil(96 / 23)
+    for mdl in ("dlinear", "cissn"):
+        a_list = [np.load(scores_dir / f"traffic_h96_{mdl}_s{s}" / "phase_aci_alpha0.1.npy") for s in (42, 123, 456)]
+        b_list = [np.load(scores_dir / f"traffic_h96_{mdl}_s{s}" / "phase_alpha0.1.npy") for s in (42, 123, 456)]
+        a = np.mean(a_list, axis=0)
+        b = np.mean(b_list, axis=0)
+        cov95 = coverage_error_bootstrap(
+            a[:, 0], b[:, 0], 0.90, bl, n_boot=BOOTSTRAP_N_BOOT, seed=BOOTSTRAP_SEED, confidence=0.95
         )
-        for aux_ext in (".aux", ".log"):
-            f = fig_dir / f"fig_protocol_dag{aux_ext}"
-            if f.exists():
-                f.unlink()
-        pdftoppm = shutil.which("pdftoppm")
-        if pdftoppm is not None and pdf_path.is_file():
+        cov975 = coverage_error_bootstrap(
+            a[:, 0], b[:, 0], 0.90, bl, n_boot=BOOTSTRAP_N_BOOT, seed=BOOTSTRAP_SEED, confidence=0.975
+        )
+        wink95 = _paired_bootstrap_single(
+            a[:, 2], b[:, 2], bl, n_boot=BOOTSTRAP_N_BOOT, seed=BOOTSTRAP_SEED, confidence=0.95
+        )
+        traffic_holm[f"traffic_h96_{mdl}"] = {
+            "n_origins": int(len(a)),
+            "block_len": int(bl),
+            "n_boot": int(BOOTSTRAP_N_BOOT),
+            "seed": int(BOOTSTRAP_SEED),
+            "cov_err_95": cov95,
+            "cov_err_975_holm": cov975,
+            "winkler_95": wink95,
+        }
+
+    revin_clusters: dict[str, Any] = {}
+    for ds, h in (("weather", 96), ("weather", 336), ("ETTh1", 336), ("ETTh2", 96), ("ETTh2", 336)):
+        dirs = sorted(p for p in mp_po_dir.iterdir() if f"CISSN_{ds}_M_sl96_pl{h}_" in p.name)
+        per_seed = []
+        for d in dirs:
+            arr = np.load(d / "revin_kmeans_alpha0.1.npy")
+            widths = arr[:, 1]
+            uniq = np.unique(np.round(widths, 10))
+            seed_str = d.name.split("_seed")[1].split("__")[0]
+            per_seed.append(
+                {
+                    "seed": int(seed_str),
+                    "n_origins": int(len(widths)),
+                    "n_unique_test_widths": int(len(uniq)),
+                    "width_std": float(np.std(widths)),
+                    "coverage": float(np.mean(arr[:, 0])),
+                    "winkler": float(np.mean(arr[:, 2])),
+                }
+            )
+        revin_clusters[f"{ds}_h{h}_cissn"] = {
+            "per_seed": per_seed,
+            "min_unique_test_widths": int(min(r["n_unique_test_widths"] for r in per_seed)),
+            "max_unique_test_widths": int(max(r["n_unique_test_widths"] for r in per_seed)),
+            "max_width_std": float(max(r["width_std"] for r in per_seed)),
+            "mean_coverage": float(np.mean([r["coverage"] for r in per_seed])),
+        }
+
+    payload = {
+        "generated_by": "manuscript/analysis/build_remedy_assets.py",
+        "traffic_h33_holm": traffic_holm,
+        "revin_kmeans_active_test_clusters": revin_clusters,
+    }
+    gen_dir.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return out_path
+
+
+def ensure_fig1_protocol(fig_dir: Path) -> None:
+    """Compile Figure 1 standalone TikZ panels (1a, 1b) if pdflatex is present and sync PNGs."""
+    pdflatex = shutil.which("pdflatex")
+    pdftoppm = shutil.which("pdftoppm")
+    for stem in ("fig1a_protocol_dag", "fig1b_revin_ablation"):
+        tex_path = fig_dir / f"{stem}.tex"
+        pdf_path = fig_dir / f"{stem}.pdf"
+        if tex_path.is_file() and pdflatex is not None:
             subprocess.run(
-                [pdftoppm, "-png", "-r", "600", "-singlefile", pdf_path.name, "fig_protocol_dag"],
+                [pdflatex, "-interaction=nonstopmode", "-halt-on-error", tex_path.name],
                 cwd=fig_dir,
                 check=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
             )
-    elif not pdf_path.is_file():
-        raise FileNotFoundError(f"Missing {pdf_path}")
+            for aux_ext in (".aux", ".log"):
+                f = fig_dir / f"{stem}{aux_ext}"
+                if f.exists():
+                    f.unlink()
+            if pdftoppm is not None and pdf_path.is_file():
+                subprocess.run(
+                    [pdftoppm, "-png", "-r", "600", "-singlefile", pdf_path.name, stem],
+                    cwd=fig_dir,
+                    check=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+        elif not pdf_path.is_file():
+            raise FileNotFoundError(f"Missing {pdf_path}")
 
 
 def make_fig2_theory_synthetic(fig_dir: Path, data: dict[str, Any]) -> None:
-    """Figure 2: CVD-safe Regimes I-II, Heavy-tail G-sweep with Thm.1/MC key, Drift crossover."""
+    """Figure 2 standalone panels: (2a) Settings I-II, (2b) Heavy-tail G-sweep, (2c) Drift crossover."""
     _set_pub_rc()
     r1, r2, r3a, r3b = data["syn_r1"], data["syn_r2"], data["syn_r3a"], data["syn_r3b"]
+    fig_h = 2.08
 
-    fig, (ax1, ax2, ax3) = plt.subplots(
-        1, 3, figsize=(6.5, 2.22), gridspec_kw={"width_ratios": [1.08, 1.0, 1.0], "wspace": 0.36}
-    )
-
-    # Panel a: CVD-safe Coral / Sky / Gold / Deep Teal (zero olive-coral conflict)
+    # Panel 2a: Settings I & II (0.355 * 6.5 in = 2.31 in)
+    fig1, ax1 = plt.subplots(figsize=(2.31, fig_h))
     labels_a = [
-        "R1: K-means",
-        "R1: Kernel",
-        "R1: Scaled",
-        "R2: State KM",
-        "R2: Phase+State",
-        "R2: Phase-norm",
+        "S1: K-means",
+        "S1: Kernel",
+        "S1: Scaled",
+        "S2: State KM",
+        "S2: Phase+State*",
+        "S2: Phase-norm",
     ]
     vals_a = [
         float(r1.loc["kmeans", "rel_vs_phase_pct"]),
@@ -915,22 +1008,35 @@ def make_fig2_theory_synthetic(fig_dir: Path, data: dict[str, Any]) -> None:
     for y, v in zip(ys, vals_a):
         offset = 1.6 if v >= 0 else -1.6
         ha = "left" if v >= 0 else "right"
-        ax1.text(v + offset, y, _fmt_fig_pct(v, 1), va="center", ha=ha, fontsize=5.8, color=INK, fontweight="bold")
-    ax1.set_yticks(ys, labels_a, fontsize=6.0)
-    ax1.set_xlim(-68, 43)
+        ax1.text(v + offset, y, _fmt_fig_pct(v, 1), va="center", ha=ha, fontsize=6.0, color=INK, fontweight="bold")
+    ax1.set_yticks(ys, labels_a, fontsize=6.1)
+    ax1.set_xlim(-82, 54)
     ax1.set_xticks([-60, -30, 0, 30])
     ax1.set_xlabel("Winkler vs. Phase (%)")
-    _panel_header(ax1, "a", "Regimes I & II")
     ax1.grid(axis="x", color=GRID, lw=0.5)
     ax1.set_axisbelow(True)
-    ax1.text(-64.5, 4.92, "Clock wins (A)", fontsize=5.6, color=PAL_CORAL_DARK, fontweight="bold", va="top")
-    ax1.text(2.5, 0.72, "State wins (B)", fontsize=5.6, color=PAL_TEAL, fontweight="bold", ha="left", va="center")
+    ax1.text(-72.0, 4.92, "Clock wins (A)", fontsize=6.0, color=PAL_CORAL_DARK, fontweight="bold", va="top")
+    ax1.text(5.5, 1.0, "State\nwins (B)", fontsize=6.0, color=PAL_TEAL, fontweight="bold", ha="left", va="center")
+    fig1.text(
+        0.97,
+        0.018,
+        "*79.8% fallback (+7.5% vs. Coarse)",
+        ha="right",
+        va="bottom",
+        fontsize=5.8,
+        color=MUTED,
+        style="italic",
+    )
+    fig1.subplots_adjust(left=0.415, right=0.97, top=0.96, bottom=0.29)
+    _save_fig(fig1, fig_dir, "fig2a_regimes_i_ii")
 
-    # Panel b: Heavy-tail G-sweep with explicit Lines: Thm. 1 / markers: MC note
+    # Panel 2b: Heavy-tail G-sweep (0.315 * 6.5 in = 2.05 in)
+    fig2, ax2 = plt.subplots(figsize=(2.05, fig_h))
+    leg_handles_2b = []
     for scen, bud, line_col, mfc, mec, mk, ls, lbl in [
         ("solar_like", "paired_half", PAL_GOLD_DARK, PAL_GOLD, PAL_GOLD_DARK, "o", "-", "Solar paired"),
-        ("weather_like", "paired_half", PAL_CORAL_DARK, PAL_CORAL, PAL_CORAL_DARK, "s", "-", "Weather $|t_3|$"),
-        ("weather_like", "full_cal", PAL_TEAL, PAL_TEAL, PAL_TEAL, "^", "--", "Weather full"),
+        ("weather_like", "paired_half", PAL_CORAL_DARK, PAL_CORAL, PAL_CORAL_DARK, "s", "-", r"Weather $|t_3|$ (p)"),
+        ("weather_like", "full_cal", PAL_TEAL, PAL_TEAL, PAL_TEAL, "^", "--", r"Weather $|t_3|$ (full)"),
     ]:
         sub = r3a[(r3a.scenario == scen) & (r3a.budget == bud)].sort_values("G")
         base_mc = float(sub[sub.G == 1]["mc_winkler_mean"].iloc[0])
@@ -939,42 +1045,49 @@ def make_fig2_theory_synthetic(fig_dir: Path, data: dict[str, Any]) -> None:
         th_rel = 100.0 * (sub["thm1_pred_winkler"].to_numpy() / base_th - 1.0)
         gs = sub["G"].to_numpy()
         ax2.plot(gs, th_rel, ls=ls, color=line_col, lw=1.15, alpha=0.92, zorder=3)
-        ax2.plot(gs, mc_rel, marker=mk, ms=3.8, mfc=mfc, mec=mec, mew=0.75, ls="none", label=lbl, zorder=4)
+        ax2.plot(gs, mc_rel, marker=mk, ms=3.8, mfc=mfc, mec=mec, mew=0.75, ls="none", zorder=4)
+        leg_handles_2b.append(
+            mlines.Line2D([], [], color=line_col, ls=ls, lw=1.15, marker=mk, ms=3.8, mfc=mfc, mec=mec, mew=0.75, label=lbl)
+        )
     ax2.axhline(0.0, color=INK, lw=0.75, zorder=2.5)
     ax2.set_xscale("log")
     ax2.set_xticks([1, 5, 12, 24, 72, 144])
     ax2.get_xaxis().set_major_formatter(mticker.ScalarFormatter())
-    ax2.set_ylim(-52, 13)
+    ax2.set_ylim(-52, 14)
     ax2.set_xlabel("Calendar bins $G$ (log)")
     ax2.set_ylabel("Winkler vs. Flat (%)")
-    _panel_header(ax2, "b", "Heavy-tail $G$-sweep")
     ax2.grid(color=GRID, lw=0.5)
     ax2.set_axisbelow(True)
     ax2.legend(
+        handles=leg_handles_2b,
         frameon=False,
-        fontsize=5.6,
+        fontsize=5.9,
         loc="center right",
-        bbox_to_anchor=(1.01, 0.56),
-        handletextpad=0.32,
+        bbox_to_anchor=(1.02, 0.56),
+        handlelength=1.45,
+        handletextpad=0.30,
         labelspacing=0.28,
     )
     ax2.text(
         0.97,
-        0.24,
+        0.18,
         "Lines: analytical\nMarkers: MC",
         transform=ax2.transAxes,
         ha="right",
         va="bottom",
-        fontsize=5.3,
+        fontsize=5.9,
         color=MUTED,
         style="italic",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=GRID, lw=0.5, alpha=0.92),
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor=GRID, lw=0.5, alpha=0.94),
     )
+    fig2.subplots_adjust(left=0.26, right=0.97, top=0.96, bottom=0.29)
+    _save_fig(fig2, fig_dir, "fig2b_heavy_tail_gsweep")
 
-    # Panel c: Drift crossover with 0.8 tick and non-overlapping r >= 0.8 label
+    # Panel 2c: Drift crossover (0.315 * 6.5 in = 2.05 in)
+    fig3, ax3 = plt.subplots(figsize=(2.05, fig_h))
     ax3.axvspan(0.80, 1.04, color=PAL_TEAL_BG, zorder=0)
     ax3.axhline(0.0, color=INK, lw=0.75, zorder=2.5)
-    ax3.axvline(0.53, color=MUTED, lw=0.75, ls="--", zorder=2.5)
+    ax3.axvline(0.50, color=MUTED, lw=0.75, ls="--", zorder=2.5)
     ax3.axvline(0.80, color=PAL_TEAL, lw=0.75, ls=":", zorder=2.5)
     ax3.plot(
         r3b["cal_prof_r_mean"],
@@ -1006,7 +1119,6 @@ def make_fig2_theory_synthetic(fig_dir: Path, data: dict[str, Any]) -> None:
     ax3.set_xticks([-0.2, 0.2, 0.5, 0.8, 1.0])
     ax3.set_xlabel("Calibration Prof. $r$")
     ax3.set_ylabel("Paired diff. (%)")
-    _panel_header(ax3, "c", "Drift crossover")
     ax3.grid(color=GRID, lw=0.5)
     ax3.set_axisbelow(True)
     ax3.legend(
@@ -1014,49 +1126,49 @@ def make_fig2_theory_synthetic(fig_dir: Path, data: dict[str, Any]) -> None:
         facecolor="white",
         edgecolor="none",
         framealpha=0.92,
-        fontsize=5.6,
+        fontsize=5.9,
         loc="upper right",
-        handletextpad=0.35,
+        handletextpad=0.32,
         labelspacing=0.28,
     )
     ax3.annotate(
-        "$r\\approx 0.53$",
-        xy=(0.53, 0.0),
-        xytext=(-0.02, -10.2),
-        fontsize=5.8,
+        "$r\\approx 0.50$",
+        xy=(0.50, 0.0),
+        xytext=(-0.06, -10.5),
+        fontsize=6.0,
         color=INK,
         fontweight="bold",
         arrowprops=dict(arrowstyle="->", color=MUTED, lw=0.75),
     )
     ax3.text(
-        0.93,
-        -4.8,
+        0.92,
+        -5.0,
         r"$r\!\geq\!0.8$",
-        fontsize=5.4,
+        fontsize=5.9,
         color=PAL_TEAL,
         fontweight="bold",
         ha="center",
         va="center",
         bbox=dict(boxstyle="round,pad=0.14", facecolor=PAL_TEAL_BG, edgecolor="none", alpha=0.9),
     )
-
-    fig.subplots_adjust(left=0.145, right=0.992, top=0.86, bottom=0.19, wspace=0.38)
-    _save_fig(fig, fig_dir, "fig_theory_synthetic")
+    fig3.subplots_adjust(left=0.25, right=0.97, top=0.96, bottom=0.29)
+    _save_fig(fig3, fig_dir, "fig2c_drift_crossover")
 
 
 def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> None:
-    """Figure 3: (a) ALL 44 cells (10 datasets, 34/34 high-r vs 0/10 low-r); (b) Multi-family + AusElec 3-clock forest."""
+    """Figure 3 standalone panels: (3a) 44-cell Prof. r scatter; (3b) Multi-family + AusElec 3-clock forest."""
     _set_pub_rc()
     hist_diag = data["hist_diag"]
     hist_sum10 = data["hist_sum"][np.isclose(data["hist_sum"].alpha, 0.1)]
     h1_s1 = data["prosp_verdict"]["H1_prof_r_rule"]["cells"]
     h1_s2 = _verdict_block(data["c2_verdict"], "H1")["cells"]
     mp_unc, prosp_unc, pr2_unc = data["mp_unc"], data["prosp_unc"], data["c2_unc"]
+    fig_h = 2.86
 
-    fig = plt.figure(figsize=(6.5, 2.95))
-    axL = fig.add_axes([0.072, 0.270, 0.140, 0.615])
-    axH = fig.add_axes([0.224, 0.270, 0.180, 0.615], sharey=axL)
-    axR = fig.add_axes([0.678, 0.270, 0.312, 0.615])
+    # Panel 3a: 44-cell broken-axis scatter (0.415 * 6.5 in = 2.70 in)
+    fig_a = plt.figure(figsize=(2.70, fig_h))
+    axL = fig_a.add_axes([0.190, 0.325, 0.330, 0.640])
+    axH = fig_a.add_axes([0.550, 0.325, 0.430, 0.640], sharey=axL)
 
     pts = []
     for r in hist_diag.itertuples():
@@ -1075,7 +1187,6 @@ def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> 
         mdl = parts[-1]
         pts.append((float(c["prof_r_diurnal"]), 100.0 * float(c["rel_mean"]), ds, h, mdl, "study2"))
 
-    # Deterministic small horizontal jitter for tightly packed ETTm2 points so all 6 are visible
     ettm2_idx = 0
     ettm2_offsets = [-0.018, -0.011, -0.004, 0.004, 0.011, 0.018]
     seen: set[str] = set()
@@ -1140,13 +1251,12 @@ def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> 
     axL.set_ylabel("Coarse \u2212 Flat paired (%)")
     axL.set_xlabel("$r < 0.80$")
     axH.set_xlabel(r"$r \geq 0.80$ (zoom)")
-    _panel_header(axL, "a", "44 cells (10 datasets): Prof. $r$")
 
     d_brk = 0.020
     axL.plot((1 - d_brk, 1 + d_brk), (-d_brk, +d_brk), transform=axL.transAxes, color=MUTED, clip_on=False, lw=0.8)
     axH.plot((-d_brk, +d_brk), (-d_brk, +d_brk), transform=axH.transAxes, color=MUTED, clip_on=False, lw=0.8)
-    axH.text(0.810, -35.8, "34/34 < 0\n(20/20 prosp.)", fontsize=5.6, color=PAL_TEAL, fontweight="bold")
-    axL.text(-0.52, -35.8, "0/10 < 0\n(0/6 prosp.)", fontsize=5.6, color=PAL_CORAL_DARK, fontweight="bold")
+    axH.text(0.808, -36.2, "34/34 < 0\n(20/20 prosp.)", fontsize=6.0, color=PAL_TEAL, fontweight="bold")
+    axL.text(-0.53, -36.2, "0/10 < 0\n(0/6 prosp.)", fontsize=6.0, color=PAL_CORAL_DARK, fontweight="bold")
 
     order = ["Historical (18)", "Traffic (P1)", "ETTm1 (P1)", "ETTm2 (P1)", "AusElec (P2)", "BeijingAir (P2)"]
     h_map = {}
@@ -1154,20 +1264,23 @@ def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> 
         hs, ls = ax.get_legend_handles_labels()
         for h_i, l_i in zip(hs, ls):
             h_map[l_i] = h_i
-    axL.legend(
+    fig_a.legend(
         [h_map[k] for k in order if k in h_map],
         [k for k in order if k in h_map],
         frameon=False,
-        fontsize=5.4,
-        loc="upper left",
-        bbox_to_anchor=(-0.12, -0.22),
+        fontsize=5.9,
+        loc="lower center",
+        bbox_to_anchor=(0.53, 0.005),
         ncol=2,
         handletextpad=0.22,
-        columnspacing=0.70,
+        columnspacing=0.68,
         labelspacing=0.22,
     )
+    _save_fig(fig_a, fig_dir, "fig3a_profile_stability")
 
-    # Panel b: Multi-family + Study II AusElec 3-clock confounding (widened left x-limit, CVD-safe)
+    # Panel 3b: Multi-family + Cohort 2 AusElec 3-clock forest (0.570 * 6.5 in = 3.70 in)
+    fig_b = plt.figure(figsize=(3.70, fig_h))
+    axR = fig_b.add_axes([0.485, 0.325, 0.500, 0.640])
     forest_items = [
         ("Solar 336 (PT): ResCP \u2212 Coarse", *_mp_ratio_tuple(mp_unc, "solar", 336, "patchtst", "rescp", "phase_coarse"), "A"),
         ("Solar 336 (DL): HopCPT \u2212 Phase", *_mp_ratio_tuple(mp_unc, "solar", 336, "dlinear", "hopcpt", "phase"), "A"),
@@ -1187,7 +1300,7 @@ def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> 
         "B": (PAL_TEAL, "s", PAL_SKY, PAL_TEAL, 4.2),
     }
     ys = np.arange(len(forest_items))[::-1]
-    axR.axvspan(0.0, 34.5, color=PAL_CORAL_BG, alpha=0.65, zorder=0)
+    axR.axvspan(0.0, 35.5, color=PAL_CORAL_BG, alpha=0.65, zorder=0)
     axR.axvspan(-19.5, 0.0, color=PAL_SKY_BG, alpha=0.75, zorder=0)
     axR.axvline(0.0, color=INK, lw=0.8, zorder=2.5)
     for y, (lbl, m, lo, hi, kind) in zip(ys, forest_items):
@@ -1196,39 +1309,70 @@ def make_fig3_multiparadigm_prospective(fig_dir: Path, data: dict[str, Any]) -> 
         axR.plot(m, y, marker=mk, mfc=mfc, mec=mec, mew=0.80, ms=ms, zorder=4)
         txt_x = hi + 0.9 if m >= 0 else lo - 0.9
         ha = "left" if m >= 0 else "right"
-        axR.text(txt_x, y, _fmt_fig_pct(m, 1), va="center", ha=ha, fontsize=5.6, color=INK)
+        axR.text(txt_x, y, _fmt_fig_pct(m, 1), va="center", ha=ha, fontsize=5.9, color=INK)
     axR.axhline(6.5, color=NEUTRAL, lw=0.60, ls="--", zorder=2)
     axR.axhline(3.5, color=NEUTRAL, lw=0.60, ls="--", zorder=2)
-    axR.set_yticks(ys, [it[0] for it in forest_items], fontsize=5.6)
-    axR.set_xlim(-19.5, 34.5)
+    axR.set_yticks(ys, [it[0] for it in forest_items], fontsize=5.9)
+    axR.set_xlim(-19.5, 35.5)
     axR.set_xticks([-15, -5, 0, 10, 20, 30])
     axR.set_xlabel("Method \u2212 matched clock (%, 95% CI)")
-    _panel_header(axR, "b", "Confounding across benchmarks")
     axR.grid(axis="x", color=GRID, lw=0.5)
     axR.set_axisbelow(True)
-    axR.text(33.2, 0.15, "Clock wins (A)", ha="right", va="bottom", fontsize=5.6, color=PAL_CORAL_DARK, fontweight="bold")
-    axR.text(-18.5, 9.95, "Beyond\nclock (B)", ha="left", va="top", fontsize=5.5, color=PAL_TEAL, fontweight="bold")
-    axR.text(33.2, -2.55, "*Flips diurnal B \u2192 3-clock A-weak", ha="right", va="top", fontsize=5.1, color=MUTED, style="italic")
+    axR.text(34.2, 0.12, "Clock wins (A)", ha="right", va="bottom", fontsize=5.9, color=PAL_CORAL_DARK, fontweight="bold")
+    axR.text(-18.5, 9.95, "Beyond\nclock (B)", ha="left", va="top", fontsize=5.9, color=PAL_TEAL, fontweight="bold")
 
-    _save_fig(fig, fig_dir, "fig_multiparadigm_prospective")
+    outcome_handles = [
+        mlines.Line2D([], [], color=PAL_CORAL_DARK, marker="o", ms=4.2, mfc=PAL_CORAL_DARK, mec=PAL_CORAL_DARK, lw=1.2, label="Outcome A-strong"),
+        mlines.Line2D([], [], color=MUTED, marker="D", ms=4.2, mfc="white", mec=MUTED, lw=1.2, label="Outcome A-weak"),
+        mlines.Line2D([], [], color=PAL_TEAL, marker="s", ms=4.3, mfc=PAL_SKY, mec=PAL_TEAL, lw=1.2, label="Outcome B"),
+    ]
+    fig_b.legend(
+        handles=outcome_handles,
+        frameon=False,
+        fontsize=5.9,
+        loc="lower center",
+        bbox_to_anchor=(0.66, 0.082),
+        ncol=3,
+        handlelength=1.1,
+        handletextpad=0.25,
+        columnspacing=0.65,
+    )
+    fig_b.text(
+        0.985,
+        0.015,
+        "*Flips diurnal B \u2192 3-clock A-weak",
+        ha="right",
+        va="bottom",
+        fontsize=5.8,
+        color=MUTED,
+        style="italic",
+    )
+
+    _save_fig(fig_b, fig_dir, "fig3b_confounding_forest")
 
 
 def make_fig4_constructive_remedies(fig_dir: Path, data: dict[str, Any]) -> None:
-    """Figure 4: (a) Coverage-Winkler frontier highlighting Phase-ACI+ vs clipped blowup; (b) Paired 95% CIs for Phase-ACI+ & CalSelect+."""
+    """Figure 4 standalone panels: (4a) Coverage-Winkler frontier; (4b) Paired 95% CIs for Phase-ACI+ & CalSelect+."""
     _set_pub_rc()
     ex_s, ex_u = data["ex_sum"], data["ex_unc"]
     pr_s, pr_u = data["c2_sum"], data["c2_unc"]
+    fig_h = 2.88
 
-    fig = plt.figure(figsize=(6.5, 2.85))
-    axA = fig.add_axes([0.080, 0.285, 0.365, 0.595])
-    axB = fig.add_axes([0.648, 0.285, 0.340, 0.595])
+    # High-luminance-spread deuteranopia/protanopia-safe palette (min dE >= 39.4 across all CVD views, min dL* >= 10)
+    col_weather = "#B84A39"   # L*=46.2 coral-vermilion
+    col_traffic = "#D99B00"   # L*=68.2 bright amber
+    col_auselec = "#004E64"   # L*=30.3 deep petrol teal
+    col_beijing = "#7C7CE0"   # L*=56.2 periwinkle violet
 
-    # Panel a: 4 benchmarks showing Flat, ACI, Phase, clipped Phase-ACI, and Phase-ACI+
+    # Panel 4a: Coverage-Winkler frontier with both legends cleanly inside its bounds (0.465 * 6.5 in = 3.02 in)
+    fig_a = plt.figure(figsize=(3.02, fig_h))
+    axA = fig_a.add_axes([0.180, 0.370, 0.800, 0.595])
+
     series_specs = [
-        ("Weather 336 (CI)", ex_s, "weather", 336, "cissn", "phase_qaci_blk0.3", PAL_CORAL_DARK, "-"),
-        ("Traffic 96 (DL, P1)", ex_s, "traffic", 96, "dlinear", "phase_qaci_blk0.3", PAL_GOLD_DARK, "--"),
-        ("AusElec 336 (DL, P2)", pr_s, "aus_elec", 336, "dlinear", "phase_qaci", PAL_TEAL, "-"),
-        ("BeijingAir 96 (DL, P2)", pr_s, "beijing_air", 96, "dlinear", "phase_qaci", PAL_VIOLET_DARK, ":"),
+        ("Weather 336 (CI)", ex_s, "weather", 336, "cissn", "phase_qaci_blk0.3", col_weather, "-"),
+        ("Traffic 96 (DL, P1)", ex_s, "traffic", 96, "dlinear", "phase_qaci_blk0.3", col_traffic, "--"),
+        ("AusElec 336 (DL, P2)", pr_s, "aus_elec", 336, "dlinear", "phase_qaci", col_auselec, "-"),
+        ("BeijingAir 96 (DL, P2)", pr_s, "beijing_air", 96, "dlinear", "phase_qaci", col_beijing, ":"),
     ]
     axA.set_axisbelow(True)
     axA.grid(color=GRID, lw=0.5)
@@ -1248,79 +1392,78 @@ def make_fig4_constructive_remedies(fig_dir: Path, data: dict[str, Any]) -> None
         x_pa, y_pa = _pt("phase_aci")
         x_qa, y_qa = _pt(qcol)
 
-        # Thin dotted connector ACI -> Phase-ACI+ so gains are unmistakable
         axA.annotate(
             "",
             xy=(x_qa, y_qa),
             xytext=(x_aci, y_aci),
-            arrowprops=dict(arrowstyle="-|>", color=col, lw=1.05, ls=ls, shrinkA=3.5, shrinkB=4.5, mutation_scale=7.5),
+            arrowprops=dict(arrowstyle="-|>", color=col, lw=1.10, ls=ls, shrinkA=3.5, shrinkB=4.5, mutation_scale=7.5),
             zorder=3.2,
         )
-        # Plot Flat, Phase, ACI (hollow square), clipped Phase-ACI (X on Weather), Phase-ACI+ (star)
-        axA.plot(x_fp, y_fp, marker="o", ms=3.9, mfc=col, mec="white", mew=0.45, ls="none", zorder=4.0)
-        axA.plot(x_ph, y_ph, marker="^", ms=4.1, mfc="white", mec=col, mew=0.85, ls="none", zorder=4.1)
-        axA.plot(x_aci, y_aci, marker="s", ms=4.1, mfc="white", mec=col, mew=0.95, ls="none", zorder=4.3)
+        axA.plot(x_fp, y_fp, marker="o", ms=4.0, mfc=col, mec="white", mew=0.45, ls="none", zorder=4.0)
+        axA.plot(x_ph, y_ph, marker="^", ms=4.2, mfc="white", mec=col, mew=0.90, ls="none", zorder=4.1)
+        axA.plot(x_aci, y_aci, marker="s", ms=4.2, mfc="white", mec=col, mew=0.95, ls="none", zorder=4.3)
+        axA.plot(x_pa, y_pa, marker="X", ms=5.0, mfc=col, mec=INK, mew=0.55, ls="none", zorder=4.6)
         if ds == "weather":
-            # Show clipped Phase-ACI heavy-tail blowup (+37.7%) annotated cleanly
-            axA.plot(x_pa, y_pa, marker="X", ms=5.2, mfc=PAL_CORAL, mec=PAL_CORAL_DARK, mew=0.65, ls="none", zorder=4.6)
             axA.annotate(
                 "Clipped Ph-ACI (+37.7%)\n\u2192 Ph-ACI+ (\u22126.9%)",
                 xy=(x_pa, y_pa),
-                xytext=(0.892, 28.5),
-                fontsize=4.7,
-                color=PAL_CORAL_DARK,
+                xytext=(0.876, 26.0),
+                fontsize=5.8,
+                color=col_weather,
                 fontweight="bold",
                 ha="left",
                 va="center",
-                arrowprops=dict(arrowstyle="->", color=PAL_CORAL_DARK, lw=0.75, connectionstyle="arc3,rad=-0.10"),
+                arrowprops=dict(arrowstyle="->", color=col_weather, lw=0.75, connectionstyle="arc3,rad=-0.10"),
                 bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=PAL_CORAL, lw=0.5, alpha=0.96),
             )
-        axA.plot(x_qa, y_qa, marker="*", ms=7.6, mfc=col, mec=INK, mew=0.45, ls="none", zorder=5.2)
+        axA.plot(x_qa, y_qa, marker="*", ms=7.8, mfc=col, mec=INK, mew=0.45, ls="none", zorder=5.2)
 
-        (h_line,) = axA.plot([], [], ls=ls, color=col, lw=1.5, label=s_lbl)
+        (h_line,) = axA.plot([], [], ls=ls, color=col, lw=1.6, label=s_lbl)
         series_handles.append(h_line)
 
     method_handles = [
         mlines.Line2D([], [], marker="o", ms=4.0, mfc=INK, mec="white", ls="none", label="Flat"),
         mlines.Line2D([], [], marker="^", ms=4.2, mfc="white", mec=INK, mew=0.85, ls="none", label="Phase"),
         mlines.Line2D([], [], marker="s", ms=4.2, mfc="white", mec=INK, mew=0.95, ls="none", label="ACI"),
-        mlines.Line2D([], [], marker="X", ms=5.0, mfc=PAL_CORAL, mec=PAL_CORAL_DARK, ls="none", label="Clipped Ph-ACI"),
+        mlines.Line2D([], [], marker="X", ms=4.9, mfc=MUTED, mec=INK, mew=0.55, ls="none", label="Clipped Ph-ACI"),
         mlines.Line2D([], [], marker="*", ms=7.2, mfc=INK, mec=INK, ls="none", label="Phase-ACI+"),
     ]
-    axA.set_xlim(0.824, 0.958)
+    axA.set_xlim(0.824, 0.960)
     axA.set_ylim(-29.0, 42.5)
     axA.set_xticks([0.84, 0.87, 0.90, 0.93])
     axA.set_xlabel("Empirical coverage ($1-\\alpha = 0.90$)")
     axA.set_ylabel("Winkler vs. Flat paired (%)")
-    _panel_header(axA, "a", "Coverage\u2013Winkler: ACI \u2192 Phase-ACI+")
-    axA.text(0.902, -27.2, "0.90", fontsize=5.6, color=INK, fontweight="bold", ha="left")
+    axA.text(0.902, -27.2, "0.90", fontsize=6.0, color=INK, fontweight="bold", ha="left")
 
-    leg_s = axA.legend(
+    leg_s = fig_a.legend(
         handles=series_handles,
         frameon=False,
-        fontsize=5.3,
-        loc="upper left",
-        bbox_to_anchor=(-0.09, -0.23),
+        fontsize=5.8,
+        loc="lower center",
+        bbox_to_anchor=(0.53, 0.112),
         ncol=2,
-        handlelength=1.6,
-        handletextpad=0.30,
-        columnspacing=0.65,
-        labelspacing=0.22,
+        handlelength=1.25,
+        handletextpad=0.38,
+        columnspacing=1.05,
+        labelspacing=0.20,
     )
-    axA.add_artist(leg_s)
-    axA.legend(
+    fig_a.add_artist(leg_s)
+    fig_a.legend(
         handles=method_handles,
         frameon=False,
-        fontsize=5.3,
-        loc="upper left",
-        bbox_to_anchor=(0.98, -0.23),
+        fontsize=5.8,
+        loc="lower center",
+        bbox_to_anchor=(0.53, 0.004),
         ncol=3,
-        handletextpad=0.20,
-        columnspacing=0.60,
-        labelspacing=0.22,
+        handletextpad=0.18,
+        columnspacing=0.45,
+        labelspacing=0.18,
     )
+    _save_fig(fig_a, fig_dir, "fig4a_coverage_winkler")
 
-    # Panel b: Paired 95% CIs for Phase-ACI+ vs ACI (top) and CalSelect+ drift fixes & wins (bottom)
+    # Panel 4b: Paired 95% CIs for Phase-ACI+ vs ACI (top) and CalSelect+ (bottom) (0.520 * 6.5 in = 3.38 in)
+    fig_b = plt.figure(figsize=(3.38, fig_h))
+    axB = fig_b.add_axes([0.415, 0.370, 0.565, 0.595])
     remedy_items = [
         ("Weather 336 (CI)", *_ex_tuple(ex_u, "weather", 336, "cissn", "phase_qaci_blk0.3", "aci"), "qaci"),
         ("Solar 336 (PT)", *_ex_tuple(ex_u, "solar", 336, "patchtst", "phase_qaci_blk0.3", "aci"), "qaci"),
@@ -1342,27 +1485,26 @@ def make_fig4_constructive_remedies(fig_dir: Path, data: dict[str, Any]) -> None
     axB.set_axisbelow(True)
     axB.grid(axis="x", color=GRID, lw=0.5)
     axB.axvspan(-48.0, 0.0, color=PAL_TEAL_BG, alpha=0.60, zorder=0)
-    axB.axvspan(0.0, 8.0, color=PAL_CORAL_BG, alpha=0.50, zorder=0)
+    axB.axvspan(0.0, 11.5, color=PAL_CORAL_BG, alpha=0.50, zorder=0)
     axB.axvline(0.0, color=INK, lw=0.8, zorder=2.5)
     for y, (lbl, m, lo, hi, kind) in zip(ys, remedy_items):
         col, mk, mfc, mec, ms = r_style[kind]
         axB.plot([lo, hi], [y, y], color=col, lw=1.30, zorder=3)
         axB.plot(m, y, marker=mk, mfc=mfc, mec=mec, mew=0.75, ms=ms, zorder=4)
         if lo < -32.0:
-            axB.text(hi + 1.0, y, _fmt_fig_pct(m, 1), va="center", ha="left", fontsize=5.5, color=INK)
+            axB.text(hi + 1.0, y, _fmt_fig_pct(m, 1), va="center", ha="left", fontsize=5.9, color=INK)
         else:
-            axB.text(lo - 1.1, y, _fmt_fig_pct(m, 1), va="center", ha="right", fontsize=5.5, color=INK)
+            axB.text(lo - 1.1, y, _fmt_fig_pct(m, 1), va="center", ha="right", fontsize=5.9, color=INK)
     axB.axhline(3.5, color=NEUTRAL, lw=0.65, ls="--", zorder=2)
-    axB.set_yticks(ys, [it[0] for it in remedy_items], fontsize=5.5)
-    axB.set_xlim(-47.5, 8.0)
+    axB.set_yticks(ys, [it[0] for it in remedy_items], fontsize=5.9)
+    axB.set_xlim(-47.5, 11.5)
     axB.set_xticks([-40, -30, -20, -10, 0])
     axB.set_xlabel("Paired relative Winkler diff. (%, 95% CI)")
-    _panel_header(axB, "b", "Phase-ACI+ & CalSelect+ gains")
-    axB.text(-46.2, 4.05, "Phase-ACI+ \u2212 ACI", ha="left", va="bottom", fontsize=5.2, color=PAL_TEAL, fontweight="bold")
-    axB.text(-46.2, 0.15, "CalSelect+ (drift/wins)", ha="left", va="bottom", fontsize=5.2, color=PAL_VIOLET_DARK, fontweight="bold")
-    axB.text(7.2, 10.1, "Worse", ha="right", va="top", fontsize=5.1, color=PAL_CORAL_DARK, fontweight="bold")
+    axB.text(-46.2, 4.05, "Phase-ACI+ \u2212 ACI", ha="left", va="bottom", fontsize=5.8, color=PAL_TEAL, fontweight="bold")
+    axB.text(-46.2, 0.15, "CalSelect+ vs. base", ha="left", va="bottom", fontsize=5.8, color=PAL_VIOLET_DARK, fontweight="bold")
+    axB.text(10.6, 10.1, "Worse", ha="right", va="top", fontsize=5.8, color=PAL_CORAL_DARK, fontweight="bold")
 
-    _save_fig(fig, fig_dir, "fig_constructive_remedies")
+    _save_fig(fig_b, fig_dir, "fig4b_remedy_forest")
 
 
 def make_suppl_fig_cohort2_summary(suppl_fig_dir: Path, data: dict[str, Any]) -> None:
@@ -1515,13 +1657,14 @@ def main() -> None:
     data = _load_all_artifacts(args.ext_root, args.remedy_root, gen_dir)
     mac = build_remedy_macros(data, gen_dir, ms_dir)
     build_remedy_tables(table_dir, data)
+    build_remedy_extra_checks(args.ext_root, gen_dir)
     ensure_fig1_protocol(fig_dir)
     make_fig2_theory_synthetic(fig_dir, data)
     make_fig3_multiparadigm_prospective(fig_dir, data)
     make_fig4_constructive_remedies(fig_dir, data)
     make_suppl_fig_cohort2_summary(suppl_fig_dir, data)
 
-    print(f"Wrote {len(mac.lines) - 1} remedy macros, 9 remedy tables, Figs 1-4, and fig_cohort2_summary.pdf.")
+    print(f"Wrote {len(mac.lines) - 1} remedy macros, 9 remedy tables, remedy_extra_checks.json, 9 standalone main panels (Figs 1-4), and fig_cohort2_summary.pdf.")
 
 
 if __name__ == "__main__":

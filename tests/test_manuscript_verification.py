@@ -61,3 +61,19 @@ def test_verifier_catches_tampered_macros_external_inputs_and_banned_words(tmp_p
     cite_tex.write_text("\\begin{document}\\citep{cited2024}\\end{document}\n", encoding="utf-8")
     bib_errs = mod.check_bib_orphans(cite_tex, bib_p)
     assert any("orphan2024" in e for e in bib_errs)
+
+
+def test_verifier_catches_tampered_canonical_numbers(tmp_path: Path) -> None:
+    mod = _load_verifier()
+    src = (ROOT / "manuscript" / "main.tex").read_text(encoding="utf-8")
+    tampered = src.replace(
+        r"\newcommand{\RemHfourCovQaciMeanPp}{1.08}",
+        r"\newcommand{\RemHfourCovQaciMeanPp}{0.55}",
+        1,
+    ).replace("[2.60, 4.64]", "[1.10, 4.64]", 1)
+    assert tampered != src
+    (tmp_path / "main.tex").write_text(tampered, encoding="utf-8")
+
+    errs = mod.check_canonical_numbers(tmp_path, root=ROOT)
+    assert any("RemHfourCovQaciMeanPp" in e for e in errs)
+    assert any("Traffic DLinear Holm 97.5% CI" in e for e in errs)

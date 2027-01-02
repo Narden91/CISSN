@@ -13,9 +13,9 @@ inside it. Main content and supplementary materials compile into strictly separa
 | --- | --- |
 | `main.tex`, `supplementary.tex`, `refs.bib`, `tmlr.sty`, `tmlr.bst`, `fancyhdr.sty` | Anonymous TMLR main manuscript, standalone supplementary PDF source, bibliography, and official styles |
 | `tables/` | Generated LaTeX table bodies (`tab_*.tex`, `tab_remedy_*.tex`) |
-| `figures/` | Main-text figure PDFs and PNGs (`Figures 1--4`) |
-| `suppl_figure/` | Supplementary figure PDFs and PNGs (including `fig_cohort2_summary.pdf`) |
-| `generated/` | Generated numerical macros (`*.tex`, including `remedy_numbers.tex`) and supporting CSV files |
+| `figures/` | Nine standalone main-text panel PDFs (`fig1a`--`fig4b`), TikZ sources for Fig. 1, and PNG previews |
+| `suppl_figure/` | Fifteen supplementary figure PDFs (including split ECL/Solar cluster panels and `fig_cohort2_summary.pdf`) and PNG previews |
+| `generated/` | Generated numerical macros (`*.tex`, including `remedy_numbers.tex`), `remedy_extra_checks.json`, and supporting CSV files |
 | `analysis/` | Scripts that regenerate and verify every number, table, and figure offline |
 | `build/` | Compiled PDFs (`main.pdf`, `supplementary.pdf`) and temporary LaTeX build files |
 | `hpc/` | Saved forecast-rank diagnostic (`ecl_forecast_rank.json`) |
@@ -57,24 +57,24 @@ Every reported number across all 11 benchmark datasets comes from the offline ge
 - `build_numbers.py` writes `generated/numbers.tex` and historical/confirmatory tables (`tab_datasets`,
   `tab_confirmatory_merged`, `tab_primary`, `tab_solar`, `tab_exposed`, `tab_trade`, `tab_mechanisms`,
   `tab_point`, `tab_hybrid`, `tab_ablation`, `tab_deepstate`, `tab_aci`, `tab_provenance`), excluding
-  the later RTX 5080 Solar baseline runs from the historical inventory.
+  the separate rerun Solar baseline files from the historical inventory.
 - `build_phase6.py` reads `results/phase6_statistics/*.json` and writes
   `generated/phase6_numbers.tex` and `tables/tab_phase6_sensitivity.tex`.
 - `build_strengthening.py` writes `tables/tab_<prefix>_*.tex`, `generated/<prefix>_numbers.tex`,
   `generated/<prefix>_diagnostics.csv`, and follow-up figures for both `cluster` (ECL and Solar,
-  `\Cluster...` macros) and `strengthening` (ETTh2, Weather, Exchange, `\Followup...` macros).
+  `\Cluster...` macros, split into `_ECL` and `_solar` panels) and `strengthening` (ETTh2, Weather, Exchange, `\Followup...` macros).
 - `build_solar_baselines.py` reads the verified Solar baseline score JSON and writes
   `tables/tab_solar_baselines.tex` and `generated/solar_baseline_numbers.tex`.
 - `plot_origin_difference.py` writes `suppl_figure/origin_difference.pdf` and `generated/origin_numbers.tex`.
-- `build_main_assets.py` reads the generated CSVs and writes the merged historical summary tables,
-  `generated/main_assets_numbers.tex`, and base diagnostic assets.
+- `build_main_assets.py` reads the generated CSVs and writes the merged historical summary tables and
+  `generated/main_assets_numbers.tex`.
 - `build_extension_assets.py` reads `results/tmlr_extension_20261224/` and writes
-  `generated/extension_numbers.tex`, Cohort~1 prospective and ablation tables, and base extension figures.
-- `build_remedy_assets.py` reads `results/remedy_and_cohort2/` and writes `generated/remedy_numbers.tex`
-  (164 `\Rem...` macros), all nine `tables/tab_remedy_*.tex` tables, main Figures 1--4, and
-  `suppl_figure/fig_cohort2_summary.pdf`.
-- `verify_manuscript_numbers.py` checks macro resolution, standalone `.tex` self-containment,
-  bibliography citation coverage, prose style rules, and PDF freshness.
+  `generated/extension_numbers.tex` and the Cohort~1 prospective, multi-family, and ablation tables.
+- `build_remedy_assets.py` reads `results/remedy_and_cohort2/` and writes `generated/remedy_numbers.tex`,
+  `generated/remedy_extra_checks.json`, all nine `tables/tab_remedy_*.tex` tables, all nine standalone
+  main panel PDFs (`fig1a`--`fig4b`), and `suppl_figure/fig_cohort2_summary.pdf`.
+- `verify_manuscript_numbers.py` checks macro resolution, canonical CSV/JSON numbers, standalone `.tex`
+  self-containment, bibliography citation coverage, prose style rules, and PDF freshness.
 
 ## Packaging the anonymous TMLR submission
 

@@ -218,6 +218,7 @@ plus      -0.5ex minus -.2ex}{0.5ex plus
 \usepackage{xurl}
 \usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
 \usepackage{placeins}
+\usepackage{caption}
 \usepackage[capitalise,noabbrev]{cleveref}
 \setlength{\belowcaptionskip}{4pt}
 \raggedbottom
@@ -3774,7 +3775,7 @@ plus      -0.5ex minus -.2ex}{0.5ex plus
 \begin{document}
 \maketitle
 
-This supplement provides the CISSN specification and code-parity notes, complete proofs of Lemma~1, Main Propositions~1--3, Main Theorems~1--3, and Main Corollaries~1--2 (Section~S1), historical point and interval tables (Sections~S2--S9), controlled simulation tables (Section~S10), full 33-run multi-family and causal RevIN ablation results (Section~S11), full 45-run Prospective Cohort~1 results (Section~S12), uniform clipped versus unclipped delayed-feedback ACI sensitivity (Section~S13), constructive remedies on existing benchmarks and the LTSF timestamp check (Section~S14), and complete 36-run Prospective Cohort~2 results on Australian Electricity Demand and Beijing Air Quality (Section~S15). Historical calendar and level comparisons reuse evaluated test splits and are descriptive, whereas Cohort~1 (Traffic, ETTm1, ETTm2) and Cohort~2 (AusElec, BeijingAir) follow fixed evaluation protocols established before test access. Coverage error is the absolute deviation from $1-\alpha$.
+This supplement provides the CISSN specification and code-parity notes, complete proofs of Lemma~1, Main Propositions~1--3, Main Theorems~1--3, and Main Corollaries~1--2 (Section~S1), historical point and interval tables (Sections~S2--S9), controlled simulation tables (Section~S10), full 33-run multi-family and RevIN ablation results (Section~S11), full 45-run Prospective Cohort~1 results (Section~S12), uniform clipped versus unclipped delayed-feedback ACI sensitivity (Section~S13), constructive remedies on existing benchmarks and the LTSF timestamp check (Section~S14), and complete 36-run Prospective Cohort~2 results on Australian Electricity Demand and Beijing Air Quality (Section~S15). Historical calendar and level comparisons reuse evaluated test splits and are descriptive, whereas Cohort~1 (Traffic, ETTm1, ETTm2) and Cohort~2 (AusElec, BeijingAir) follow fixed evaluation protocols established before test access. Coverage error is the absolute deviation from $1-\alpha$.
 
 \begin{center}
 \footnotesize
@@ -3788,12 +3789,12 @@ Section & Main link & Contents \\
 \cref{app:secondary} & \mainsec{5.1} & Interval results (Tables~\ref{tab:exposed}--\ref{tab:interval_summary}), bootstrap sensitivity (\cref{tab:phase6_sensitivity}), Figures~\ref{fig:forest}--\ref{fig:origin_difference} \\
 \cref{app:followup} & \mainsec{5.1}, \mainsec{5.3} & Historical calendar, NMI, and gain diagnostics, counts, strong-forecaster ECL and Solar, historical ACI (Tables~\ref{tab:supp_calendar}--\ref{tab:aci}), Figures~\ref{fig:cluster_phase}--\ref{fig:supp_followup_clusters} \\
 \cref{app:ablations_root} & \mainsec{5.1}, \mainsec{6} & No-RevIN component ablations (\cref{tab:ablation}) and DeepState-lite (\cref{tab:deepstate}) \\
-\cref{app:provenance} & \mainsec{4} & Test-set reuse, validation, and hardware (\cref{tab:provenance}) \\
+\cref{app:provenance} & \mainsec{4} & Test-set reuse, validation, and run inventory (\cref{tab:provenance}) \\
 \cref{sec:supp_alpha} & \mainsec{5.1} & Historical interval results at $\alpha\in\{0.05,0.10,0.20\}$, Figures~\ref{fig:supp_cluster_trade}--\ref{fig:supp_followup_trade} \\
 \cref{sec:supp_ci} & \mainsec{5.1} & Historical absolute paired differences and nested or ratio CIs, Figures~\ref{fig:supp_cluster_ci}--\ref{fig:supp_followup_ci} \\
 \cref{sec:supp_horizon} & \mainsec{5.1} & Historical per-horizon-step coverage quantiles (minimum, 5th percentile, median) \\
 \cref{sec:supp_synthetic} & \mainsec{3.2} & Controlled simulation verification of Regimes~I, II, IIIa, IIIb, and IIIc (\cref{tab:ext_synthetic}) \\
-\cref{sec:supp_multiparadigm} & \mainsec{5.1} & Complete 33-run multi-family tables and 12-run causal RevIN ablation details (\cref{tab:ext_mechanistic_full}) \\
+\cref{sec:supp_multiparadigm} & \mainsec{5.1} & Complete 33-run multi-family tables and 12-run RevIN ablation details (\cref{tab:ext_mechanistic_full}) \\
 \cref{sec:supp_prospective} & \mainsec{4}, \mainsec{5.2} & Cohort~1 protocol, per-fit signs (\cref{tab:ext_per_seed_signs}), and full 45-run prospective and descriptive ECL DLinear tables \\
 \cref{sec:supp_aci_sens} & \mainsec{5.3} & Uniform clipped versus unclipped delayed-feedback ACI sensitivity ($\eta\in\{0.002,0.005,0.01\}$) \\
 \cref{sec:supp_remedy_existing} & \mainsec{5.2}--5.3 & Constructive remedies on existing checkpoints (\RemExistingRuns{} runs) and LTSF Autoformer timestamp check (Tables~\ref{tab:rem_existing}--\ref{tab:rem_date_shift}) \\
@@ -4145,7 +4146,7 @@ Seed & Origins & Base MSE & Hybrid MSE & Change & Channels improved & Worst chan
 }
 \end{table}
 
-\Cref{tab:solar_baselines} reports an additional Solar comparison from separate NVIDIA~GeForce RTX~5080 Laptop GPU fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.1} use a separate set of NVIDIA~H100 fits under a shared conditioning design.
+\Cref{tab:solar_baselines} reports an additional Solar comparison from separate baseline fits. Each forecaster used its full calibration set at $\alpha=0.1$ without CISSN state conditioning, whereas the matched comparisons in \mainsec{5.1} use a separate set of fits under a shared conditioning design.
 
 \begin{table}[!htbp]
 \centering
@@ -4557,10 +4558,15 @@ follow-up test origins (seed 42 shown). NMI denotes normalized mutual informatio
 \subsection{Cluster composition and first-target phase}
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{suppl_figure/cluster_phase_effects.pdf}
-\caption{Mean Winkler difference (cluster SCCP minus flat CP) by first-target phase on ECL and
-Solar, shown without phase-specific confidence intervals.}
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{suppl_figure/cluster_phase_effects_ECL.pdf}
+\caption{Mean Winkler difference (cluster SCCP minus flat CP) by first-target phase on ECL (top panel set; Solar continues on the next page), shown without phase-specific confidence intervals.}
 \label{fig:supp_cluster_phase_eff}
+\end{figure}
+
+\begin{figure}[!htbp]\ContinuedFloat
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{suppl_figure/cluster_phase_effects_solar.pdf}
+\caption{Mean Winkler difference (cluster SCCP minus flat CP) by first-target phase on Solar (continued from \cref{fig:supp_cluster_phase_eff}), shown without phase-specific confidence intervals.}
 \end{figure}
 
 \begin{figure}[!htbp]
@@ -4645,7 +4651,7 @@ Weather & 720 & 0.582 & 0.574 \\
 \end{table}
 
 \clearpage
-\section{Evaluation details and hardware}
+\section{Evaluation details and reproducibility}
 \label{app:provenance}
 
 \subsection{Data inspection and validation}
@@ -4657,36 +4663,35 @@ After inspecting the ECL results, Solar was selected because Traffic provided fe
 
 Adding RevIN (\mainsec{5.1}) changed validation MSE at $H=336$ from \SelValMseEttTwoPlain{} to \SelValMseEttTwoRevin{} on ETTh2 and from \SelValMseWeatherPlain{} to \SelValMseWeatherRevin{} on Weather. Coverage changed from \SelCovEttTwoPlain{} to \SelCovEttTwoRevin{} on ETTh2 and from \SelCovWeatherPlain{} to \SelCovWeatherRevin{} on Weather. Hybrid selection on ETTh1 required four checks relative to fixed DLinear: at least a 1\% mean MSE drop, gains in at least two of three fits, at most a 2\% MSE increase in any fit, and at most a 5\% increase in any channel. The anchored variant passed all four checks (\rel{\SelHybridAnchored}, \SelHybridAnchoredSeeds{} fits improved), compared with \rel{\SelHybridLegacy} for the base dynamics and \rel{\SelHybridAnchoredRevin} for anchored dynamics with RevIN.
 
-\subsection{Hardware and reproducibility}
+\subsection{Run inventory and reproducibility}
 \label{app:provenance_runs}
 
-\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the historical benchmark grid. Across that grid, 54 CISSN fits (on ETTh1, ETTh2, Weather, and Exchange) and 54 DeepState-lite fits trained on NVIDIA~GeForce RTX~5080 Laptop GPUs (Machine~A), while 12 CISSN fits (on ECL and Solar) and all 243 remaining benchmark runs trained on NVIDIA~H100 GPUs (Machine~B; \NRunsCissn{} CISSN fits in total). The 36 matched ECL and Solar comparisons (\cref{tab:supp_calendar,tab:supp_strong}) used NVIDIA~H100 fits across CISSN, DLinear, and PatchTST-lite, and the 18 follow-up comparisons on ETTh2, Weather, and Exchange reloaded the Machine~A CISSN checkpoints. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} trained on Machine~A, used their full calibration sets without CISSN state conditioning, and are reported separately. In addition, the extension study evaluated 33 multi-family runs on fixed checkpoints, 12 RevIN/no-RevIN ablation checkpoints, \ProspTotalRuns{} Cohort~1 prospective and descriptive runs, \RemExistingRuns{} existing-checkpoint remedy evaluation runs (\RemExistingCells{} cells), and \RemTotalRuns{} Cohort~2 prospective runs (\RemTotalCells{} cells on AusElec and BeijingAir) on Machine~A (\cref{sec:supp_multiparadigm,sec:supp_prospective,sec:supp_remedy_existing,sec:supp_cohort2}).
+\Cref{tab:provenance} summarizes the \NRunsTotal{} training runs in the historical benchmark grid (\NRunsCissn{} CISSN fits in total). The 36 matched ECL and Solar comparisons (\cref{tab:supp_calendar,tab:supp_strong}) used matched CISSN, DLinear, and PatchTST-lite fits, and the 18 follow-up comparisons on ETTh2, Weather, and Exchange reloaded the historical CISSN checkpoints. The \SolarBaselineRuns{} additional Solar baselines in \cref{tab:solar_baselines} used their full calibration sets without CISSN state conditioning and are reported separately. In addition, the extension study evaluated 33 multi-family runs on fixed checkpoints, 12 RevIN/no-RevIN ablation checkpoints, \ProspTotalRuns{} Cohort~1 prospective and descriptive runs, \RemExistingRuns{} existing-checkpoint remedy evaluation runs (\RemExistingCells{} cells), and \RemTotalRuns{} Cohort~2 prospective runs (\RemTotalCells{} cells on AusElec and BeijingAir) (\cref{sec:supp_multiparadigm,sec:supp_prospective,sec:supp_remedy_existing,sec:supp_cohort2}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Training run inventory for the historical benchmark grid. Machine~A is an NVIDIA~GeForce RTX~5080 Laptop GPU (108 grid runs; extension runs detailed in \cref{app:provenance_runs}) and Machine~B is an NVIDIA~H100 (255 runs). The separate \SolarBaselineRuns{}-run Solar baseline comparison on Machine~A appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
+\caption{Training run inventory for the historical benchmark grid (\NRunsTotal{} grid runs; extension runs detailed in \cref{app:provenance_runs}). The separate \SolarBaselineRuns{}-run Solar baseline comparison appears in \cref{tab:solar_baselines}. $^\dagger$Shares the CISSN backbone.}
 \label{tab:provenance}
 \footnotesize
-\begin{tabular}{lll}
+\begin{tabular}{ll}
 \toprule
-Model & Training GPU & Runs \\
+Model & Runs \\
 \midrule
-CISSN (ETTh1, ETTh2, Weather, Exchange) & RTX~5080 Laptop GPU (Machine~A) & 54 \\
-CISSN (ECL, Solar) & NVIDIA~H100 (Machine~B) & 12 \\
-Deep Ens.$^\dagger$ & NVIDIA~H100 (Machine~B) & 60 \\
-DeepState-lite & RTX~5080 Laptop GPU (Machine~A) & 54 \\
-DLinear & NVIDIA~H100 (Machine~B) & 60 \\
-Hybrid & NVIDIA~H100 (Machine~B) & 3 \\
-MC-Dropout$^\dagger$ & NVIDIA~H100 (Machine~B) & 60 \\
-PatchTST-lite & NVIDIA~H100 (Machine~B) & 60 \\
+CISSN & 66 \\
+Deep Ens.$^\dagger$ & 60 \\
+DeepState-lite & 54 \\
+DLinear & 60 \\
+Hybrid & 3 \\
+MC-Dropout$^\dagger$ & 60 \\
+PatchTST-lite & 60 \\
 \bottomrule
 \end{tabular}
 
 \end{table}
 
-The experiments used Python 3.12, PyTorch 2.11 with CUDA 12.8, NumPy 2.3, scikit-learn 1.8 for K-means, and SciPy 1.17 for the signed-rank test. Two duplicate Weather fits at $H=192$ with the same settings differed by 1.3\% and 1.7\% in cluster SCCP Winkler score across repeated RTX~5080 Laptop GPU runs. The reported estimates use the first complete fit in each pair.
+The experiments used Python 3.12, PyTorch 2.11 with CUDA 12.8, NumPy 2.3, scikit-learn 1.8 for K-means, and SciPy 1.17 for the signed-rank test. Two duplicate Weather fits at $H=192$ with the same settings differed by 1.3\% and 1.7\% in cluster SCCP Winkler score across repeated GPU runs. The reported estimates use the first complete fit in each pair.
 
-Per-origin scores reproduced the aggregate Winkler score in all \NPerOriginChecks{} fit--calibrator pairs. ACI recomputations with no adaptation matched Flat paired within \AciMaxDrift{}. Post-training GPU recomputations reproduced the scores for ETTh2, Weather, and Exchange. Post-training CPU recomputations on ECL and Solar matched width and Winkler scores within \ClusterReproScoreDrift{} on all Solar origins and on the shared ECL origins (\ClusterEclLongReproOrigins{} at $H=336$ and \ClusterEclShortReproOrigins{} at $H=96$). Coverage differences were at most one target cell per origin (maximum relative difference \ClusterReproCoverageDrift{}).
+Per-origin scores reproduced the aggregate Winkler score in all \NPerOriginChecks{} fit--calibrator pairs. ACI recomputations with no adaptation matched Flat paired within \AciMaxDrift{}. Post-training GPU recomputations reproduced the scores for ETTh2, Weather, and Exchange. Post-training CPU recomputations on ECL and Solar matched width and Winkler scores within \ClusterReproScoreDrift{} on all Solar origins and on the shared ECL origins (\ClusterEclLongReproOrigins{} at $H=336$ and \ClusterEclShortReproOrigins{} at $H=96$). Coverage differences were at most one target cell per origin (maximum relative difference \ClusterReproCoverageDrift{}). For Solar PatchTST-lite, the multi-family (\cref{sec:supp_multiparadigm}) and existing-checkpoint remedy (\cref{sec:supp_remedy_existing}) suites scored the separate Solar checkpoint set rather than the cluster checkpoint set used in \cref{tab:supp_calendar,tab:supp_strong}; Winkler scores differed by at most $0.17\%$ ($0.00171$ relative drift on $H=336$, leaving all method signs and rankings unchanged), while DLinear matched within $10^{-8}$.
 
 
 \clearpage
@@ -4697,10 +4702,15 @@ These tables list cellwise marginal coverage, coverage error, mean width, Winkle
 \subsection{Coverage and width}
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{suppl_figure/cluster_coverage_width.pdf}
-\caption{Coverage and mean width on ECL and Solar across $\alpha\in\{0.05,0.10,0.20\}$,
-with marker shape indicating the nominal miscoverage level. Each point summarizes results on the test split.}
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{suppl_figure/cluster_coverage_width_ECL.pdf}
+\caption{Coverage and mean width on ECL across $\alpha\in\{0.05,0.10,0.20\}$ (Solar continues on the next page), with marker shape indicating the nominal miscoverage level and distinct line styles per calibrator.}
 \label{fig:supp_cluster_trade}
+\end{figure}
+
+\begin{figure}[!htbp]\ContinuedFloat
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{suppl_figure/cluster_coverage_width_solar.pdf}
+\caption{Coverage and mean width on Solar across $\alpha\in\{0.05,0.10,0.20\}$ (continued from \cref{fig:supp_cluster_trade}).}
 \end{figure}
 
 \begin{figure}[!htbp]
@@ -5539,10 +5549,17 @@ These tables list paired differences (cluster SCCP minus each comparator) in abs
 \subsection{Moving-block confidence intervals}
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.85\linewidth,height=0.66\textheight,keepaspectratio]{suppl_figure/cluster_paired_ci.pdf}
+\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{suppl_figure/cluster_paired_ci_ECL.pdf}
 \caption{Paired mean Winkler differences (cluster SCCP minus comparator) with 95\% moving-block
-intervals on ECL and Solar. Hollow markers indicate fewer than ten bootstrap blocks.}
+intervals on ECL (Solar continues on the next page). Hollow markers indicate fewer than ten bootstrap blocks.}
 \label{fig:supp_cluster_ci}
+\end{figure}
+
+\begin{figure}[!htbp]\ContinuedFloat
+\centering
+\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{suppl_figure/cluster_paired_ci_solar.pdf}
+\caption{Paired mean Winkler differences (cluster SCCP minus comparator) with 95\% moving-block
+intervals on Solar (continued from \cref{fig:supp_cluster_ci}). Hollow markers indicate fewer than ten bootstrap blocks.}
 \end{figure}
 
 \begin{figure}[!htbp]
@@ -7007,21 +7024,21 @@ IIIa (Thm.~1) & Weather $|t_3|$ $G=144$ (full, Cor. 1) & -- & -- & 4.627 & $+0.8
 \end{table}
 
 \clearpage
-\section{Full 33-run multi-family and 12-run causal RevIN ablation results}
+\section{Full 33-run multi-family and 12-run RevIN ablation results}
 \label{sec:supp_multiparadigm}
 
-This section provides the complete 12-run causal RevIN ablation table (\cref{tab:ext_mechanistic_full}) and 33-run multi-family tables across fixed Solar (PatchTST-lite and DLinear), Weather (CISSN), ETTh2 (CISSN), Exchange (CISSN), and ETTh1 (CISSN diagnostic) checkpoints at $\alpha=0.10$ (\mainsec{5.1}). Each table block evaluates all adaptive conformal families, matched zero-parameter calendar controls, and constructive calendar calibrators on identical residual tensors, reporting coverage, width, miss penalty ($S_\alpha - \text{width}$), Winkler score, and relative change vs.\ Flat paired. Per-cell wide-range log-linear scaling (\texttt{state\_scaled\_per\_cell}, \texttt{revin\_scaled}, clipped at $|\log\sigma|\le 10$ where overflow-guarded) is omitted from the table blocks where covariate shift drives exponential blowup (\rel{\MpBlowupMinPct} to $\MpBlowupMaxSci\%$ across shifted ETTh2, Exchange, Solar PatchTST-lite, and ETTm2 cells, peaking at $+1.54\times 10^7\%$ on Exchange $H=336$ \texttt{revin\_scaled}, and also degrading $+52.1\%$--$+64.9\%$ on stationary Traffic and Weather); bounded \emph{Phase scaled} and discrete \emph{RevIN K-means} remain finite and stable in every cell.
+This section provides the complete 12-run RevIN ablation table (\cref{tab:ext_mechanistic_full}) and 33-run multi-family tables across fixed Solar (PatchTST-lite and DLinear; Solar PatchTST-lite uses the separate saved checkpoint set with $\le 0.17\%$ Winkler drift relative to \cref{tab:supp_calendar,tab:supp_strong}, preserving all signs and rankings), Weather (CISSN), ETTh2 (CISSN), Exchange (CISSN), and ETTh1 (CISSN diagnostic) checkpoints at $\alpha=0.10$ (\mainsec{5.1}). Each table block evaluates all adaptive conformal families, matched zero-parameter calendar controls, and constructive calendar calibrators on identical residual tensors, reporting coverage, width, miss penalty ($S_\alpha - \text{width}$), Winkler score, and relative change vs.\ Flat paired. Per-cell wide-range log-linear scaling (\texttt{state\_scaled\_per\_cell}, \texttt{revin\_scaled}, clipped at $|\log\sigma|\le 10$ where overflow-guarded) is omitted from the table blocks where covariate shift drives exponential blowup (\rel{\MpBlowupMinPct} to $\MpBlowupMaxSci\%$ across shifted ETTh2, Exchange, Solar PatchTST-lite, and ETTm2 cells, peaking at $+1.54\times 10^7\%$ on Exchange $H=336$ \texttt{revin\_scaled}, and also degrading $+52.1\%$--$+64.9\%$ on stationary Traffic and Weather); bounded \emph{Phase scaled} and discrete \emph{RevIN K-means} remain finite and stable in every cell.
 
-In the 12-run causal RevIN ablation (\mainsec{5.1}, \maintab{3}, \cref{tab:ext_mechanistic_full}), paired difference-in-differences on Weather ($H=336$, 30.4 horizon blocks) confirms that adding RevIN shifts State minus Coarse phase from \rel{\MechWthNoRevinVsCoarseRel} (95\% CI \rel{\MechWthNoRevinVsCoarseLo} to \rel{\MechWthNoRevinVsCoarseHi}) to \rel{\MechWthRevinVsCoarseRel} (95\% CI \rel{\MechWthRevinVsCoarseLo} to \rel{\MechWthRevinVsCoarseHi}), with difference-in-differences $\MechWthDidMean$ standardized Winkler units (95\% CI $\MechWthDidLo$ to $\MechWthDidHi$; decomposed as $\MechWthDidStatePart$ from State minus Flat weakening plus $\MechWthDidCoarsePart$, or \MechWthDidCoarseSharePct\%, from Coarse minus Flat improving as Prof.\ $r$ rises from \MechWthNoRevinProfR{} to \MechWthRevinProfR{}), while multiplying state--phase NMI \MechWthPhaseNmiRatio$\times$ (\MechWthNoRevinPhaseNmi$\to$\MechWthRevinPhaseNmi). On ETTh2 ($H=336$), removing RevIN destabilizes MSE ($7.837$) and reverses the difference-in-differences sign ($\MechEttTwoDidMean$ standardized Winkler units). Restoring the stripped 4-D causal input window statistics via \emph{RevIN K-means} yields \MechWthRnmiRatio$\times$ higher origin-mean residual NMI (\MechWthRevinStatsRnmi{} vs.\ \MechWthStateRnmi{}, whereas $h=1$ residual NMI reverses to \MechWthRevinHOneNmi{} vs.\ \MechWthStateHOneNmi), improves over Flat paired on Weather $H=336$ (\rel{\MpWthLongRevinFlatRel}, unseparated from Coarse at \rel{\MpWthLongRevinCoarseRel}) and ETTh2 $H=336$ (\rel{\MpEttTwoLongRevinFlatRel}, with a \MechEttTwoRevinKmCovDropPp-pp coverage drop from \MechEttTwoFlatCov{} to \MechEttTwoRevinKmCov).
+In the 12-run RevIN ablation (\mainsec{5.1}, \maintab{3}, \cref{tab:ext_mechanistic_full}), paired difference-in-differences on Weather ($H=336$, 30.4 horizon blocks) shows that adding RevIN shifts State minus Coarse phase from \rel{\MechWthNoRevinVsCoarseRel} (95\% CI \rel{\MechWthNoRevinVsCoarseLo} to \rel{\MechWthNoRevinVsCoarseHi}) to \rel{\MechWthRevinVsCoarseRel} (95\% CI \rel{\MechWthRevinVsCoarseLo} to \rel{\MechWthRevinVsCoarseHi}), with difference-in-differences $\MechWthDidMean$ standardized Winkler units (95\% CI $\MechWthDidLo$ to $\MechWthDidHi$; decomposed as $\MechWthDidStatePart$ from State minus Flat weakening plus $\MechWthDidCoarsePart$, or \MechWthDidCoarseSharePct\%, from Coarse minus Flat improving as Prof.\ $r$ rises from \MechWthNoRevinProfR{} to \MechWthRevinProfR{}), while multiplying state--phase NMI \MechWthPhaseNmiRatio$\times$ (\MechWthNoRevinPhaseNmi$\to$\MechWthRevinPhaseNmi). On ETTh2 ($H=336$), removing RevIN destabilizes MSE ($7.837$) and reverses the difference-in-differences sign ($\MechEttTwoDidMean$ standardized Winkler units). Restoring the stripped 4-D causal input window statistics via \emph{RevIN K-means} yields \MechWthRnmiRatio$\times$ higher origin-mean residual NMI (\MechWthRevinStatsRnmi{} vs.\ \MechWthStateRnmi{}, whereas $h=1$ residual NMI reverses to \MechWthRevinHOneNmi{} vs.\ \MechWthStateHOneNmi), improves over Flat paired on Weather $H=336$ (\rel{\MpWthLongRevinFlatRel}, unseparated from Coarse at \rel{\MpWthLongRevinCoarseRel}) and ETTh2 $H=336$ (\rel{\MpEttTwoLongRevinFlatRel}, with a \MechEttTwoRevinKmCovDropPp-pp coverage drop from \MechEttTwoFlatCov{} to \MechEttTwoRevinKmCov).
 
 \begin{table}[!htbp]
 \centering
-\caption{Complete 12-run causal RevIN ablation metrics on Weather and ETTh2 ($H=336$, 3 seeds, $\alpha=0.10$, CISSN saved checkpoints).}
+\caption{Complete 12-run RevIN ablation metrics on Weather and ETTh2 ($H=336$, 3 seeds, $\alpha=0.10$, CISSN saved checkpoints).}
 \label{tab:ext_mechanistic_full}
 \footnotesize
 \resizebox{\linewidth}{!}{\begin{tabular}{llrlrrrrr}
 \toprule
-Dataset & Regime & Prof.\ $r$ & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
+Dataset & Condition & Prof.\ $r$ & Calibrator & Cov. & Width & Miss & Winkler & vs.\ Flat (\%) \\
 \midrule
 Weather & No RevIN & 0.761 & Flat paired & 0.898 & 2.035 & 0.694 & 2.729 & $+0.00$ \\
  &  &  & State (CISSN) & 0.888 & 1.974 & 0.706 & 2.680 & $-1.79$ \\
@@ -7826,7 +7843,7 @@ BeijingAir & \texttt{2013-03-01 00:00:00} & Mon/Thu & 249.9 & 259.7 & Real UTC+8
 \section{Prospective Cohort~2 on Australian Electricity Demand and Beijing Air Quality}
 \label{sec:supp_cohort2}
 
-Before inspecting or scoring any validation or test row of Australian Electricity Demand (\emph{AusElec}, \RemAusRows{} half-hourly rows, 2011--2015 AEST, \RemAusChannels{} states, $T=\RemAusPeriod$, $2T=\RemAusPeriodTwoT$) or Beijing Multi-Site Air Quality (\emph{BeijingAir}, \RemBeijingRows{} hourly rows, 2013--2017 UTC+8, \RemBeijingChannels{} continuous channels, $T=\RemBeijingPeriod$, $2T=\RemBeijingPeriodTwoT$, with \RemBeijingFfillMin\%--\RemBeijingFfillMax\% all-station outages filled strictly causally via forward-fill), we finalized the fixed evaluation protocol \path{docs/protocol_cohort2_aus_beijing.md}. Applying the pre-data $\ge 25$ effective-block cutoff included AusElec $H\in\{96,336\}$ (121.2 and 39.7 blocks) and BeijingAir $H\in\{96,192\}$ (60.2 and 33.0 blocks; $H=336$ excluded at $19.4$ blocks), yielding \RemTotalCells{} cells $\times$ 3 seeds = \RemTotalRuns{} runs across DLinear, PatchTST-lite, and CISSN at fixed $\eta_{\mathrm{blk}}=\RemEtaBlk$ with unified 5-seed half-width averaging for ResCP-style and fixed-denominator primary bootstrap CIs ($B=5000$, seed 0).
+Before inspecting or scoring any validation or test row of Australian Electricity Demand (\emph{AusElec}, \RemAusRows{} half-hourly rows, 2011--2015 AEST, \RemAusChannels{} states, $T=\RemAusPeriod$, $2T=\RemAusPeriodTwoT$) or Beijing Multi-Site Air Quality (\emph{BeijingAir}, \RemBeijingRows{} hourly rows, 2013--2017 UTC+8, \RemBeijingChannels{} continuous channels, $T=\RemBeijingPeriod$, $2T=\RemBeijingPeriodTwoT$, with \RemBeijingFfillMin\%--\RemBeijingFfillMax\% all-station outages filled strictly causally via forward-fill), we finalized the fixed evaluation protocol \path{docs/protocol_cohort2_aus_beijing.md} (originally locked before test access as \path{docs/prespecification_prospective_v2_20261225.md} with SHA-256 \texttt{\RemPrespecShaShort...} recorded in \path{protocol.json} and renamed post-run without altering any split, horizon, hyperparameter, hypothesis clause, or Holm rule). Applying the pre-data $\ge 25$ effective-block cutoff included AusElec $H\in\{96,336\}$ (121.2 and 39.7 blocks) and BeijingAir $H\in\{96,192\}$ (60.2 and 33.0 blocks; $H=336$ excluded at $19.4$ blocks), yielding \RemTotalCells{} cells $\times$ 3 seeds = \RemTotalRuns{} runs across DLinear, PatchTST-lite, and CISSN at fixed $\eta_{\mathrm{blk}}=\RemEtaBlk$ with unified 5-seed half-width averaging for ResCP-style and fixed-denominator primary bootstrap CIs ($B=5000$, seed 0).
 
 All \RemTotalRuns{} runs passed structural validity and the deterministic tracker-bound parity check (\RemThmThreePassed/\RemThmThreeTotal{} to $10^{-12}$, zero clips, \RemCollapseCount{} single-cluster collapses; \RemAdvisoryWarnRuns/\RemTotalRuns{} logged advisory diagnostic warnings; \cref{tab:rem_tracker_parity}). \Cref{fig:supp_cohort2} and Tables~\ref{tab:rem_verdicts}--\ref{tab:rem_aci_sens} present the complete Cohort~2 verdicts, raw 12-cell Winkler and coverage grid, 18-pair 2-clock versus 3-clock classification on AusElec, per-seed sign agreement (3/3 on every primary comparison), tracker-bound and collapse-guard checks, and descriptive sensitivity across $\eta_{\mathrm{blk}}\in\{0.15, 0.20, 0.30\}$.
 
